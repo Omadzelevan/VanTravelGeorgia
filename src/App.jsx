@@ -5,7 +5,7 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import "./App.css";
 import Header from "./components/layout/Header";
 import Home from "./pages/Home";
@@ -15,12 +15,32 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Testimonials from "./pages/Testimonials";
 import Admin from "./pages/Admin";
+import Blog from "./pages/Blog";
+import AnalyticsConsent from "./components/common/AnalyticsConsent";
+import PolicyPage from "./pages/PolicyPage";
 import Footer from "./components/layout/Footer";
 import { LanguageProvider } from "./context/LanguageContext";
+import { SiteSettingsProvider } from "./context/SiteSettingsContext";
 import Seo from "./components/seo/Seo";
+import { useSiteSettings } from "./context/SiteSettingsContext";
 const ADMIN_UI_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
 
 function HomePage() {
+  const settings = useSiteSettings();
+  const businessJsonLd = useMemo(() => {
+    if (!settings.phone && !settings.email && !settings.address) return undefined;
+    return {
+      "@context": "https://schema.org",
+      "@type": "TravelAgency",
+      name: "VanTravelGeorgia",
+      url: import.meta.env.VITE_SITE_URL || window.location.origin,
+      image: `${import.meta.env.VITE_SITE_URL || window.location.origin}/images/logo.png`,
+      areaServed: { "@type": "Country", name: "Georgia" },
+      ...(settings.phone ? { telephone: settings.phone } : {}),
+      ...(settings.email ? { email: settings.email } : {}),
+      ...(settings.address ? { address: settings.address } : {})
+    };
+  }, [settings.phone, settings.email, settings.address]);
   return (
     <>
       <Seo
@@ -28,6 +48,7 @@ function HomePage() {
         description="Private tours across Georgia: mountains, wine regions, coastal routes and cultural adventures with VanTravelGeorgia."
         path="/"
         image="/images/logo.png"
+        jsonLd={businessJsonLd}
       />
       <Home />
       <About />
@@ -62,12 +83,17 @@ function ScrollToTop() {
 function App() {
   return (
     <LanguageProvider>
+      <SiteSettingsProvider>
       <Router>
         <ScrollToTop />
         <div className="App">
           <Header />
+          <AnalyticsConsent />
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<Blog />} />
+            <Route path="/policies/:kind" element={<PolicyPage />} />
             <Route path="/tour/:id" element={<TourDetail />} />
             <Route
               path="/admin"
@@ -91,6 +117,7 @@ function App() {
           </Routes>
         </div>
       </Router>
+      </SiteSettingsProvider>
     </LanguageProvider>
   );
 }

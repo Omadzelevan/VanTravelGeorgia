@@ -62,6 +62,25 @@
   margin: 0 auto;
 }
 
+.testimonials-empty {
+  max-width: 620px;
+  margin: 24px auto 0;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+  margin-top: 28px;
+  text-align: left;
+}
+
+.review-response { border-left: 3px solid #8b9a82; padding-left: 12px; }
+.review-source { display: inline-block; margin-top: 12px; color: inherit; text-underline-offset: 3px; }
+
 /* Scroll Container */
 .testimonials-scroll-container {
   position: relative;

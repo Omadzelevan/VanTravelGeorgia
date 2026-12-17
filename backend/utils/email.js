@@ -1,232 +1,129 @@
-// backend/utils/email.js
 import { Resend } from 'resend';
-import dotenv from 'dotenv';
-import path from 'path';
+import SiteSettings from '../models/SiteSettings.js';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
-dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env'), quiet: true });
-
-let resendClient = null;
-const EMAIL_FROM = process.env.EMAIL_FROM || 'VanTravelGeorgia <onboarding@resend.dev>';
-
-function getResend() {
+let resendClient;
+const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const getResend = () => {
   if (resendClient) return resendClient;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error('RESEND_API_KEY is not configured');
-  }
-  resendClient = new Resend(apiKey);
+  if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not configured');
+  resendClient = new Resend(process.env.RESEND_API_KEY);
   return resendClient;
-}
+};
+const send = async (payload) => {
+  if (!process.env.EMAIL_FROM) throw new Error('EMAIL_FROM is not configured');
+  const { data, error } = await getResend().emails.send({ from: process.env.EMAIL_FROM, ...payload });
+  if (error) throw error;
+  return data;
+};
+const box = (title, rows) => `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1>${escapeHtml(title)}</h1>${rows.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`).join('')}</div>`;
+const formatCurrency = (amount, currency = 'USD', language = 'en') => new Intl.NumberFormat(language === 'ge' ? 'ka-GE' : 'en-US', { style: 'currency', currency }).format(Number(amount) || 0);
 
-export const sendBookingConfirmation = async ({
-  email,
-  name,
-  tourTitle,
-  date,
-  guests,
-  totalPrice,
-  reference
-}) => {
-  try {
-    const { data, error } = await getResend().emails.send({
-      from: EMAIL_FROM,
-      to: [email],
-      subject: `✅ Booking Confirmed - ${tourTitle}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h1 style="color: #000;">🎉 Booking Confirmed!</h1>
-          <p>Dear ${name},</p>
-          <p>Your booking has been confirmed. Here are the details:</p>
-          
-          <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Booking Reference:</strong> ${reference}</p>
-            <p><strong>Tour:</strong> ${tourTitle}</p>
-            <p><strong>Date:</strong> ${new Date(date).toLocaleDateString('en-US', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}</p>
-            <p><strong>Guests:</strong> ${guests}</p>
-            <p><strong>Total Price:</strong> $${totalPrice}</p>
-          </div>
-          
-          <h3>What's Next?</h3>
-          <ul>
-            <li>Our team will contact you within 24 hours</li>
-            <li>Payment can be made on the tour day</li>
-            <li>We'll send a reminder 2 days before your tour</li>
-          </ul>
-          
-          <p><strong>Contact us:</strong></p>
-          <p>📞 Phone: +995 555 123 456</p>
-          <p>✉️ Email: info@vantravelgeorgia.com</p>
-          
-          <p style="margin-top: 30px; color: #666; font-size: 14px;">
-            Thank you for choosing VanTravelGeorgia!
-          </p>
-        </div>
-      `
-    });
+export const sendBookingReceivedEmail = (booking) => send({
+  to: [booking.email],
+  subject: booking.language === 'ge' ? `მოთხოვნა მიღებულია — ${booking.reference}` : `Booking request received — ${booking.reference}`,
+  html: box(booking.language === 'ge' ? 'ტურის მოთხოვნა მივიღეთ' : 'We received your tour request', [
+    [booking.language === 'ge' ? 'ნომერი' : 'Reference', booking.reference],
+    [booking.language === 'ge' ? 'ტური' : 'Tour', booking.tourTitle],
+    [booking.language === 'ge' ? 'სასურველი თარიღი' : 'Preferred date', new Date(booking.date).toLocaleDateString(booking.language === 'ge' ? 'ka-GE' : 'en-US')],
+    [booking.language === 'ge' ? 'სტუმრები' : 'Guests', booking.guests],
+    ...(booking.tourLocation ? [[booking.language === 'ge' ? 'მდებარეობა' : 'Location', booking.tourLocation]] : []),
+    ...(booking.tourDuration ? [[booking.language === 'ge' ? 'ხანგრძლივობა' : 'Duration', booking.tourDuration]] : []),
+    ...(booking.pickupLocation ? [[booking.language === 'ge' ? 'შეხვედრის ადგილი' : 'Pickup point', booking.pickupLocation]] : []),
+    [booking.language === 'ge' ? 'სავარაუდო ჯამი' : 'Estimated total', formatCurrency(booking.totalPrice, booking.currency, booking.language)],
+    [booking.language === 'ge' ? 'შემდეგი ნაბიჯი' : 'Next step', booking.language === 'ge' ? 'ჩვენ შევამოწმებთ ხელმისაწვდომობას და დაგიკავშირდებით. ეს წერილი ჯავშანს არ ადასტურებს.' : 'Our team will review availability and contact you. This is not a booking confirmation.']
+  ])
+});
 
-    if (error) {
-      throw error;
-    }
-
-    console.log('✅ Email sent via Resend:', data);
-    return data;
-  } catch (error) {
-    console.error('❌ Resend error:', error);
-    throw error;
-  }
+export const sendBookingStatusEmail = async (booking, status) => {
+  const isGeorgian = booking.language === 'ge';
+  const settings = status === 'confirmed' && SiteSettings.db.readyState === 1 ? await SiteSettings.findOne({ key: 'main' }).lean() : null;
+  const policy = settings?.[isGeorgian ? 'cancellationPolicyGe' : 'cancellationPolicy'];
+  const rows = [
+    [isGeorgian ? 'ნომერი' : 'Reference', booking.reference],
+    [isGeorgian ? 'ტური' : 'Tour', booking.tourTitle],
+    [isGeorgian ? 'თარიღი' : 'Date', new Date(booking.date).toLocaleDateString(isGeorgian ? 'ka-GE' : 'en-US')],
+    [isGeorgian ? 'სტუმრები' : 'Guests', booking.guests],
+    ...(booking.tourLocation ? [[isGeorgian ? 'მდებარეობა' : 'Location', booking.tourLocation]] : []),
+    ...(booking.tourDuration ? [[isGeorgian ? 'ხანგრძლივობა' : 'Duration', booking.tourDuration]] : []),
+    ...(booking.pickupLocation ? [[isGeorgian ? 'შეხვედრის ადგილი' : 'Pickup point', booking.pickupLocation]] : []),
+    ...(booking.tourIncluded?.length ? [[isGeorgian ? 'ფასში შედის' : 'Included', booking.tourIncluded.join('; ')]] : []),
+    ...(booking.tourExcluded?.length ? [[isGeorgian ? 'ფასში არ შედის' : 'Not included', booking.tourExcluded.join('; ')]] : []),
+    ...(status === 'confirmed' ? [[isGeorgian ? 'ჯამი' : 'Total', formatCurrency(booking.totalPrice, booking.currency, booking.language)]] : []),
+    ...(policy ? [[isGeorgian ? 'გაუქმების წესი' : 'Cancellation policy', policy]] : [])
+  ];
+  return send({
+    to: [booking.email],
+    subject: isGeorgian
+      ? `${status === 'confirmed' ? 'ტური დადასტურებულია' : 'ჯავშნის განახლება'} — ${booking.reference}`
+      : `${status === 'confirmed' ? 'Tour booking confirmed' : 'Tour booking update'} — ${booking.reference}`,
+    html: box(isGeorgian
+      ? (status === 'confirmed' ? 'თქვენი ტური დადასტურებულია' : 'თქვენი ტურის მოთხოვნა გაუქმდა')
+      : (status === 'confirmed' ? 'Your tour is confirmed' : 'Your tour request was cancelled'), rows)
+  });
 };
 
-export const sendAdminNotification = async (booking) => {
-  try {
-    const { data, error } = await getResend().emails.send({
-      from: EMAIL_FROM,
-      to: [process.env.ADMIN_EMAIL || 'admin@vantravelgeorgia.com'],
-      subject: `🧾 New Booking: ${booking.generateReference()}`,
-      html: `
-        <div style="font-family: Arial, sans-serif;">
-          <h2>New Booking Received</h2>
-          <p><strong>Reference:</strong> ${booking.generateReference()}</p>
-          <p><strong>Tour:</strong> ${booking.tourTitle}</p>
-          <p><strong>Date:</strong> ${new Date(booking.date).toLocaleDateString('en-US')}</p>
-          <p><strong>Guests:</strong> ${booking.guests}</p>
-          <p><strong>Total:</strong> $${booking.totalPrice}</p>
-          <hr />
-          <p><strong>Name:</strong> ${booking.name}</p>
-          <p><strong>Email:</strong> ${booking.email}</p>
-          <p><strong>Phone:</strong> ${booking.phone}</p>
-          <p><strong>Message:</strong> ${booking.message || '-'}</p>
-        </div>
-      `
-    });
+export const sendBookingRescheduledEmail = (booking) => send({
+  to: [booking.email],
+  subject: booking.language === 'ge' ? `ტურის თარიღი განახლდა — ${booking.reference}` : `Tour date updated — ${booking.reference}`,
+  html: box(booking.language === 'ge' ? 'ტურის მოთხოვნის თარიღი შეიცვალა' : 'Your tour request date was updated', [
+    [booking.language === 'ge' ? 'ნომერი' : 'Reference', booking.reference],
+    [booking.language === 'ge' ? 'ტური' : 'Tour', booking.tourTitle],
+    [booking.language === 'ge' ? 'ახალი თარიღი' : 'New date', new Date(booking.date).toLocaleDateString(booking.language === 'ge' ? 'ka-GE' : 'en-US')],
+    [booking.language === 'ge' ? 'სტუმრები' : 'Guests', booking.guests],
+    [booking.language === 'ge' ? (booking.status === 'confirmed' ? 'ჯამი' : 'სავარაუდო ჯამი') : (booking.status === 'confirmed' ? 'Total' : 'Estimated total'), formatCurrency(booking.totalPrice, booking.currency, booking.language)],
+    [booking.language === 'ge' ? 'სტატუსი' : 'Status', booking.language === 'ge' ? (booking.status === 'confirmed' ? 'დადასტურებული' : 'მოთხოვნა ჯერ დადასტურებული არ არის') : (booking.status === 'confirmed' ? 'Confirmed' : 'The request is not confirmed yet')]
+  ])
+});
 
-    if (error) {
-      throw error;
-    }
-
-    console.log('✅ Admin notification sent via Resend:', data);
-    return data;
-  } catch (error) {
-    console.error('❌ Resend admin notification error:', error);
-    throw error;
-  }
+export const sendBookingReminderEmail = (booking, daysBefore) => {
+  const timing = booking.language === 'ge'
+    ? (daysBefore === 1 ? 'ხვალ' : 'ორ დღეში')
+    : (daysBefore === 1 ? 'tomorrow' : 'in two days');
+  return send({
+  to: [booking.email],
+  subject: booking.language === 'ge' ? `შეხსენება: თქვენი ტური ${timing}` : `Reminder: your tour is ${timing}`,
+  html: box(booking.language === 'ge' ? `თქვენი ტური ${timing}` : `Your tour is ${timing}`, [
+    [booking.language === 'ge' ? 'ნომერი' : 'Reference', booking.reference],
+    [booking.language === 'ge' ? 'ტური' : 'Tour', booking.tourTitle],
+    [booking.language === 'ge' ? 'თარიღი' : 'Date', new Date(booking.date).toLocaleDateString(booking.language === 'ge' ? 'ka-GE' : 'en-US')],
+    [booking.language === 'ge' ? 'სტუმრები' : 'Guests', booking.guests],
+    [booking.language === 'ge' ? 'საკონტაქტო ნომერი' : 'Your contact phone', booking.phone]
+  ])
+  });
 };
 
-export const sendContactEmail = async ({ name, email, phone, subject, message }) => {
-  const recipient = process.env.ADMIN_EMAIL || 'admin@vantravelgeorgia.com';
-  const payload = {
-    from: EMAIL_FROM,
-    to: [recipient],
-    replyTo: email,
-    subject: `📧 Contact Form: ${subject}`,
-    html: `
-      <div style="font-family: Arial, sans-serif;">
-        <h2>New Contact Message</h2>
-        <p><strong>From:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone || '-'}</p>
-        <p><strong>Subject:</strong> ${subject}</p>
-        <hr>
-        <p><strong>Message:</strong></p>
-        <p style="white-space: pre-wrap;">${message}</p>
-      </div>
-    `
-  };
+export const sendReviewRequestEmail = (booking) => send({
+  to: [booking.email],
+  subject: booking.language === 'ge' ? `გაგვიზიარეთ შთაბეჭდილება — ${booking.tourTitle}` : `Share your feedback — ${booking.tourTitle}`,
+  html: box(booking.language === 'ge' ? 'როგორ ჩაიარა მოგზაურობამ?' : 'How was your trip?', [
+    [booking.language === 'ge' ? 'ტური' : 'Tour', booking.tourTitle],
+    [booking.language === 'ge' ? 'მოთხოვნის ნომერი' : 'Request reference', booking.reference],
+    [booking.language === 'ge' ? 'გამოხმაურება' : 'Feedback', process.env.FEEDBACK_URL || `${process.env.PUBLIC_SITE_URL || ''}/#contact`]
+  ])
+});
 
-  try {
-    const { data, error } = await getResend().emails.send(payload);
+export const sendBookingConfirmation = sendBookingStatusEmail;
 
-    if (error) {
-      throw error;
-    }
+export const sendContactEmail = ({ name, email, phone, subject, message }) => send({
+  to: [process.env.ADMIN_EMAIL].filter(Boolean),
+  replyTo: email,
+  subject: `Contact form: ${escapeHtml(subject)}`,
+  html: box('New contact message', [['Name', name], ['Email', email], ['Phone', phone || '-'], ['Subject', subject], ['Message', message]])
+});
 
-    console.log('✅ Contact email sent via Resend:', data);
-    return data;
-  } catch (error) {
-    const msg = String(error?.message || '');
-    const trialMatch = msg.match(/own email address \(([^)]+)\)/i);
-    if (error?.statusCode === 403 && trialMatch?.[1]) {
-      const trialRecipient = trialMatch[1].trim();
-      const { data, error: retryError } = await getResend().emails.send({
-        ...payload,
-        to: [trialRecipient]
-      });
-      if (!retryError) {
-        console.warn(
-          `⚠️ Resend trial mode active; contact email redirected to account owner (${trialRecipient})`
-        );
-        return data;
-      }
-    }
-    console.error('❌ Resend error:', error);
-    throw error;
-  }
+export const sendBookingRequestEmail = (booking) => {
+  if (!process.env.ADMIN_EMAIL) throw new Error('ADMIN_EMAIL is not configured');
+  return send({
+    to: [process.env.ADMIN_EMAIL], replyTo: booking.email,
+    subject: `New booking request — ${booking.reference}`,
+    html: box('New booking request', [
+      ['Reference', booking.reference], ['Name', booking.name], ['Email', booking.email],
+      ['Phone', booking.phone], ['Tour', booking.tourTitle], ['Date', new Date(booking.date).toLocaleDateString()],
+      ['Guests', booking.guests], ['Estimated total', formatCurrency(booking.totalPrice, booking.currency)], ['Message', booking.message || '-']
+    ])
+  });
 };
 
-export const sendBookingRequestEmail = async ({
-  tourTitle,
-  pricePerPerson,
-  totalPrice,
-  name,
-  email,
-  phone,
-  date,
-  guests,
-  message
-}) => {
-  const recipient = process.env.ADMIN_EMAIL || 'admin@vantravelgeorgia.com';
-  const payload = {
-    from: EMAIL_FROM,
-    to: [recipient],
-    replyTo: email,
-    subject: `🧾 Booking Request (${tourTitle})`,
-    html: `
-      <div style="font-family: Arial, sans-serif;">
-        <h2>New Booking Request</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone}</p>
-        <p><strong>Tour:</strong> ${tourTitle}</p>
-        <p><strong>Price Per Person:</strong> $${pricePerPerson}</p>
-        <p><strong>Total To Pay:</strong> $${totalPrice}</p>
-        <p><strong>Date:</strong> ${date}</p>
-        <p><strong>Guests:</strong> ${guests}</p>
-        <hr>
-        <p><strong>Message:</strong></p>
-        <p style="white-space: pre-wrap;">${message || '-'}</p>
-      </div>
-    `
-  };
-
-  try {
-    const { data, error } = await getResend().emails.send(payload);
-    if (error) throw error;
-    console.log('✅ Booking request email sent via Resend:', data);
-    return data;
-  } catch (error) {
-    const msg = String(error?.message || '');
-    const trialMatch = msg.match(/own email address \(([^)]+)\)/i);
-    if (error?.statusCode === 403 && trialMatch?.[1]) {
-      const trialRecipient = trialMatch[1].trim();
-      const { data, error: retryError } = await getResend().emails.send({
-        ...payload,
-        to: [trialRecipient]
-      });
-      if (!retryError) {
-        console.warn(
-          `⚠️ Resend trial mode active; booking email redirected to account owner (${trialRecipient})`
-        );
-        return data;
-      }
-    }
-    console.error('❌ Resend booking error:', error);
-    throw error;
-  }
-};
+export const sendAdminNotification = sendBookingRequestEmail;
 
 export default getResend;

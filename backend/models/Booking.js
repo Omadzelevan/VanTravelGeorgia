@@ -19,6 +19,11 @@ const bookingSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  tourLocation: { type: String, trim: true, default: '' },
+  tourDuration: { type: String, trim: true, default: '' },
+  pickupLocation: { type: String, trim: true, default: '' },
+  tourIncluded: { type: [String], default: [] },
+  tourExcluded: { type: [String], default: [] },
   
   // Customer Information
   name: {
@@ -53,6 +58,7 @@ const bookingSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  internalNote: { type: String, maxlength: 1000, default: '' },
   
   // Pricing
   pricePerPerson: {
@@ -63,12 +69,13 @@ const bookingSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  currency: { type: String, enum: ['USD', 'GEL', 'EUR'], default: 'USD' },
 
   reference: {
     type: String,
-    unique: true,
-    index: true
+    unique: true
   },
+  requestId: { type: String, unique: true, sparse: true },
   
   // Status
   status: {
@@ -102,11 +109,10 @@ bookingSchema.index({ status: 1 });
 bookingSchema.index({ createdAt: -1 });
 bookingSchema.index({ email: 1, reference: 1 });
 
-bookingSchema.pre('validate', function(next) {
+bookingSchema.pre('validate', function() {
   if (!this.reference && this._id) {
     this.reference = buildBookingReference(this._id);
   }
-  next();
 });
 
 // Virtual for formatted date

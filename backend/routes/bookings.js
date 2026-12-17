@@ -1,180 +1,213 @@
 import express from 'express';
+import { randomUUID } from 'node:crypto';
+import Booking from '../models/Booking.js';
+import EmailLog from '../models/EmailLog.js';
 import { rateLimit, validateBooking } from '../middleware/validation.js';
-import {
-  sendBookingConfirmation,
-  sendBookingRequestEmail
-} from '../utils/email.js';
-import { requireAdminApiKey } from '../middleware/auth.js';
+import { requireAdminRole } from '../middleware/auth.js';
+import { auditAdminAction } from '../middleware/auditAdminAction.js';
+import { sendBookingRequestEmail, sendBookingReceivedEmail, sendBookingRescheduledEmail, sendBookingStatusEmail } from '../utils/email.js';
 import { getTourById } from '../utils/toursCatalog.js';
-import { logger } from '../utils/logger.js';
+import { deliverTrackedEmail } from '../utils/trackedEmail.js';
 
 const router = express.Router();
-const bookingStore = [];
+const statusValues = ['pending', 'confirmed', 'cancelled', 'completed'];
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const databaseReady = (res) => {
+  if (Booking.db.readyState === 1) return true;
+  res.status(503).json({ success: false, message: 'Booking service is temporarily unavailable' });
+  return false;
+};
+async function readEmailDelivery(bookingId) {
+  const logs = await EmailLog.find({ bookingId, type: { $in: ['admin_new_booking', 'customer_received'] } }).select('type status').lean();
+  const sent = new Map(logs.map((log) => [log.type, log.status === 'sent']));
+  return [sent.get('admin_new_booking') === true, sent.get('customer_received') === true];
+}
 
-router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res) => {
+router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) => {
+  if (!databaseReady(res)) return;
   try {
-    const { tourId, name, email, phone, date, guests, message } = req.body;
-    const tour = getTourById(tourId);
-    const normalizedName = name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-    const normalizedPhone = phone.trim();
-    const normalizedGuests = Number(guests);
-    const totalPrice = tour ? tour.price * normalizedGuests : 0;
-    const bookingReference = `VTG-${Date.now().toString().slice(-8)}`;
-
-    if (!tour) {
-      return res.status(400).json({
-        success: false,
-        message: 'Selected tour does not exist'
-      });
+    const { tourId, name, email, phone, date, guests, message = '', requestId } = req.body;
+    const tour = await getTourById(tourId, req.body.language === 'ge' ? 'ge' : 'en');
+    if (!tour) return res.status(400).json({ success: false, message: 'Selected tour does not exist' });
+    const guestCount = Number(guests);
+    if ((tour.groupSizeMin != null && guestCount < tour.groupSizeMin) || (tour.groupSizeMax != null && guestCount > tour.groupSizeMax)) {
+      return res.status(400).json({ success: false, message: 'Guest count is outside this tour’s group size limits' });
     }
 
-    const booking = {
-      _id: cryptoRandomId(),
-      reference: bookingReference,
-      tourId: tour.id,
-      tourTitle: tour.title,
-      date,
-      guests: normalizedGuests,
-      totalPrice,
-      status: 'pending',
-      name: normalizedName,
-      email: normalizedEmail,
-      phone: normalizedPhone,
-      message: (message || '').trim(),
-      createdAt: new Date().toISOString()
-    };
-
-    bookingStore.unshift(booking);
-
-    await Promise.race([
-      sendBookingRequestEmail({
+    const idempotencyKey = requestId && /^[\w-]{16,80}$/.test(requestId) ? requestId : randomUUID();
+    let booking = await Booking.findOne({ requestId: idempotencyKey });
+    const created = !booking;
+    if (!booking) {
+      booking = await Booking.create({
+        requestId: idempotencyKey,
         tourId: tour.id,
         tourTitle: tour.title,
+        tourLocation: tour.location || '',
+        tourDuration: tour.duration || '',
+        pickupLocation: tour.pickupLocation || '',
+        tourIncluded: tour.included || [],
+        tourExcluded: tour.excluded || [],
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        date: new Date(`${date}T12:00:00.000Z`),
+        guests: Number(guests),
+        message: message.trim(),
         pricePerPerson: tour.price,
-        totalPrice,
-        name: normalizedName,
-        email: normalizedEmail,
-        phone: normalizedPhone,
-        date,
-        guests: normalizedGuests,
-        message: booking.message
-      }),
-      new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Admin email send timed out')), 15_000)
-      )
-    ]);
-
-    let customerMailDelivered = true;
-    try {
-      await Promise.race([
-        sendBookingConfirmation({
-          email: normalizedEmail,
-          name: normalizedName,
-          tourTitle: tour.title,
-          date,
-          guests: normalizedGuests,
-          totalPrice,
-          reference: bookingReference
-        }),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Customer email send timed out')), 15_000)
-        )
-      ]);
-    } catch (customerEmailError) {
-      customerMailDelivered = false;
-      logger.warn('booking_customer_email_failed', {
-        reference: bookingReference,
-        error: customerEmailError?.message
+        totalPrice: tour.price * Number(guests),
+        currency: tour.currency || 'USD',
+        language: req.body.language === 'ge' ? 'ge' : 'en',
+        ipAddress: req.ip,
+        userAgent: req.get('user-agent')
       });
     }
 
-    res.status(201).json({
+    // Email delivery is best effort; a failed provider must never undo a saved request.
+    const emailResults = created ? await Promise.all([
+      deliverTrackedEmail({ booking, type: 'admin_new_booking', recipient: process.env.ADMIN_EMAIL || '', send: () => sendBookingRequestEmail(booking.toObject()) }),
+      deliverTrackedEmail({ booking, type: 'customer_received', recipient: booking.email, send: () => sendBookingReceivedEmail(booking.toObject()) })
+    ]) : await readEmailDelivery(booking._id);
+
+    return res.status(created ? 201 : 200).json({
       success: true,
-      message: customerMailDelivered
-        ? 'Booking confirmed and email notification sent'
-        : 'Booking confirmed. Confirmation email delivery is delayed.',
-      reference: bookingReference,
-      customerMailDelivered
+      message: 'Booking request received. The tour is not confirmed yet.',
+      reference: booking.reference,
+      status: booking.status,
+      emailDelivery: emailResults
     });
   } catch (error) {
-    logger.error('booking_send_error', { error: error?.message, stack: error?.stack });
-    if (String(error?.message || '').toLowerCase().includes('timed out')) {
-      return res.status(202).json({
-        success: true,
-        message: 'Message received. Delivery may be delayed.'
-      });
+    if (error?.code === 11000 && req.body.requestId) {
+      const booking = await Booking.findOne({ requestId: req.body.requestId });
+      if (booking) return res.status(200).json({ success: true, message: 'Booking request received. The tour is not confirmed yet.', reference: booking.reference, status: booking.status, emailDelivery: await readEmailDelivery(booking._id) });
     }
-
-    res.status(500).json({
-      success: false,
-      message: error?.message || 'Failed to send booking request'
-    });
+    next(error);
   }
 });
 
-router.get('/', requireAdminApiKey, (req, res) => {
-  const status = String(req.query.status || '').trim().toLowerCase();
-  const page = Math.max(1, Number.parseInt(req.query.page || '1', 10));
-  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit || '20', 10)));
-  const filtered = status ? bookingStore.filter((b) => b.status === status) : bookingStore;
-  const total = filtered.length;
-  const pages = Math.max(1, Math.ceil(total / limit));
-  const start = (page - 1) * limit;
-  const bookings = filtered.slice(start, start + limit);
-
-  res.json({
-    success: true,
-    bookings,
-    pagination: { page, pages, total, limit }
-  });
-});
-
-router.get('/stats/summary', requireAdminApiKey, (req, res) => {
-  const total = bookingStore.length;
-  const totalRevenue = bookingStore.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
-  const byStatusMap = bookingStore.reduce((acc, booking) => {
-    const key = booking.status || 'pending';
-    if (!acc[key]) acc[key] = { _id: key, count: 0, totalRevenue: 0 };
-    acc[key].count += 1;
-    acc[key].totalRevenue += Number(booking.totalPrice) || 0;
-    return acc;
-  }, {});
-
-  res.json({
-    success: true,
-    stats: {
-      total,
-      totalRevenue,
-      byStatus: Object.values(byStatusMap)
+router.get('/export.csv', requireAdminRole('admin'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const filter = {};
+    const status = String(req.query.status || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    if (statusValues.includes(status)) filter.status = status;
+    if (q) {
+      const expression = new RegExp(escapeRegex(q), 'i');
+      filter.$or = [{ reference: expression }, { name: expression }, { email: expression }, { phone: expression }, { tourTitle: expression }];
     }
-  });
+    const bookings = await Booking.find(filter).sort({ createdAt: -1 }).limit(10000).lean();
+    const fields = ['reference', 'createdAt', 'name', 'email', 'phone', 'tourTitle', 'date', 'guests', 'pricePerPerson', 'totalPrice', 'currency', 'status', 'paymentStatus', 'message', 'internalNote'];
+    const csvCell = (value) => `"${String(value ?? '').replace(/^[=+@-]/, "'$&").replace(/"/g, '""')}"`;
+    const csv = [fields.join(','), ...bookings.map((booking) => fields.map((key) => csvCell(booking[key] instanceof Date ? booking[key].toISOString() : booking[key])).join(','))].join('\r\n');
+    res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="vantravelgeorgia-bookings.csv"' });
+    res.send(`\uFEFF${csv}`);
+  } catch (error) { next(error); }
 });
 
-router.patch('/:id/status', requireAdminApiKey, (req, res) => {
-  const nextStatus = String(req.body?.status || '').trim().toLowerCase();
-  const allowed = new Set(['pending', 'confirmed', 'cancelled', 'completed']);
-  if (!allowed.has(nextStatus)) {
-    return res.status(400).json({
-      success: false,
-      message: 'Invalid status'
-    });
-  }
+router.get('/', requireAdminRole('admin'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const status = String(req.query.status || '').trim().toLowerCase();
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    const page = Math.max(1, Number.parseInt(req.query.page || '1', 10));
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit || '20', 10)));
+    const filter = statusValues.includes(status) ? { status } : {};
+    if (q) {
+      const expression = new RegExp(escapeRegex(q), 'i');
+      filter.$or = [{ reference: expression }, { name: expression }, { email: expression }, { phone: expression }, { tourTitle: expression }];
+    }
+    const [bookings, total] = await Promise.all([
+      Booking.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Booking.countDocuments(filter)
+    ]);
+    res.json({ success: true, bookings, pagination: { page, pages: Math.max(1, Math.ceil(total / limit)), total, limit } });
+  } catch (error) { next(error); }
+});
 
-  const booking = bookingStore.find((item) => item._id === req.params.id);
-  if (!booking) {
-    return res.status(404).json({
-      success: false,
-      message: 'Booking not found'
-    });
-  }
+router.patch('/:id/note', requireAdminRole('admin'), auditAdminAction('booking note'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const note = req.body?.internalNote;
+    if (typeof note !== 'string' || note.length > 1000) return res.status(400).json({ success: false, message: 'Internal note must be under 1000 characters' });
+    const booking = await Booking.findByIdAndUpdate(req.params.id, { internalNote: note.trim() }, { new: true, runValidators: true });
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    res.json({ success: true, booking });
+  } catch (error) { next(error); }
+});
 
-  booking.status = nextStatus;
-  res.json({ success: true, booking });
+router.patch('/:id/payment', requireAdminRole('admin'), auditAdminAction('booking payment status'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const paymentStatus = req.body?.paymentStatus;
+    if (!['unpaid', 'deposit', 'paid', 'refunded'].includes(paymentStatus)) return res.status(400).json({ success: false, message: 'Invalid payment status' });
+    const booking = await Booking.findByIdAndUpdate(req.params.id, { paymentStatus }, { new: true, runValidators: true });
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    res.json({ success: true, paymentStatus: booking.paymentStatus });
+  } catch (error) { next(error); }
+});
+
+router.patch('/:id/price', requireAdminRole('admin'), auditAdminAction('booking final price'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const total = Number(req.body?.totalPrice);
+    if (!Number.isFinite(total) || total < 0 || total > 1_000_000_000) return res.status(400).json({ success: false, message: 'Enter a valid total price' });
+    const totalPrice = Math.round(total * 100) / 100;
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    booking.totalPrice = totalPrice;
+    booking.pricePerPerson = Math.round((totalPrice / booking.guests) * 100) / 100;
+    await booking.save();
+    res.json({ success: true, totalPrice: booking.totalPrice, pricePerPerson: booking.pricePerPerson });
+  } catch (error) { next(error); }
+});
+
+router.patch('/:id/date', requireAdminRole('admin'), auditAdminAction('booking date'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const rawDate = String(req.body?.date || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return res.status(400).json({ success: false, message: 'Choose a valid date' });
+    const date = new Date(`${rawDate}T12:00:00.000Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== rawDate) return res.status(400).json({ success: false, message: 'Choose a valid date' });
+    const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+    if (date < today) return res.status(400).json({ success: false, message: 'Date cannot be in the past' });
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    if (booking.date.toISOString().slice(0, 10) === rawDate) { res.locals.auditSkip = true; return res.json({ success: true, changed: false, date: booking.date }); }
+    booking.date = date;
+    await booking.save();
+    const sent = await deliverTrackedEmail({ booking, type: 'customer_rescheduled', recipient: booking.email, send: () => sendBookingRescheduledEmail(booking.toObject()) });
+    res.json({ success: true, changed: true, date: booking.date, emailDelivery: sent });
+  } catch (error) { next(error); }
+});
+
+router.get('/stats/summary', requireAdminRole('admin'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const [total, byStatus, paidRevenueByCurrency] = await Promise.all([
+      Booking.countDocuments(),
+      Booking.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+      Booking.aggregate([{ $match: { paymentStatus: 'paid' } }, { $group: { _id: '$currency', totalRevenue: { $sum: '$totalPrice' } } }])
+    ]);
+    res.json({ success: true, stats: { total, paidRevenueByCurrency, byStatus } });
+  } catch (error) { next(error); }
+});
+
+router.patch('/:id/status', requireAdminRole('admin'), auditAdminAction('booking status'), async (req, res, next) => {
+  if (!databaseReady(res)) return;
+  try {
+    const nextStatus = String(req.body?.status || '').trim().toLowerCase();
+    if (!statusValues.includes(nextStatus)) return res.status(400).json({ success: false, message: 'Invalid status' });
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    const previousStatus = booking.status;
+    booking.status = nextStatus;
+    await booking.save();
+    if (previousStatus !== nextStatus && ['confirmed', 'cancelled'].includes(nextStatus)) {
+      const status = nextStatus;
+      await deliverTrackedEmail({ booking, type: status === 'confirmed' ? 'customer_confirmed' : 'customer_cancelled', recipient: booking.email, send: () => sendBookingStatusEmail(booking.toObject(), status) });
+    }
+    res.json({ success: true, booking });
+  } catch (error) { next(error); }
 });
 
 export default router;
-
-function cryptoRandomId() {
-  return `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
-}

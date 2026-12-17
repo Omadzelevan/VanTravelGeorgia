@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Illustrated Georgian mountain landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#142f3b"/><stop offset="1" stop-color="#527c78"/></linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e7bd78"/><stop offset="1" stop-color="#cf855b"/></linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="910" cy="210" r="90" fill="url(#sun)" opacity=".9"/>
+  <path d="M0 565 260 255l155 190 210-275 250 345 130-170 195 220v235H0Z" fill="#b9c9ba" opacity=".84"/>
+  <path d="m145 395 115-140 93 114-57-20-36 38-38-28-42 46Zm365-96 115-129 116 160-63-34-47 29-43-29-40 32Z" fill="#f1e8d6" opacity=".9"/>
+  <path d="M0 602 215 445l185 137 230-183 230 213 160-147 180 135v200H0Z" fill="#355b51"/>
+  <path d="M0 690 235 565l183 112 233-111 188 142 197-136 164 96v132H0Z" fill="#203f39"/>
+  <path d="M0 760q220-55 420 0t410 0 370-5v45H0Z" fill="#163536" opacity=".86"/>
+</svg>

@@ -1,0 +1,6 @@
+.analytics-consent { position: fixed; z-index: 12000; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 1000px; margin: 0 auto; padding: 16px 18px; border: 1px solid #d8ded9; border-radius: 12px; background: #fff; color: #1c2721; box-shadow: 0 8px 30px rgb(0 0 0 / 22%); }
+.analytics-consent p { margin: 0; line-height: 1.5; }
+.analytics-consent div { display: flex; gap: 8px; flex-shrink: 0; }
+.analytics-consent button { padding: 9px 12px; border-radius: 7px; border: 1px solid #345c49; background: #fff; color: #214534; cursor: pointer; }
+.analytics-consent button:first-child { color: white; background: #214534; }
+@media (max-width: 600px) { .analytics-consent { align-items: stretch; flex-direction: column; } .analytics-consent div { justify-content: flex-end; } }

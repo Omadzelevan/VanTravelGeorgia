@@ -1,14 +1,11 @@
 import "../../styles/tourfilter.css";
 import { useLanguage } from "../../context/LanguageContext";
 
-export default function TourFilters({ activeFilter, setFilter }) {
+export default function TourFilters({ activeFilter, setFilter, categories = [] }) {
   const { t } = useLanguage();
   const filters = [
     { id: "all", label: t.tours.filters.all },
-    { id: "mountain", label: t.tours.filters.mountain },
-    { id: "wine", label: t.tours.filters.wine },
-    { id: "sea", label: t.tours.filters.sea },
-    { id: "culture", label: t.tours.filters.culture },
+    ...categories.map((id) => ({ id, label: t.tours.filters[id] || id[0].toUpperCase() + id.slice(1) })),
   ];
 
   return (

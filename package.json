@@ -9,7 +9,8 @@
     "build": "vite build && node scripts/generate-static-routes.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "start:server": "node backend/server.js"
+    "start:server": "node backend/server.js",
+    "admin:password-hash": "node scripts/create-admin-password-hash.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -32,6 +33,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "mongodb-memory-server": "^12.0.0",
     "vite": "^7.2.4"
   }
 }

@@ -4,15 +4,14 @@ import TourFilters from "./TourFilters";
 import BookingModal from "../../features/booking/BookingModal";
 import "../../styles/tours.css";
 import { useLanguage } from "../../context/LanguageContext";
-import { toursData } from "../../data/tours";
+import { useTours } from "../../services/useTours";
 
 export default function TourGallery() {
   const { t } = useLanguage();
+  const { tours } = useTours();
   const [filter, setFilter] = useState("all");
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedTour, setSelectedTour] = useState(null);
-
-  const tours = toursData;
 
   const filteredTours =
     filter === "all" ? tours : tours.filter((tour) => tour.category === filter);
@@ -26,7 +25,7 @@ export default function TourGallery() {
   return (
     <section className="tour-gallery" id="tours">
       <h2>{t.tours.title}</h2>
-      <TourFilters activeFilter={filter} setFilter={setFilter} />
+      <TourFilters activeFilter={filter} setFilter={setFilter} categories={[...new Set(tours.map((tour) => tour.category).filter(Boolean))]} />
       <div className="tour-grid">
         {filteredTours.map((tour) => (
           <ToursCard

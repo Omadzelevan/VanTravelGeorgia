@@ -395,3 +395,5 @@
     display: none;
   }
 }
+.booking-error { display: block; margin: 8px 0; color: #b42318; font-size: 0.9rem; line-height: 1.4; }
+.booking-form [aria-invalid="true"] { border-color: #b42318; outline-color: #b42318; }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { formatMoney } from "../../utils/formatMoney";
+import { useLanguage } from "../../context/LanguageContext";
 // import PropTypes from "prop-types";
 
 function buildPexelsSrcSet(url) {
@@ -15,10 +17,12 @@ export default function ToursCard({
   location,
   duration,
   price,
+  currency = "USD",
   image,
   images,
   onQuickBook,
 }) {
+  const { t, language } = useLanguage();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const cardImages = images?.length ? images : [image];
   const currentImageIndex = cardImages.length
@@ -42,13 +46,15 @@ export default function ToursCard({
   };
 
   return (
-    <Link to={`/tour/${id}`} className="tour-card">
+    <article className="tour-card">
+      <Link to={`/tour/${id}`} className="tour-card-link" aria-label={`${title} — ${language === 'ge' ? 'დეტალები' : 'details'}`}>
       <div className="tour-image">
         <div className="tour-image-slides" aria-hidden="true">
           {cardImages.map((cardImage, index) => (
             <img
               key={`${id}-${cardImage}-${index}`}
               src={cardImage}
+              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
               srcSet={buildPexelsSrcSet(cardImage)}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               alt={title}
@@ -62,9 +68,9 @@ export default function ToursCard({
         </div>
         <div className="tour-overlay">
           <button className="quick-book-btn" onClick={handleQuickBook}>
-            Quick Book
+            {language === 'ge' ? 'ტურის მოთხოვნა' : 'Request tour'}
           </button>
-          <span className="view-details">View Details →</span>
+          <span className="view-details">{language === 'ge' ? 'დეტალების ნახვა' : 'View details'} →</span>
         </div>
       </div>
       <div className="tour-info">
@@ -72,10 +78,17 @@ export default function ToursCard({
         <p className="tour-location">📍 {location}</p>
         <div className="tour-footer">
           <span className="tour-duration">⏱️ {duration}</span>
-          <span className="tour-price">${price}</span>
+          <span className="tour-price">{formatMoney(price, currency, language)} <small>{t.tours.detail.perPerson}</small></span>
         </div>
       </div>
-    </Link>
+      </Link>
+      <div className="tour-overlay">
+        <button type="button" className="quick-book-btn" onClick={handleQuickBook}>
+          {language === 'ge' ? 'ტურის მოთხოვნა' : 'Request tour'}
+        </button>
+        <Link to={`/tour/${id}`} className="view-details">{language === 'ge' ? 'დეტალების ნახვა' : 'View details'} →</Link>
+      </div>
+    </article>
   );
 }
 

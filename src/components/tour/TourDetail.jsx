@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import BookingModal from "../../features/booking/BookingModal";
 import "../../styles/tourdetail.css";
 import Seo from "../seo/Seo";
-import { toursData } from "../../data/tours";
+import { useTours } from "../../services/useTours";
+import { formatMoney } from "../../utils/formatMoney";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { useLanguage } from "../../context/LanguageContext";
 
 function buildPexelsSrcSet(url) {
@@ -15,10 +17,12 @@ function buildPexelsSrcSet(url) {
 export default function TourDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { tours, loading } = useTours();
+  const settings = useSiteSettings();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const tour = toursData.find((t) => t.id === parseInt(id));
+  const tour = tours.find((item) => item.id === parseInt(id));
   const heroImages = tour?.gallery?.length
     ? tour.gallery
     : tour?.image
@@ -36,6 +40,7 @@ export default function TourDetail() {
     return () => clearInterval(intervalId);
   }, [heroImages.length, id]);
 
+  if (!tour && loading) return <div className="tour-not-found" role="status">Loading tour…</div>;
   if (!tour) {
     return (
       <div className="tour-not-found">
@@ -71,25 +76,26 @@ export default function TourDetail() {
   return (
     <div className="tour-detail">
       <Seo
-        title={`${tour.title} | VanTravelGeorgia`}
-        description={tour.description}
+        title={`${tour.seoTitle || tour.title} | VanTravelGeorgia`}
+        description={tour.seoDescription || tour.description}
         path={`/tour/${tour.id}`}
         image={tour.image}
         jsonLd={{
           "@context": "https://schema.org",
-          "@type": "TouristTrip",
+          "@type": "Service",
           name: tour.title,
           description: tour.description,
-          touristType: "Private Tour",
+          serviceType: tour.category,
+          areaServed: { "@type": "Country", name: "Georgia" },
+          provider: { "@type": "TravelAgency", name: "VanTravelGeorgia" },
           itinerary: tour.itinerary.map((day) => ({
             "@type": "Trip",
             name: `Day ${day.day}: ${day.title}`,
           })),
           offers: {
             "@type": "Offer",
-            priceCurrency: "USD",
+            priceCurrency: tour.currency || "USD",
             price: tour.price,
-            availability: "https://schema.org/InStock",
           },
         }}
       />
@@ -100,6 +106,7 @@ export default function TourDetail() {
             <img
               key={img}
               src={img}
+              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
               srcSet={buildPexelsSrcSet(img)}
               sizes="100vw"
               alt=""
@@ -120,14 +127,14 @@ export default function TourDetail() {
             ← {t.tours.detail.back}
           </button>
           <div className="tour-detail-hero-content">
-            <span className="tour-category-badge">{tour.category}</span>
+            <span className="tour-category-badge">{t.tours.filters[tour.category] || tour.category}</span>
             <h1>{tour.title}</h1>
             <div className="tour-meta">
               <span>📍 {tour.location}</span>
               <span>⏱️ {tour.duration}</span>
-              <span className="tour-price">
-                ${tour.price} {t.tours.detail.perPerson}
-              </span>
+          <span className="tour-price">
+            {formatMoney(tour.price, tour.currency, language)} {t.tours.detail.perPerson}
+          </span>
             </div>
           </div>
 
@@ -153,6 +160,7 @@ export default function TourDetail() {
                 >
                   <img
                     src={img}
+                    onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                     srcSet={buildPexelsSrcSet(img)}
                     sizes="96px"
                     alt={`${tour.title} view ${index + 1}`}
@@ -228,6 +236,11 @@ export default function TourDetail() {
             </ul>
           </section>
 
+          {tour.excluded?.length > 0 && <section className="tour-section"><h2>{t.tours.detail.excluded}</h2><ul>{tour.excluded.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}
+          {tour.weatherPlan && <section className="tour-section"><h2>{t.tours.detail.weatherPlan}</h2><p>{tour.weatherPlan}</p></section>}
+          {tour.videoUrl && <section className="tour-section"><h2>{t.tours.detail.video}</h2><a href={tour.videoUrl} target="_blank" rel="noreferrer">{t.tours.detail.watchVideo}</a></section>}
+          {(settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']) && <section className="tour-section"><h2>{t.tours.detail.cancellationPolicy}</h2><p className="policy-copy">{settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']}</p></section>}
+
           {/* Gallery */}
           <section className="tour-section">
             <h2>{t.tours.detail.gallery}</h2>
@@ -236,6 +249,7 @@ export default function TourDetail() {
                 <img
                   key={index}
                   src={img}
+                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                   srcSet={buildPexelsSrcSet(img)}
                   sizes="(max-width: 768px) 100vw, 50vw"
                   alt={`${tour.title} - ${index + 1}`}
@@ -252,7 +266,7 @@ export default function TourDetail() {
           <div className="booking-card">
             <div className="booking-price">
               <span className="price-label">{t.tours.detail.from}</span>
-              <span className="price-amount">${tour.price}</span>
+              <span className="price-amount">{formatMoney(tour.price, tour.currency, language)}</span>
               <span className="price-person">{t.tours.detail.perPerson}</span>
             </div>
 
@@ -265,9 +279,12 @@ export default function TourDetail() {
                 <span className="info-label">{t.tours.detail.location}</span>
                 <span className="info-value">{tour.location}</span>
               </div>
+              {tour.pickupLocation && <div className="info-row"><span className="info-label">{t.tours.detail.pickup}</span><span className="info-value">{tour.pickupLocation}</span></div>}
+              {tour.groupSizeMin != null && tour.groupSizeMax != null && <div className="info-row"><span className="info-label">{t.tours.detail.groupSize}</span><span className="info-value">{tour.groupSizeMin}–{tour.groupSizeMax}</span></div>}
+              {tour.difficulty && <div className="info-row"><span className="info-label">{t.tours.detail.difficulty}</span><span className="info-value">{t.tours.detail.difficulties[tour.difficulty] || tour.difficulty}</span></div>}
               <div className="info-row">
                 <span className="info-label">{t.tours.detail.category}</span>
-                <span className="info-value">{tour.category}</span>
+                <span className="info-value">{t.tours.filters[tour.category] || tour.category}</span>
               </div>
             </div>
 

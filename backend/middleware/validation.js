@@ -6,8 +6,9 @@ export const validateBooking = (req, res, next) => {
     email,
     phone,
     date,
-    guests
-  } = req.body;
+    guests,
+    message
+  } = req.body || {};
 
   const errors = [];
   const normalizedTourId = Number(tourId);
@@ -17,14 +18,15 @@ export const validateBooking = (req, res, next) => {
   if (!Number.isInteger(normalizedTourId) || normalizedTourId < 1) {
     errors.push('Valid tour ID is required');
   }
-  if (!name || name.trim().length < 2) errors.push('Valid name is required');
-  if (name && name.trim().length > 100) errors.push('Name is too long');
+  if (typeof name !== 'string' || name.trim().length < 2) errors.push('Valid name is required');
+  if (typeof name === 'string' && name.trim().length > 100) errors.push('Name is too long');
   if (!email || !isValidEmail(email)) errors.push('Valid email is required');
-  if (!phone || !isValidPhone(phone)) errors.push('Valid phone number is required');
+  if (typeof phone !== 'string' || !isValidPhone(phone)) errors.push('Valid phone number is required');
   if (!date) errors.push('Date is required');
   if (!Number.isInteger(normalizedGuests) || normalizedGuests < 1 || normalizedGuests > 20) {
     errors.push('Guests must be between 1 and 20');
   }
+  if (typeof message !== 'undefined' && (typeof message !== 'string' || message.length > 2000)) errors.push('Message is too long');
 
   // Date validation
   const bookingDate = new Date(date);
@@ -49,18 +51,18 @@ export const validateBooking = (req, res, next) => {
 };
 
 export const validateContact = (req, res, next) => {
-  const { name, email, phone, subject, message } = req.body;
+  const { name, email, phone, subject, message } = req.body || {};
 
   const errors = [];
 
-  if (!name || name.trim().length < 2) errors.push('Valid name is required');
-  if (name && name.trim().length > 100) errors.push('Name is too long');
+  if (typeof name !== 'string' || name.trim().length < 2) errors.push('Valid name is required');
+  if (typeof name === 'string' && name.trim().length > 100) errors.push('Name is too long');
   if (!email || !isValidEmail(email)) errors.push('Valid email is required');
   if (phone && !isValidPhone(phone)) errors.push('Valid phone number is required');
-  if (!subject || subject.trim().length < 3) errors.push('Subject is required');
-  if (subject && subject.trim().length > 140) errors.push('Subject is too long');
-  if (!message || message.trim().length < 10) errors.push('Message must be at least 10 characters');
-  if (message && message.trim().length > 2000) errors.push('Message is too long');
+  if (typeof subject !== 'string' || subject.trim().length < 3) errors.push('Subject is required');
+  if (typeof subject === 'string' && subject.trim().length > 140) errors.push('Subject is too long');
+  if (typeof message !== 'string' || message.trim().length < 10) errors.push('Message must be at least 10 characters');
+  if (typeof message === 'string' && message.trim().length > 2000) errors.push('Message is too long');
 
   if (errors.length > 0) {
     return res.status(400).json({

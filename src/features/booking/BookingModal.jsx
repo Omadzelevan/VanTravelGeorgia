@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../../context/LanguageContext";
+import { formatMoney } from "../../utils/formatMoney";
+import { trackAnalyticsEvent } from "../../utils/analytics";
 // import PropTypes from "prop-types";
 import "../../styles/bookingmodal.css";
 
 const API_BASE = (import.meta.env.VITE_API_BASE || "/api").replace(/\/+$/, "");
 
 export default function BookingModal({ isOpen, onClose, tour }) {
+  const { language } = useLanguage();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,62 +17,130 @@ export default function BookingModal({ isOpen, onClose, tour }) {
     guests: 1,
     message: "",
   });
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorText, setErrorText] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [reference, setReference] = useState("");
+  const [receiptQueued, setReceiptQueued] = useState(false);
+  const [requestId, setRequestId] = useState(() => window.crypto.randomUUID());
+  const modalRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  const errorSummaryRef = useRef(null);
+  const lastAttemptRef = useRef(null);
+  const copy = language === 'ge' ? {
+    close: 'დახურვა', title: 'მოითხოვე ტური', name: 'სრული სახელი *', email: 'ელფოსტის მისამართი *', phone: 'ტელეფონის ნომერი *', date: 'სასურველი თარიღი *', guests: 'სტუმრების რაოდენობა', message: 'დამატებითი მოთხოვნა (არასავალდებულო)', messagePlaceholder: 'დაწერეთ სპეციალური მოთხოვნა ან შეკითხვა…',
+    perPerson: 'ფასი ერთ სტუმარზე:', guestCount: 'სტუმრების რაოდენობა:', total: 'სავარაუდო ჯამი:', submit: 'ტურის მოთხოვნის გაგზავნა', submitting: 'იგზავნება…', disclaimer: 'მოთხოვნა დადასტურებული არ არის. ჩვენი გუნდი ხელმისაწვდომობას შეამოწმებს და დაგიკავშირდებათ.',
+    received: 'მოთხოვნა მიღებულია', thanks: 'გმადლობთ, რომ მოითხოვეთ ტური:', reference: 'მოთხოვნის ნომერი:', receipt: 'მოთხოვნის მიღების წერილი გაიგზავნა მისამართზე', delayed: 'მოთხოვნა შენახულია, ელფოსტის გაგზავნა შეფერხდა:', notConfirmed: 'ტური ჯერ დადასტურებული არ არის. ხელმისაწვდომობის შემოწმების შემდეგ დაგიკავშირდებით.',
+    genericError: 'მოთხოვნა ვერ გაიგზავნა. შეამოწმეთ მონაცემები და სცადეთ ხელახლა.',
+  } : {
+    close: 'Close', title: 'Request Your Tour', name: 'Full Name *', email: 'Email Address *', phone: 'Phone Number *', date: 'Preferred Date *', guests: 'Number of Guests', message: 'Special Requests (Optional)', messagePlaceholder: 'Any special requirements or questions…',
+    perPerson: 'Price per person:', guestCount: 'Number of guests:', total: 'Estimated total:', submit: 'Send Tour Request', submitting: 'Sending…', disclaimer: 'Your request is not confirmed. Our team will check availability and contact you.',
+    received: 'Request received', thanks: 'Thanks for requesting:', reference: 'Reference:', receipt: 'A request receipt was accepted for delivery to', delayed: 'The request was saved, but email delivery is delayed for', notConfirmed: 'The tour is not confirmed yet. Our team will contact you after checking availability.',
+    genericError: 'The request could not be sent. Check your details and try again.',
+  };
+  function closeModal() {
+    if (isSuccess) {
+      setFormData({ name: '', email: '', phone: '', date: '', guests: 1, message: '' });
+      setRequestId(window.crypto.randomUUID());
+      lastAttemptRef.current = null;
+    }
+    setIsSuccess(false); setErrorText(''); setFieldErrors({}); setReference(''); setReceiptQueued(false);
+    onClose();
+  }
+  useEffect(() => { onCloseRef.current = closeModal; });
+  useEffect(() => { if (errorText) errorSummaryRef.current?.focus(); }, [errorText]);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    closeButtonRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !isSubmitting) {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = modalRef.current?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [isOpen, isSubmitting]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    setErrorText('');
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
+    setFieldErrors((previous) => ({ ...previous, [name]: '' }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorText("");
+    setFieldErrors({});
     setIsSubmitting(true);
+    const requestPayload = {
+      tourId: tour.id,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      date: formData.date,
+      guests: Number(formData.guests),
+      language,
+      message: formData.message.trim(),
+    };
+    const fingerprint = JSON.stringify(requestPayload);
+    const activeRequestId = lastAttemptRef.current && lastAttemptRef.current.fingerprint !== fingerprint
+      ? window.crypto.randomUUID()
+      : requestId;
+    lastAttemptRef.current = { fingerprint, requestId: activeRequestId };
+    if (activeRequestId !== requestId) setRequestId(activeRequestId);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 30_000);
 
     try {
       const response = await fetch(`${API_BASE}/bookings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tourId: tour.id,
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          date: formData.date,
-          guests: Number(formData.guests),
-          message: formData.message.trim(),
-        }),
+        signal: controller.signal,
+        body: JSON.stringify({ ...requestPayload, requestId: activeRequestId }),
       });
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) {
+        if (Array.isArray(data.errors)) {
+          const mapped = {};
+          for (const message of data.errors) {
+            const normalized = String(message).toLowerCase();
+            const field = ['name', 'email', 'phone', 'date', 'guests', 'message'].find((key) => normalized.includes(key));
+            if (field) mapped[field] = message;
+          }
+          setFieldErrors(mapped);
+        }
         throw new Error(data.message || "Booking request failed");
       }
 
       setIsSuccess(true);
-      setTimeout(() => {
-        setIsSuccess(false);
-        setFormData({
-          name: "",
-          email: "",
-          phone: "",
-          date: "",
-          guests: 1,
-          message: "",
-        });
-        onClose();
-      }, 3000);
+      setFieldErrors({});
+      setReference(data.reference || "");
+      setReceiptQueued(data.emailDelivery?.[1] === true);
+      trackAnalyticsEvent('generate_lead', { lead_type: 'tour_request', tour_id: String(tour.id), value: totalPrice, currency: tour.currency || 'USD', guests: Number(formData.guests) });
     } catch (error) {
-      setErrorText(
-        error.message || "Failed to submit booking. Please try again."
-      );
+      setErrorText(language === 'ge' ? copy.genericError : (error.message || copy.genericError));
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
@@ -78,78 +150,90 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   if (!isOpen) return null;
 
   return (
-    <div className="booking-modal-overlay" onClick={onClose}>
-      <div className="booking-modal" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Close">
+      <div className="booking-modal-overlay" onClick={isSubmitting ? undefined : closeModal}>
+      <div className="booking-modal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="booking-modal-title" onClick={(e) => e.stopPropagation()}>
+          <button ref={closeButtonRef} type="button" className="modal-close" onClick={closeModal} disabled={isSubmitting} aria-label={copy.close}>
           ✕
         </button>
 
         {!isSuccess ? (
           <>
             <div className="modal-header">
-              <h2>Book Your Tour</h2>
+              <h2 id="booking-modal-title">{copy.title}</h2>
               <p className="modal-tour-title">{tour.title}</p>
             </div>
 
             <form className="booking-form" onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="name">Full Name *</label>
+                  <label htmlFor="name">{copy.name}</label>
                   <input
                     type="text"
                     id="name"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="John Doe"
+                    autoComplete="name"
+                    aria-invalid={fieldErrors.name ? 'true' : undefined}
+                    aria-describedby={fieldErrors.name ? 'booking-name-error' : undefined}
                     required
                   />
+                  {fieldErrors.name && <span id="booking-name-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სახელი.' : fieldErrors.name}</span>}
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="email">Email Address *</label>
+                  <label htmlFor="email">{copy.email}</label>
                   <input
                     type="email"
                     id="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="john@example.com"
+                    autoComplete="email"
+                    aria-invalid={fieldErrors.email ? 'true' : undefined}
+                    aria-describedby={fieldErrors.email ? 'booking-email-error' : undefined}
                     required
                   />
+                  {fieldErrors.email && <span id="booking-email-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ელფოსტის მისამართი.' : fieldErrors.email}</span>}
                 </div>
               </div>
 
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="phone">Phone Number *</label>
+                  <label htmlFor="phone">{copy.phone}</label>
                   <input
                     type="tel"
                     id="phone"
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    placeholder="+995 555 123 456"
+                    autoComplete="tel"
+                    aria-invalid={fieldErrors.phone ? 'true' : undefined}
+                    aria-describedby={fieldErrors.phone ? 'booking-phone-error' : undefined}
                     required
                   />
+                  {fieldErrors.phone && <span id="booking-phone-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ტელეფონის ნომერი.' : fieldErrors.phone}</span>}
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="date">Preferred Date *</label>
+                  <label htmlFor="date">{copy.date}</label>
                   <input
                     type="date"
                     id="date"
                     name="date"
                     value={formData.date}
                     onChange={handleChange}
-                    min={new Date().toISOString().split("T")[0]}
+                    min={(() => { const today = new Date(); return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`; })()}
                     required
+                    aria-invalid={fieldErrors.date ? 'true' : undefined}
+                    aria-describedby={fieldErrors.date ? 'booking-date-error' : undefined}
                   />
+                  {fieldErrors.date && <span id="booking-date-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სასურველი თარიღი.' : fieldErrors.date}</span>}
                 </div>
               </div>
 
               <div className="form-group">
-                <label htmlFor="guests">Number of Guests</label>
+                <label htmlFor="guests">{copy.guests}</label>
                 <div className="guests-selector">
                   <button
                     type="button"
@@ -172,6 +256,8 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     min="1"
                     max="20"
                     readOnly
+                    aria-invalid={fieldErrors.guests ? 'true' : undefined}
+                    aria-describedby={fieldErrors.guests ? 'booking-guests-error' : undefined}
                   />
                   <button
                     type="button"
@@ -186,32 +272,36 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     +
                   </button>
                 </div>
+                {fieldErrors.guests && <span id="booking-guests-error" className="booking-error">{language === 'ge' ? 'სტუმრების რაოდენობა უნდა იყოს 1-დან 20-მდე.' : fieldErrors.guests}</span>}
               </div>
 
               <div className="form-group">
-                <label htmlFor="message">Special Requests (Optional)</label>
+                <label htmlFor="message">{copy.message}</label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   rows="4"
-                  placeholder="Any special requirements or questions..."
+                  placeholder={copy.messagePlaceholder}
+                  aria-invalid={fieldErrors.message ? 'true' : undefined}
+                  aria-describedby={fieldErrors.message ? 'booking-message-error' : undefined}
                 ></textarea>
+                {fieldErrors.message && <span id="booking-message-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ დამატებითი მოთხოვნა.' : fieldErrors.message}</span>}
               </div>
 
               <div className="booking-summary">
                 <div className="summary-row">
-                  <span>Price per person:</span>
-                  <span>${tour.price}</span>
+                  <span>{copy.perPerson}</span>
+                  <span>{formatMoney(tour.price, tour.currency, language)}</span>
                 </div>
                 <div className="summary-row">
-                  <span>Number of guests:</span>
+                  <span>{copy.guestCount}</span>
                   <span>{formData.guests}</span>
                 </div>
                 <div className="summary-row total">
-                  <span>Total Price:</span>
-                  <span>${totalPrice}</span>
+                  <span>{copy.total}</span>
+                  <span>{formatMoney(totalPrice, tour.currency, language)}</span>
                 </div>
               </div>
 
@@ -221,32 +311,32 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
-                  <span className="loading-spinner">Processing...</span>
+                  <span className="loading-spinner">{copy.submitting}</span>
                 ) : (
-                  "Confirm Booking"
+                  copy.submit
                 )}
               </button>
 
               <p className="booking-disclaimer">
-                * You will receive a confirmation email within 24 hours. Final
-                payment can be made on the tour day.
+                {copy.disclaimer}
               </p>
-              {errorText ? <p className="booking-error">{errorText}</p> : null}
+              {errorText ? <p ref={errorSummaryRef} id="booking-error-summary" className="booking-error" role="alert" tabIndex="-1">{errorText}</p> : null}
             </form>
           </>
         ) : (
           <div className="success-message">
             <div className="success-icon">✓</div>
-            <h2>Booking Successful!</h2>
+            <h2 id="booking-modal-title">{copy.received}</h2>
             <p>
-              Thank you for booking <strong>{tour.title}</strong>!
+              {copy.thanks} <strong>{tour.title}</strong>.
             </p>
+            {reference && <p>{copy.reference} <strong>{reference}</strong></p>}
             <p>
-              We've sent a confirmation email to{" "}
-              <strong>{formData.email}</strong>
+              {receiptQueued ? `${copy.receipt} ` : `${copy.delayed} `}
+              <strong>{formData.email}</strong>.
             </p>
             <p className="success-note">
-              Our team will contact you within 24 hours to confirm the details.
+              {copy.notConfirmed}
             </p>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-const SITE_URL =
-  import.meta.env.VITE_SITE_URL || "https://vantravelgeorgia.netlify.app";
+const SITE_URL = import.meta.env.VITE_SITE_URL ||
+  (typeof window !== 'undefined' ? window.location.origin : '');
 
 function upsertMeta(selector, attributes) {
   let node = document.head.querySelector(selector);
