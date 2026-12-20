@@ -1,5 +1,5 @@
+import { trackContactClick } from "./utils/analytics";
 import {
-  BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
@@ -34,8 +34,8 @@ function HomePage() {
       "@context": "https://schema.org",
       "@type": "TravelAgency",
       name: "VanTravelGeorgia",
-      url: import.meta.env.VITE_SITE_URL || window.location.origin,
-      image: `${import.meta.env.VITE_SITE_URL || window.location.origin}/images/logo.png`,
+      url: import.meta.env.VITE_SITE_URL || globalThis.location?.origin || "",
+      image: `${import.meta.env.VITE_SITE_URL || globalThis.location?.origin || ""}/images/logo.png`,
       areaServed: { "@type": "Country", name: "Georgia" },
       ...(settings.phone ? { telephone: settings.phone } : {}),
       ...(settings.email ? { email: settings.email } : {}),
@@ -83,10 +83,10 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <Router><LanguageProvider>
+    <LanguageProvider>
       <SiteSettingsProvider>
         <ScrollToTop />
-        <div className="App">
+        <div className="App" onClick={trackContactClick}>
           <Header />
           <AnalyticsConsent />
           <Routes>
@@ -118,7 +118,7 @@ function App() {
           </Routes>
         </div>
       </SiteSettingsProvider>
-    </LanguageProvider></Router>
+    </LanguageProvider>
   );
 }
 

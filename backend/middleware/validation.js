@@ -52,7 +52,7 @@ export const validateContact = (req, res, next) => {
   if (typeof name !== 'string' || name.trim().length < 2) errors.push('Valid name is required');
   if (typeof name === 'string' && name.trim().length > 100) errors.push('Name is too long');
   if (!email || !isValidEmail(email)) errors.push('Valid email is required');
-  if (phone && !isValidPhone(phone)) errors.push('Valid phone number is required');
+  if (phone && (typeof phone !== 'string' || !isValidPhone(phone))) errors.push('Valid phone number is required');
   if (typeof subject !== 'string' || subject.trim().length < 3) errors.push('Subject is required');
   if (typeof subject === 'string' && subject.trim().length > 140) errors.push('Subject is too long');
   if (typeof message !== 'string' || message.trim().length < 10) errors.push('Message must be at least 10 characters');

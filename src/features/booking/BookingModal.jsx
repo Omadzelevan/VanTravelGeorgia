@@ -57,6 +57,8 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   useEffect(() => {
     if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !isSubmitting) {
@@ -75,6 +77,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = overflow;
       previouslyFocused?.focus?.();
     };
   }, [isOpen, isSubmitting]);

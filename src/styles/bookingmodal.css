@@ -397,3 +397,6 @@
 }
 .booking-error { display: block; margin: 8px 0; color: #b42318; font-size: 0.9rem; line-height: 1.4; }
 .booking-form [aria-invalid="true"] { border-color: #b42318; outline-color: #b42318; }
+.App .submit-booking-btn:hover:not(:disabled),.App .book-now-btn:hover{transform:none;background:#ffe1ab;color:#122d26}
+.App .booking-error{font-size:16px;color:#ffbdb2}
+.booking-modal{overscroll-behavior:contain;scroll-behavior:auto}

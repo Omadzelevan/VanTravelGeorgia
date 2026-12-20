@@ -6,9 +6,51 @@
   NODE_VERSION = "22"
 
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/"
+  query = {lang = "ka"}
+  to = "/home-ka.html"
   status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/:slug"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/tour/:id"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/policies/privacy"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/policies/cancellation"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/policies/terms"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/app.html"
+  status = 404
 
 [[headers]]
   for = "/*"

@@ -19,7 +19,7 @@ export default function TourDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const { tours, loading } = useTours();
+  const { tours, loading, error } = useTours();
   const settings = useSiteSettings();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -38,12 +38,13 @@ export default function TourDetail() {
   }, [tour?.id]);
 
   if (!tour && loading) return <div className="tour-not-found" role="status">{language === "ge" ? "იტვირთება…" : "Loading tour…"}</div>;
+  if (!tour && error) return <main className="notice"><p role="alert">{language === 'ge' ? 'ტურის ჩატვირთვა ვერ მოხერხდა.' : 'We could not load this tour.'}</p><a href="/#contact">{t.home.contactUs}</a></main>;
   if (!tour) {
     return (
       <div className="tour-not-found">
         <Seo
-          title="Tour Not Found | VanTravelGeorgia"
-          description="The requested tour could not be found."
+          title={t.tours.detail.notFound}
+          description={t.tours.detail.notFound}
           path={`/tour/${id}`}
           noindex
           image="/images/logo.png"
@@ -72,6 +73,7 @@ export default function TourDetail() {
 
   return (
     <div className="tour-detail">
+      <nav className="crumb" aria-label={language === "ge" ? "ნავიგაცია" : "Breadcrumb"}><a href={language === "ge" ? "/?lang=ka" : "/"}>{t.nav.home}</a> / <span aria-current="page">{tour.title}</span></nav>
       <Seo
         title={`${tour.seoTitle || tour.title} | VanTravelGeorgia`}
         description={tour.seoDescription || tour.description}
@@ -141,7 +143,7 @@ export default function TourDetail() {
             </div>
           </div>
 
-          <div className="tour-detail-hero-gallery">
+          {heroImages.length > 1 && <div className="tour-detail-hero-gallery">
             <button
               type="button"
               className="hero-gallery-nav"
@@ -181,7 +183,7 @@ export default function TourDetail() {
             >
               →
             </button>
-          </div>
+          </div>}
         </div>
       </div>
 

@@ -580,3 +580,6 @@
   .mobile-request{display:block;position:fixed;z-index:20;bottom:0;left:0;width:100%;padding:16px 10px calc(16px + env(safe-area-inset-bottom));font-size:16px;font-weight:600;background:var(--gold);color:var(--pine);border:none}
   .App .tour-detail .booking-card{position:static;backdrop-filter:none}
 }
+.crumb{font-size:14px;padding:10px 6%;background:#14352e}
+.crumb a{color:var(--gold)}
+.tour-detail .tour-section :is(p,li),.tour-detail .booking-note{font-size:max(16px,1.6rem)}

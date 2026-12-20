@@ -22,7 +22,7 @@ export default function Header() {
     const headerOffset = 90;
     const top =
       element.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-    window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+    window.scrollTo({ top, behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
     setActiveSection(sectionId);
     return true;
   };

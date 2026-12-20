@@ -28,6 +28,7 @@ for (const width of [390,768,1360]) test('discover and request at '+width,async 
   await expect(page.locator('h1')).toContainText('Kazbegi');
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(schema['@graph'].map(row=>row['@type'])).toEqual(['TouristTrip','BreadcrumbList']);
+  await page.screenshot({path:"test-results/detail-"+width+".jpg"});
   await page.locator(width < 768 ? '.mobile-request' : '.book-now-btn').click();
   for(const [name,value] of Object.entries({name:'Test Guest',email:'guest@example.invalid',phone:'+995555555555',date:'2099-01-01'}))
     await dialog.locator('[name='+name+']').fill(value);
@@ -50,4 +51,16 @@ test('home accessibility', async ({page})=>{
   await expect(page.locator('.tour-card')).toHaveCount(5);
   const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
   expect(violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>n.target)])).toEqual([]);
+});
+test('Georgian mobile navigation and policies', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/?lang=ka');
+  await expect(page.locator('.tour-card')).toHaveCount(5);
+  await page.screenshot({path:'test-results/ka.jpg'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await page.locator('.burger').click();
+  await page.locator('.mobile-menu a[href="#tours"]').click();
+  await expect(page.locator('.route-search')).toBeInViewport();
+  await page.goto('/policies/cancellation?lang=ka');
+  await expect(page.locator('h1')).toContainText('გაუქმების');
 });

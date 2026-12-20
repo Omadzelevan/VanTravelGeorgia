@@ -65,9 +65,7 @@ router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) =
         pricePerPerson: tour.price,
         totalPrice: tour.price * Number(guests),
         currency: tour.currency || 'USD',
-        language: req.body.language === 'ge' ? 'ge' : 'en',
-
-
+        language: req.body.language === 'ge' ? 'ge' : 'en'
       });
     }
 

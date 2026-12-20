@@ -26,6 +26,7 @@ export default function Seo({
 }) {
   const { language } = useLanguage();
   useEffect(() => {
+    document.head.querySelectorAll('link[data-static]').forEach(link => link.remove());
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
     const base = SITE_URL.replace(/\/$/, '') + normalizedPath;
     const bilingual = !noindex && !path.startsWith('/blog/');

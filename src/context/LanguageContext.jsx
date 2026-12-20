@@ -269,7 +269,7 @@ export function LanguageProvider({ children }) {
   const navigate = useNavigate();
   const param = new URLSearchParams(location.search).get("lang");
   const language = param === "ka" ? "ge" : param === "en" ? "en" :
-    localStorage.getItem("language") === "ge" ? "ge" : "en";
+    typeof localStorage !== "undefined" && localStorage.getItem("language") === "ge" ? "ge" : "en";
 
   useEffect(() => {
     document.documentElement.lang = language === "ge" ? "ka" : "en";
