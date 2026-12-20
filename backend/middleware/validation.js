@@ -1,3 +1,4 @@
+import { validTravelDate } from '../../src/utils/travelDate.js';
 // backend/middleware/validation.js
 export const validateBooking = (req, res, next) => {
   const {
@@ -28,16 +29,9 @@ export const validateBooking = (req, res, next) => {
   }
   if (typeof message !== 'undefined' && (typeof message !== 'string' || message.length > 2000)) errors.push('Message is too long');
 
-  // Date validation
-  const bookingDate = new Date(date);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  if (Number.isNaN(bookingDate.getTime())) {
-    errors.push('Valid booking date is required');
-  } else if (bookingDate < today) {
-    errors.push('Booking date cannot be in the past');
-  }
+  if (!validTravelDate(date)) errors.push('Choose a valid date today or later in Georgia');
+  const key = req.body?.requestId;
+  if (key !== undefined && (typeof key !== 'string' || !/^[\w-]{16,80}$/.test(key))) errors.push('Invalid request ID');
 
   if (errors.length > 0) {
     return res.status(400).json({
@@ -78,7 +72,7 @@ export const validateContact = (req, res, next) => {
 // Helper function
 function isValidEmail(email) {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
+  return typeof email === 'string' && email.length <= 254 && emailRegex.test(email);
 }
 
 function isValidPhone(phone) {

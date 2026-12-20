@@ -1,3 +1,4 @@
+import { validTravelDate } from '../../src/utils/travelDate.js';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import Booking from '../models/Booking.js';
@@ -8,6 +9,13 @@ import { auditAdminAction } from '../middleware/auditAdminAction.js';
 import { sendBookingRequestEmail, sendBookingReceivedEmail, sendBookingRescheduledEmail, sendBookingStatusEmail } from '../utils/email.js';
 import { getTourById } from '../utils/toursCatalog.js';
 import { deliverTrackedEmail } from '../utils/trackedEmail.js';
+
+function matchesRequest(booking, body) {
+  return booking.email === body.email.trim().toLowerCase() && booking.name === body.name.trim() &&
+    booking.phone === body.phone.trim() && booking.tourId === Number(body.tourId) &&
+    booking.date.toISOString().slice(0, 10) === body.date && booking.guests === Number(body.guests) &&
+    (booking.message || '') === (body.message || '').trim();
+}
 
 const router = express.Router();
 const statusValues = ['pending', 'confirmed', 'cancelled', 'completed'];
@@ -36,6 +44,7 @@ router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) =
 
     const idempotencyKey = requestId && /^[\w-]{16,80}$/.test(requestId) ? requestId : randomUUID();
     let booking = await Booking.findOne({ requestId: idempotencyKey });
+    if (booking && !matchesRequest(booking, req.body)) return res.status(409).json({ success: false, message: 'Request ID already used' });
     const created = !booking;
     if (!booking) {
       booking = await Booking.create({
@@ -57,16 +66,16 @@ router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) =
         totalPrice: tour.price * Number(guests),
         currency: tour.currency || 'USD',
         language: req.body.language === 'ge' ? 'ge' : 'en',
-        ipAddress: req.ip,
-        userAgent: req.get('user-agent')
+
+
       });
     }
 
     // Email delivery is best effort; a failed provider must never undo a saved request.
-    const emailResults = created ? await Promise.all([
+    const emailResults = created ? await Promise.allSettled([
       deliverTrackedEmail({ booking, type: 'admin_new_booking', recipient: process.env.ADMIN_EMAIL || '', send: () => sendBookingRequestEmail(booking.toObject()) }),
       deliverTrackedEmail({ booking, type: 'customer_received', recipient: booking.email, send: () => sendBookingReceivedEmail(booking.toObject()) })
-    ]) : await readEmailDelivery(booking._id);
+    ]).then(results => results.map(result => result.value === true)) : await readEmailDelivery(booking._id);
 
     return res.status(created ? 201 : 200).json({
       success: true,
@@ -78,6 +87,7 @@ router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) =
   } catch (error) {
     if (error?.code === 11000 && req.body.requestId) {
       const booking = await Booking.findOne({ requestId: req.body.requestId });
+      if (booking && !matchesRequest(booking, req.body)) return res.status(409).json({ success: false, message: 'Request ID already used' });
       if (booking) return res.status(200).json({ success: true, message: 'Booking request received. The tour is not confirmed yet.', reference: booking.reference, status: booking.status, emailDelivery: await readEmailDelivery(booking._id) });
     }
     next(error);
@@ -164,12 +174,9 @@ router.patch('/:id/price', requireAdminRole('admin'), auditAdminAction('booking 
 router.patch('/:id/date', requireAdminRole('admin'), auditAdminAction('booking date'), async (req, res, next) => {
   if (!databaseReady(res)) return;
   try {
-    const rawDate = String(req.body?.date || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return res.status(400).json({ success: false, message: 'Choose a valid date' });
-    const date = new Date(`${rawDate}T12:00:00.000Z`);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== rawDate) return res.status(400).json({ success: false, message: 'Choose a valid date' });
-    const today = new Date(); today.setUTCHours(0, 0, 0, 0);
-    if (date < today) return res.status(400).json({ success: false, message: 'Date cannot be in the past' });
+    const rawDate = req.body?.date;
+    if (!validTravelDate(rawDate)) return res.status(400).json({ success: false, message: 'Choose a valid travel date in Georgia' });
+    const date = new Date(rawDate + 'T12:00:00Z');
     const booking = await Booking.findById(req.params.id);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
     if (booking.date.toISOString().slice(0, 10) === rawDate) { res.locals.auditSkip = true; return res.json({ success: true, changed: false, date: booking.date }); }
@@ -200,6 +207,9 @@ router.patch('/:id/status', requireAdminRole('admin'), auditAdminAction('booking
     const booking = await Booking.findById(req.params.id);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
     const previousStatus = booking.status;
+    if (req.body.expectedStatus !== undefined && req.body.expectedStatus !== previousStatus) {
+      return res.status(409).json({ success: false, message: 'Booking changed. Refresh before updating.' });
+    }
     booking.status = nextStatus;
     await booking.save();
     if (previousStatus !== nextStatus && ['confirmed', 'cancelled'].includes(nextStatus)) {

@@ -52,3 +52,11 @@
   *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 .route-search{display:block;background:white;border:1px solid #81948a;color:var(--pine);font-size:1.6rem;margin:0 auto 2rem;padding:1.4rem 2rem;width:min(100%,45rem);border-radius:4px}
+.desktop-nav{display:none}
+@media(min-width:1024px){
+  .desktop-nav{display:block}
+  .nav-menu{display:flex;gap:clamp(1.6rem,2.7vw,5rem);list-style:none}
+  .nav-menu a{color:white;text-decoration:none;padding-block:1.2rem}
+  .nav-menu a:is(.active,:hover){color:var(--gold);border-bottom:1px solid}
+}
+.footer-brand a{color:var(--gold);font-size:1.25rem}

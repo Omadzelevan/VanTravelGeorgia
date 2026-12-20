@@ -52,6 +52,7 @@ export default function TourGallery() {
       {/* Booking Modal */}
       {selectedTour && (
         <BookingModal
+          key={selectedTour.id}
           isOpen={isBookingOpen}
           onClose={() => setIsBookingOpen(false)}
           tour={selectedTour}

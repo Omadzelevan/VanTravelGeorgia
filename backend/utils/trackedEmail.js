@@ -13,17 +13,14 @@ export async function deliverTrackedEmail({ booking, type, recipient, send, dedu
       log = await EmailLog.create({ bookingId: booking._id, reference: booking.reference, type, recipient, status: 'failed', dedupeKey, lastError: 'Delivery attempt did not finish' });
     } catch (error) {
       if (error?.code !== 11000 || !dedupeKey) throw error;
-      log = await EmailLog.findOne({ dedupeKey });
-      if (log?.status === 'sent') return true;
-      if (log?.attempts >= 10) return false;
-      log.attempts += 1;
-      log.lastAttemptAt = new Date();
-      log.lastError = 'Delivery attempt did not finish';
+      return false; // Another worker owns the first attempt.
     }
   } else {
-    log.attempts += 1;
-    log.lastAttemptAt = new Date();
-    log.lastError = 'Delivery attempt did not finish';
+    log = await EmailLog.findOneAndUpdate({
+      _id: log._id, status: 'failed', attempts: log.attempts,
+      lastAttemptAt: { $lt: new Date(Date.now() - 60_000) }
+    }, { $inc: { attempts: 1 }, lastAttemptAt: new Date(), lastError: 'Delivery attempt did not finish' }, { new: true });
+    if (!log) return false;
   }
   try {
     const result = await send();

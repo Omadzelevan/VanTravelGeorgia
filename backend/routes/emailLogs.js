@@ -18,15 +18,16 @@ router.get('/', requireAdminRole('admin'), async (req, res, next) => {
 
 router.post('/:id/retry', requireAdminRole('admin'), async (req, res, next) => {
   try {
-    const log = await EmailLog.findById(req.params.id);
+    let log = await EmailLog.findById(req.params.id);
     if (!log) return res.status(404).json({ success: false, message: 'Email log not found' });
     if (log.status === 'sent') return res.status(409).json({ success: false, message: 'This email was already accepted for delivery' });
     if (log.attempts >= 10) return res.status(429).json({ success: false, message: 'Retry limit reached' });
     const booking = await Booking.findById(log.bookingId);
     if (!booking) return res.status(404).json({ success: false, message: 'Related booking not found' });
 
-    log.attempts += 1;
-    log.lastAttemptAt = new Date();
+    if (["customer_cancelled", "customer_confirmed"].includes(log.type) && log.type !== "customer_" + booking.status) return res.status(409).json({ success: false, message: "Status has changed" });
+    log = await EmailLog.findOneAndUpdate({ _id: log._id, status: "failed", attempts: log.attempts, lastAttemptAt: { $lt: new Date(Date.now() - 60000) } }, { $inc: { attempts: 1 }, lastAttemptAt: new Date() }, { new: true });
+    if (!log) return res.status(409).json({ success: false, message: "Wait one minute and refresh before retrying" });
     try {
       let result;
       if (log.type === 'admin_new_booking') result = await sendBookingRequestEmail(booking.toObject());

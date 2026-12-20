@@ -1,3 +1,4 @@
+import { travelToday } from '../../utils/travelDate';
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney } from "../../utils/formatMoney";
@@ -9,12 +10,14 @@ const API_BASE = (import.meta.env.VITE_API_BASE || "/api").replace(/\/+$/, "");
 
 export default function BookingModal({ isOpen, onClose, tour }) {
   const { language } = useLanguage();
+  const minimum = tour.groupSizeMin || 1;
+  const maximum = Math.min(20, tour.groupSizeMax || 20);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     date: "",
-    guests: 1,
+    guests: minimum,
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +45,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   };
   function closeModal() {
     if (isSuccess) {
-      setFormData({ name: '', email: '', phone: '', date: '', guests: 1, message: '' });
+      setFormData({ name: '', email: '', phone: '', date: '', guests: minimum, message: '' });
       setRequestId(window.crypto.randomUUID());
       lastAttemptRef.current = null;
     }
@@ -75,6 +78,10 @@ export default function BookingModal({ isOpen, onClose, tour }) {
       previouslyFocused?.focus?.();
     };
   }, [isOpen, isSubmitting]);
+
+  useEffect(() => {
+    if (isOpen) trackAnalyticsEvent('booking_form_open', { tour_id: String(tour.id) });
+  }, [isOpen, tour.id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -223,7 +230,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     name="date"
                     value={formData.date}
                     onChange={handleChange}
-                    min={(() => { const today = new Date(); return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`; })()}
+                    min={travelToday()}
                     required
                     aria-invalid={fieldErrors.date ? 'true' : undefined}
                     aria-describedby={fieldErrors.date ? 'booking-date-error' : undefined}
@@ -240,7 +247,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     onClick={() =>
                       setFormData((prev) => ({
                         ...prev,
-                        guests: Math.max(1, prev.guests - 1),
+                        guests: Math.max(minimum, prev.guests - 1),
                       }))
                     }
                     className="guests-btn"
@@ -253,8 +260,8 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     name="guests"
                     value={formData.guests}
                     onChange={handleChange}
-                    min="1"
-                    max="20"
+                    min={minimum}
+                    max={maximum}
                     readOnly
                     aria-invalid={fieldErrors.guests ? 'true' : undefined}
                     aria-describedby={fieldErrors.guests ? 'booking-guests-error' : undefined}
@@ -264,7 +271,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     onClick={() =>
                       setFormData((prev) => ({
                         ...prev,
-                        guests: Math.min(20, prev.guests + 1),
+                        guests: Math.min(maximum, prev.guests + 1),
                       }))
                     }
                     className="guests-btn"
