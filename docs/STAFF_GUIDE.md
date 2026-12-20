@@ -75,3 +75,11 @@ Follow the backup and restore procedure in the repository README. Keep provider-
 **Site settings**-ში მიუთითეთ მხოლოდ გადამოწმებული საკონტაქტო არხები, სოციალური ბმულები, სამუშაო საათები, ბანერის ტექსტი და დამტკიცებული ქართული/ინგლისური კონფიდენციალურობის, გაუქმებისა და მომსახურების პირობები. ცარიელ პოლიტიკის ველზე საჯარო გვერდი განმარტავს, რომ ტექსტი ჯერ არ არის მოწოდებული.
 
 სარეზერვო ასლისა და აღდგენის წესისთვის მიჰყევით საცავის README-ს. ჩართული გქონდეთ პროვაიდერის მიერ მართული მონაცემთა ბაზის snapshots, დიდი ცვლილების წინ შექმენით ახალი ასლი და პერიოდულად აღადგინეთ ცალკე სატესტო ბაზაში, რომ გადაამოწმოთ ჯავშნების, ანგარიშების, ტურების, მედიის, პარამეტრების, პოსტებისა და წერილების ისტორიის აღდგენა.
+
+## Release notes
+
+In production the catalog starts with database records only. New tours default to draft. Editor changes remove a live tour from publication until an administrator approves it. Coordinate edits before saving. Do not publish demonstration content. Check availability manually and confirm pricing before changing a pending request to confirmed. If another operator changed the status, refresh before deciding again. Reconcile provider acceptance before retrying failed mail. Wait at least a minute between attempts. The dashboard share is current confirmed plus completed requests divided by total requests.
+
+## განახლება
+
+საჯარო საიტზე ჩანს მხოლოდ ბაზაში გამოქვეყნებული ტურები. ახალი ტური თავდაპირველად მონახაზია. რედაქტორის მიერ შეცვლილი ტური ხელახლა უნდა გამოაქვეყნოს ადმინისტრატორმა. ცვლილების შენახვამდე შეუთანხმდით გუნდს. არ გამოაქვეყნოთ სადემონსტრაციო მონაცემები. მოთხოვნის დადასტურებამდე გადაამოწმეთ თავისუფალი ადგილები და ფასი. თუ სტატუსი სხვა თანამშრომელმა შეცვალა, განაახლეთ გვერდი. წერილის ხელახლა გაგზავნამდე გადაამოწმეთ მიმწოდებლის ჩანაწერი და დაელოდეთ მინიმუმ ერთ წუთს.

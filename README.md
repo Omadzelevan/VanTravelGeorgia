@@ -4,9 +4,9 @@ Bilingual React website with an Express API and MongoDB-backed booking requests.
 
 ## Local setup
 
-1. Install Node.js 20 or newer and run `npm ci`.
+1. Install Node.js 22.14+ (22.x) and run `npm ci`.
 2. Copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`.
-3. Set `MONGODB_URI` in `backend/.env` to a MongoDB database.
+3. Use a local MongoDB URI or leave `MONGODB_URI` empty for the development database. Set `CLIENT_URLS` to the Vite origin.
 4. Create the first admin password hash with `npm run admin:password-hash` and copy it to `ADMIN_PASSWORD_HASH`. Set `ADMIN_USERNAME` and a long random `ADMIN_SESSION_SECRET` (at least 32 characters).
 5. For email, set `RESEND_API_KEY`, a verified `EMAIL_FROM`, and `ADMIN_EMAIL`.
 6. Run `npm run dev:server` and `npm run dev`. The admin page is `/admin`; set `VITE_ENABLE_ADMIN=true` in the frontend `.env`.
@@ -50,3 +50,9 @@ Before accepting real bookings, replace sample tour content and prices with appr
 - `GET /api/media/:id`, `POST /api/media/manage`, `DELETE /api/media/manage/:id` — public image delivery and protected media management
 - `GET /api/admin/audit` — administrator change history
 - `GET /api/seo/sitemap.xml` — dynamic sitemap for published tours and posts
+
+## Improvement branch
+
+Read [deployment and rollback](docs/DEPLOYMENT.md) and [security review](docs/SECURITY_AUDIT.md) before release. The production API deliberately serves only published database tours. Run the API and client separately during development. Set NODE_ENV=production on the production API. Confirm that any formerly sample-backed routes have verified database equivalents.
+
+See [initial audit](docs/PROJECT_AUDIT.md), [roadmap](docs/IMPROVEMENT_PLAN.md), [architecture and image attribution](docs/ARCHITECTURE.md), [commercial plan](docs/BUSINESS_STRATEGY.md), [search strategy](docs/SEO_STRATEGY.md) and [QA evidence](docs/QA.md).

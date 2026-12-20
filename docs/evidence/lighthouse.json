@@ -1,0 +1,86 @@
+[
+  {
+    "build": "baseline",
+    "gzip": false,
+    "version": "12.8.2",
+    "time": "2026-12-20T13:58:51.752Z",
+    "device": "mobile",
+    "scores": {
+      "performance": 58,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 6268.1794,
+      "first-contentful-paint": 2874.1196,
+      "total-blocking-time": 576.5,
+      "total-byte-weight": 723243,
+      "cumulative-layout-shift": 0
+    },
+    "warnings": []
+  },
+  {
+    "build": "updated",
+    "gzip": false,
+    "version": "12.8.2",
+    "time": "2026-12-20T14:00:51.358Z",
+    "device": "mobile",
+    "scores": {
+      "performance": 86,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 3445.6005999999998,
+      "first-contentful-paint": 2664.4004,
+      "total-blocking-time": 131.10009999999988,
+      "total-byte-weight": 457733,
+      "cumulative-layout-shift": 0
+    },
+    "warnings": []
+  },
+  {
+    "build": "baseline",
+    "gzip": true,
+    "version": "12.8.2",
+    "time": "2026-12-20T14:01:58.994Z",
+    "device": "mobile",
+    "scores": {
+      "performance": 69,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 4792.0671,
+      "first-contentful-paint": 1469.7114,
+      "total-blocking-time": 522,
+      "total-byte-weight": 452686,
+      "cumulative-layout-shift": 0
+    },
+    "warnings": []
+  },
+  {
+    "build": "updated",
+    "gzip": true,
+    "version": "12.8.2",
+    "time": "2026-12-20T14:02:18.143Z",
+    "device": "mobile",
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2289.0821,
+      "first-contentful-paint": 1464.7214,
+      "total-blocking-time": 328.1803500000001,
+      "total-byte-weight": 199586,
+      "cumulative-layout-shift": 0
+    },
+    "warnings": []
+  }
+]
