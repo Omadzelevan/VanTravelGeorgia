@@ -1,3 +1,4 @@
+import { trackAnalyticsEvent } from '../../utils/analytics';
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import BookingModal from "../../features/booking/BookingModal";
@@ -22,7 +23,7 @@ export default function TourDetail() {
   const settings = useSiteSettings();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const tour = tours.find((item) => item.id === parseInt(id));
+  const tour = tours.find((item) => String(item.id) === id);
   const heroImages = tour?.gallery?.length
     ? tour.gallery
     : tour?.image
@@ -33,14 +34,10 @@ export default function TourDetail() {
     : 0;
 
   useEffect(() => {
-    if (heroImages.length < 2) return undefined;
-    const intervalId = setInterval(() => {
-      setActiveImageIndex((previous) => (previous + 1) % heroImages.length);
-    }, 5000);
-    return () => clearInterval(intervalId);
-  }, [heroImages.length, id]);
+    if (tour?.id) trackAnalyticsEvent('view_item', { tour_id: String(tour.id) });
+  }, [tour?.id]);
 
-  if (!tour && loading) return <div className="tour-not-found" role="status">Loading tour…</div>;
+  if (!tour && loading) return <div className="tour-not-found" role="status">{language === "ge" ? "იტვირთება…" : "Loading tour…"}</div>;
   if (!tour) {
     return (
       <div className="tour-not-found">
@@ -82,21 +79,26 @@ export default function TourDetail() {
         image={tour.image}
         jsonLd={{
           "@context": "https://schema.org",
-          "@type": "Service",
+          "@graph": [{
+          "@type": "TouristTrip",
           name: tour.title,
           description: tour.description,
-          serviceType: tour.category,
-          areaServed: { "@type": "Country", name: "Georgia" },
+
+
           provider: { "@type": "TravelAgency", name: "VanTravelGeorgia" },
-          itinerary: tour.itinerary.map((day) => ({
-            "@type": "Trip",
-            name: `Day ${day.day}: ${day.title}`,
-          })),
+          itinerary: { "@type": "Place", name: tour.location },
           offers: {
             "@type": "Offer",
             priceCurrency: tour.currency || "USD",
             price: tour.price,
           },
+          }, {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: t.nav.home, item: (import.meta.env.VITE_SITE_URL || window.location.origin) + (language === "ge" ? "/?lang=ka" : "/") },
+              { "@type": "ListItem", position: 2, name: tour.title }
+            ]
+          }]
         }}
       />
       {/* Hero Section */}
@@ -121,8 +123,8 @@ export default function TourDetail() {
         <div className="tour-detail-hero-overlay">
           <button
             className="back-button"
-            onClick={() => navigate(-1)}
-            aria-label="Go back"
+            onClick={() => navigate("/#tours")}
+            aria-label={t.tours.detail.back}
           >
             ← {t.tours.detail.back}
           </button>

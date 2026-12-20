@@ -139,7 +139,7 @@ router.patch('/:id/note', requireAdminRole('admin'), auditAdminAction('booking n
   try {
     const note = req.body?.internalNote;
     if (typeof note !== 'string' || note.length > 1000) return res.status(400).json({ success: false, message: 'Internal note must be under 1000 characters' });
-    const booking = await Booking.findByIdAndUpdate(req.params.id, { internalNote: note.trim() }, { new: true, runValidators: true });
+    const booking = await Booking.findByIdAndUpdate(req.params.id, { internalNote: note.trim() }, { returnDocument: 'after', runValidators: true });
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
     res.json({ success: true, booking });
   } catch (error) { next(error); }
@@ -150,7 +150,7 @@ router.patch('/:id/payment', requireAdminRole('admin'), auditAdminAction('bookin
   try {
     const paymentStatus = req.body?.paymentStatus;
     if (!['unpaid', 'deposit', 'paid', 'refunded'].includes(paymentStatus)) return res.status(400).json({ success: false, message: 'Invalid payment status' });
-    const booking = await Booking.findByIdAndUpdate(req.params.id, { paymentStatus }, { new: true, runValidators: true });
+    const booking = await Booking.findByIdAndUpdate(req.params.id, { paymentStatus }, { returnDocument: 'after', runValidators: true });
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
     res.json({ success: true, paymentStatus: booking.paymentStatus });
   } catch (error) { next(error); }

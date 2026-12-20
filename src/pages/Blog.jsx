@@ -10,6 +10,12 @@ const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '');
 export default function Blog() {
   const { slug } = useParams();
   const { language } = useLanguage();
+  return <BlogContent key={JSON.stringify([slug, language])} />;
+}
+
+function BlogContent() {
+  const { slug } = useParams();
+  const { language } = useLanguage();
   const [posts, setPosts] = useState([]);
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +38,7 @@ export default function Blog() {
 
   const visiblePosts = posts.filter((item) => item.language === language);
   if (slug) return <main className="blog-page">
+    {error && <Seo title="404" description="404" path={window.location.pathname} noindex />}
     {post && <Seo title={`${post.seoTitle || post.title} | VanTravelGeorgia`} description={post.seoDescription || post.excerpt} path={`/blog/${post.slug}`} image={post.coverImage || '/images/logo.png'} jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.seoDescription || post.excerpt, datePublished: post.publishedAt, dateModified: post.updatedAt, image: post.coverImage || `${import.meta.env.VITE_SITE_URL || window.location.origin}/images/logo.png`, mainEntityOfPage: `${import.meta.env.VITE_SITE_URL || window.location.origin}/blog/${encodeURIComponent(post.slug)}`, publisher: { '@type': 'Organization', name: 'VanTravelGeorgia' } }} />}
     {loading ? <p role="status">Loading…</p> : error || !post ? <><h1>{language === 'ge' ? 'პოსტი ვერ მოიძებნა' : 'Post not found'}</h1><Link to="/blog">{language === 'ge' ? 'ბლოგზე დაბრუნება' : 'Back to the blog'}</Link></> : <article className="blog-article">
       <Link to="/blog" className="blog-back">← {language === 'ge' ? 'ყველა პოსტი' : 'All posts'}</Link>

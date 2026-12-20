@@ -75,7 +75,7 @@ router.put('/manage/:id', requireAdminRole('admin', 'editor'), auditAdminAction(
     const data = { ...current, ...pickTourFields(req.body) };
     const errors = validateTour(data);
     if (errors.length) return res.status(400).json({ success: false, message: 'Tour details are invalid', errors });
-    const tour = await Tour.findOneAndUpdate({ id }, { ...data, id, price: Number(data.price) }, { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true });
+    const tour = await Tour.findOneAndUpdate({ id }, { ...data, id, price: Number(data.price) }, { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true });
     res.json({ success: true, tour });
   } catch (error) { next(error); }
 });

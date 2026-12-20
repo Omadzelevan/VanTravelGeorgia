@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import Seo from '../components/seo/Seo';
+import NotFound from "./NotFound";
 import Footer from '../components/layout/Footer';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -15,7 +16,8 @@ export default function PolicyPage() {
   const { kind } = useParams();
   const { language } = useLanguage();
   const settings = useSiteSettings();
-  const policy = policyMap[kind] || policyMap.privacy;
+  if (!Object.hasOwn(policyMap, kind)) return <NotFound />;
+  const policy = policyMap[kind];
   const title = language === 'ge' ? policy.ge : policy.en;
   const text = settings[language === 'ge' ? `${policy.key}Ge` : policy.key] || '';
   return <main className="blog-page">

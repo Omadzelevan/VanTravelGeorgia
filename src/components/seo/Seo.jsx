@@ -1,3 +1,4 @@
+import { useLanguage } from '../../context/LanguageContext';
 import { useEffect } from "react";
 
 const SITE_URL = import.meta.env.VITE_SITE_URL ||
@@ -23,9 +24,21 @@ export default function Seo({
   noindex = false,
   jsonLd,
 }) {
+  const { language } = useLanguage();
   useEffect(() => {
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-    const canonicalUrl = `${SITE_URL}${normalizedPath}`;
+    const base = SITE_URL.replace(/\/$/, '') + normalizedPath;
+    const bilingual = !noindex && !path.startsWith('/blog/');
+    const canonicalUrl = base + (language === 'ge' ? '?lang=ka' : '');
+    const links = bilingual ? ['en', 'ka', 'x-default'].map(locale => {
+      const link = document.createElement('link');
+      link.rel = 'alternate';
+      link.hreflang = locale;
+      link.href = base + (locale === 'ka' ? '?lang=ka' : '');
+      document.head.appendChild(link);
+      return link;
+    }) : [];
+    upsertMeta('meta[property="og:locale"]', {property:'og:locale', content: language === 'ge' ? 'ka_GE' : 'en_US'});
     const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
     const robotsContent = noindex ? "noindex, nofollow" : "index, follow";
 
@@ -93,11 +106,12 @@ export default function Seo({
     }
 
     return () => {
+      links.forEach(link => link.remove());
       if (structuredNode?.parentNode) {
         structuredNode.parentNode.removeChild(structuredNode);
       }
     };
-  }, [title, description, path, image, noindex, jsonLd]);
+  }, [title, description, path, image, noindex, jsonLd, language]);
 
   return null;
 }

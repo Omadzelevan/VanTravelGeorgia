@@ -46,7 +46,7 @@ router.put('/', requireAdminRole('admin'), auditAdminAction('site settings'), as
     const data = pick(req.body);
     const errors = validate(data);
     if (errors.length) return res.status(400).json({ success: false, message: 'Settings are invalid', errors });
-    const settings = await SiteSettings.findOneAndUpdate({ key: 'main' }, { $set: data, $setOnInsert: { key: 'main' } }, { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true });
+    const settings = await SiteSettings.findOneAndUpdate({ key: 'main' }, { $set: data, $setOnInsert: { key: 'main' } }, { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true });
     res.json({ success: true, settings });
   } catch (error) { next(error); }
 });

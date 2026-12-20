@@ -19,7 +19,7 @@ export async function deliverTrackedEmail({ booking, type, recipient, send, dedu
     log = await EmailLog.findOneAndUpdate({
       _id: log._id, status: 'failed', attempts: log.attempts,
       lastAttemptAt: { $lt: new Date(Date.now() - 60_000) }
-    }, { $inc: { attempts: 1 }, lastAttemptAt: new Date(), lastError: 'Delivery attempt did not finish' }, { new: true });
+    }, { $inc: { attempts: 1 }, lastAttemptAt: new Date(), lastError: 'Delivery attempt did not finish' }, { returnDocument: 'after' });
     if (!log) return false;
   }
   try {

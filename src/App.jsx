@@ -5,7 +5,7 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { useEffect, useLayoutEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo } from "react";
 import "./App.css";
 import Header from "./components/layout/Header";
 import Home from "./pages/Home";
@@ -14,21 +14,23 @@ import TourDetail from "./components/tour/TourDetail";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Testimonials from "./pages/Testimonials";
-import Admin from "./pages/Admin";
+import NotFound from "./pages/NotFound";
 import Blog from "./pages/Blog";
 import AnalyticsConsent from "./components/common/AnalyticsConsent";
 import PolicyPage from "./pages/PolicyPage";
 import Footer from "./components/layout/Footer";
-import { LanguageProvider } from "./context/LanguageContext";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { SiteSettingsProvider } from "./context/SiteSettingsContext";
 import Seo from "./components/seo/Seo";
 import { useSiteSettings } from "./context/SiteSettingsContext";
+const Admin = lazy(() => import("./pages/Admin"));
 const ADMIN_UI_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
 
 function HomePage() {
+  const ka = useLanguage().language === "ge";
   const settings = useSiteSettings();
   const businessJsonLd = useMemo(() => {
-    if (!settings.phone && !settings.email && !settings.address) return undefined;
+
     return {
       "@context": "https://schema.org",
       "@type": "TravelAgency",
@@ -44,10 +46,10 @@ function HomePage() {
   return (
     <>
       <Seo
-        title="VanTravelGeorgia | Private Tours in Georgia"
-        description="Private tours across Georgia: mountains, wine regions, coastal routes and cultural adventures with VanTravelGeorgia."
+        title={ka ? "ინდივიდუალური ტურები საქართველოში | VanTravelGeorgia" : "Private Tours in Georgia | VanTravelGeorgia"}
+        description={ka ? "აირჩიეთ ტური საქართველოში და მოითხოვეთ სასურველი თარიღი. ჩვენი გუნდი შეამოწმებს ხელმისაწვდომობას." : "Browse private tours in Georgia, compare itineraries and request dates for your group. Our team checks availability before confirming."}
         path="/"
-        image="/images/logo.png"
+        image={settings.bannerImage || "/images/gergeti-1920.webp"}
         jsonLd={businessJsonLd}
       />
       <main><Home />
@@ -82,9 +84,8 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <LanguageProvider>
+    <Router><LanguageProvider>
       <SiteSettingsProvider>
-      <Router>
         <ScrollToTop />
         <div className="App">
           <Header />
@@ -107,18 +108,18 @@ function App() {
                       noindex
                       image="/images/logo.png"
                     />
-                    <Admin />
+                    <Suspense fallback={<p role="status">Loading…</p>}><Admin /></Suspense>
                   </>
                 ) : (
                   <Navigate to="/" replace />
                 )
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-      </Router>
       </SiteSettingsProvider>
-    </LanguageProvider>
+    </LanguageProvider></Router>
   );
 }
 

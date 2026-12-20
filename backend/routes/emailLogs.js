@@ -26,7 +26,7 @@ router.post('/:id/retry', requireAdminRole('admin'), async (req, res, next) => {
     if (!booking) return res.status(404).json({ success: false, message: 'Related booking not found' });
 
     if (["customer_cancelled", "customer_confirmed"].includes(log.type) && log.type !== "customer_" + booking.status) return res.status(409).json({ success: false, message: "Status has changed" });
-    log = await EmailLog.findOneAndUpdate({ _id: log._id, status: "failed", attempts: log.attempts, lastAttemptAt: { $lt: new Date(Date.now() - 60000) } }, { $inc: { attempts: 1 }, lastAttemptAt: new Date() }, { new: true });
+    log = await EmailLog.findOneAndUpdate({ _id: log._id, status: "failed", attempts: log.attempts, lastAttemptAt: { $lt: new Date(Date.now() - 60000) } }, { $inc: { attempts: 1 }, lastAttemptAt: new Date() }, { returnDocument: 'after' });
     if (!log) return res.status(409).json({ success: false, message: "Wait one minute and refresh before retrying" });
     try {
       let result;

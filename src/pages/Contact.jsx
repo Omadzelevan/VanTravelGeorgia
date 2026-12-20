@@ -176,10 +176,10 @@ export default function Contact() {
             ) : null}
 
             <div className="form-group">
-              <label htmlFor="name">{t.contact.nameLabel}</label>
+              <label htmlFor="contact-name">{t.contact.nameLabel}</label>
               <input
                 type="text"
-                id="name"
+                id="contact-name"
                 name="name"
                 placeholder={t.contact.namePlaceholder}
                 value={formData.name}
@@ -189,10 +189,10 @@ export default function Contact() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="email">{t.contact.emailLabel}</label>
+              <label htmlFor="contact-email">{t.contact.emailLabel}</label>
               <input
                 type="email"
-                id="email"
+                id="contact-email"
                 name="email"
                 placeholder={t.contact.emailPlaceholder}
                 value={formData.email}
@@ -202,10 +202,10 @@ export default function Contact() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="phone">{t.contact.phoneLabel}</label>
+              <label htmlFor="contact-phone">{t.contact.phoneLabel}</label>
               <input
                 type="tel"
-                id="phone"
+                id="contact-phone"
                 name="phone"
                 placeholder={t.contact.phonePlaceholder}
                 value={formData.phone}
@@ -231,9 +231,9 @@ export default function Contact() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="message">{t.contact.messageLabel}</label>
+              <label htmlFor="contact-message">{t.contact.messageLabel}</label>
               <textarea
-                id="message"
+                id="contact-message"
                 name="message"
                 rows="5"
                 placeholder={t.contact.messagePlaceholder}

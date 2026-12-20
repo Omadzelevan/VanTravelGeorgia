@@ -1,5 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useEffect } from "react";
+
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const LanguageContext = createContext(null);
 
@@ -263,22 +265,29 @@ const translations = {
 };
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(() => {
-    const saved = localStorage.getItem("language");
-    return saved === "ge" ? "ge" : "en";
-  });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const param = new URLSearchParams(location.search).get("lang");
+  const language = param === "ka" ? "ge" : param === "en" ? "en" :
+    localStorage.getItem("language") === "ge" ? "ge" : "en";
+
+  useEffect(() => {
+    document.documentElement.lang = language === "ge" ? "ka" : "en";
+    localStorage.setItem("language", language);
+  }, [language]);
 
   const value = useMemo(
     () => ({
       language,
       setLanguage: (next) => {
         const normalized = next === "ge" ? "ge" : "en";
-        localStorage.setItem("language", normalized);
-        setLanguage(normalized);
+        const query = new URLSearchParams(location.search);
+        query.set("lang", normalized === "ge" ? "ka" : "en");
+        navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true });
       },
       t: translations[language],
     }),
-    [language]
+    [language, location, navigate]
   );
 
   return (

@@ -126,7 +126,7 @@ export default function Header() {
 
     if (location.pathname === "/") {
       scrollToSection(sectionId, true);
-      window.history.replaceState(null, "", `/#${sectionId}`);
+      navigate({search:location.search, hash:sectionId}, { replace:true });
       return;
     }
 
