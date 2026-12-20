@@ -26,6 +26,8 @@ In **Media**, upload JPEG, PNG or WebP up to 8 MB. Copy the displayed HTTPS URL 
 
 ### Posts and reviews
 
+Open **Posts → Add post**. Choose the language, enter a title and write the post body. The URL slug is generated from the title and can be edited. Each language needs a unique slug within that language. Upload a cover or paste an HTTPS image URL. **Preview** shows the content before saving. **Save post** saves the selected status. Choose **Published** as an administrator to display it publicly, then use **View post** to check the result. Switching admin tabs keeps the open form in memory. Save a draft before refreshing or signing out.
+
 Save posts as **draft** while editing. Use a distinct URL slug per language if the wording differs, and publish only after proofreading both languages. Reviews stay hidden until a genuine source link and the customer's publication consent have been recorded. Never invent a review or mark consent without permission.
 
 ### Email delivery and accounts
@@ -63,6 +65,8 @@ Follow the backup and restore procedure in the repository README. Keep provider-
 **Media**-ში ატვირთეთ JPEG, PNG ან WebP, მაქსიმუმ 8 MB. დააკოპირეთ HTTPS ბმული და ჩასვით ტურის მთავარ სურათში/გალერეაში, პოსტის ყდაში ან მთავარ ბანერში. ორივე ენაზე მიუთითეთ სურათის შინაარსის აღმწერი ტექსტი. გამოყენებული სურათის წაშლა შეუძლებელია — ჯერ შეცვალეთ მისი ბმული ყველა გვერდზე.
 
 ### პოსტები და შეფასებები
+
+გახსენით **Posts → Add post**. აირჩიეთ ენა და შეავსეთ სათაური და პოსტის ტექსტი. ბმულის ბოლო ნაწილი (**URL slug**) სათაურიდან ავტომატურად იქმნება. მისი შეცვლა შეგიძლიათ. ერთ ენაზე ერთი და იგივე ბმული ორჯერ ვერ გამოიყენება. ატვირთეთ ყდის ფოტო ან ჩასვით სურათის HTTPS ბმული. **Preview** გაჩვენებთ პოსტს შენახვამდე. **Save post** ინახავს არჩეული სტატუსით. ბლოგზე გამოსაქვეყნებლად ადმინისტრატორმა უნდა აირჩიოს **Published** და შეინახოს პოსტი. შედეგს ნახავთ **View post**-ით. პანელის ჩანართებს შორის გადასვლისას ტექსტი დროებით ინახება. გვერდის გადატვირთვამდე ან ანგარიშიდან გასვლამდე შეინახეთ მონახაზი.
 
 რედაქტირებისას პოსტი შეინახეთ **draft** სტატუსით. სხვადასხვა ენისთვის გამოიყენეთ განსხვავებული URL slug, თუ სათაური/მისამართი განსხვავდება; გამოქვეყნებამდე ორივე ენა გადაამოწმეთ. შეფასება დამალული რჩება, სანამ ნამდვილი წყაროს ბმული და მომხმარებლის გამოქვეყნების თანხმობა არ იქნება მითითებული. არ გამოიგონოთ შეფასება და თანხმობა მომხმარებლის ნებართვის გარეშე არ მონიშნოთ.
 

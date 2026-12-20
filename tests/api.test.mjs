@@ -49,6 +49,23 @@ test('pending, replay, role checks, staff confirmation and separate reminders', 
   assert.equal((await api('admin/users',{username:'editor',password,role:'editor'},admin)).status,201);
   const editor = await login('editor');
   assert.equal((await api('bookings',undefined,editor)).status,403);
+  // Older clients included a zero review rating when submitting a post.
+  const post = {kind:'post',title:'Test post',slug:'test-post',body:'Draft text',language:'en',rating:0};
+  const created = await api('content/manage',post,editor);
+  assert.equal(created.status,201);
+  const {item} = await created.json();
+  assert.equal(item.rating,undefined);
+  const updatePost = (body, cookie) => api('content/manage/'+item._id,body,cookie,'PUT');
+  assert.equal((await api('content/posts/test-post')).status,404);
+  assert.equal((await api('content/manage',post,admin)).status,409);
+  assert.equal((await updatePost({status:'published'},editor)).status,403);
+  assert.equal((await updatePost({status:'published'},admin)).status,200);
+  assert.equal((await api('content/posts/test-post')).status,200);
+  assert.equal((await updatePost({body:'Updated draft'},editor)).status,200);
+  assert.equal((await api('content/posts/test-post')).status,404);
+  assert.equal((await updatePost({kind:'review'},admin)).status,400);
+  assert.equal((await updatePost({title:'a'.repeat(161)},admin)).status,400);
+  assert.equal((await api('content/manage',{kind:'review',displayName:'Guest',language:'en',body:'Review',rating:0},admin)).status,400);
   const sample = (await (await api('tours/manage/list',undefined,admin)).json()).tours[0];
   assert.equal((await api('tours/manage', sample, editor)).status,403);
   const draft = {...sample, published:false, image:'https://example.invalid/route.webp',gallery:[]};

@@ -4,11 +4,35 @@ import { requireAdminRole } from '../middleware/auth.js';
 import { auditAdminAction } from '../middleware/auditAdminAction.js';
 
 const router = express.Router();
-const editableFields = ['kind', 'slug', 'language', 'title', 'excerpt', 'body', 'coverImage', 'imageAlt', 'seoTitle', 'seoDescription', 'displayName', 'location', 'rating', 'sourceUrl', 'consentConfirmed', 'response', 'status'];
-const pick = (body = {}) => Object.fromEntries(editableFields.filter((key) => key in body).map((key) => [key, body[key]]));
+const commonFields = ['language', 'body', 'status'];
+const postFields = ['slug', 'title', 'excerpt', 'coverImage', 'imageAlt', 'seoTitle', 'seoDescription'];
+const reviewFields = ['displayName', 'location', 'rating', 'sourceUrl', 'consentConfirmed', 'response'];
+
+function pick(body, kind) {
+  const fields = [...commonFields, ...(kind === 'post' ? postFields : reviewFields)];
+  return Object.fromEntries(fields.filter(key => Object.hasOwn(body, key)).map(key => [key, body[key]]));
+}
+
+function writeError(error, res, next) {
+  if (error.code === 11000) {
+    return res.status(409).json({ success: false, message: 'This URL slug is already used in this language. Choose a different slug.' });
+  }
+  if (error.name === 'ValidationError') {
+    const errors = Object.values(error.errors).map(field => field.kind === 'maxlength'
+      ? `${field.path} must be at most ${field.properties.maxlength} characters`
+      : `Check the ${field.path} field`);
+    return res.status(400).json({ success: false, message: 'Check the content fields', errors });
+  }
+  next(error);
+}
 
 function validationErrors(item) {
   const errors = [];
+  const fields = [...commonFields, ...(item.kind === 'post' ? postFields : reviewFields)];
+  if (fields.some(key => !['consentConfirmed', 'rating'].includes(key) && item[key] !== undefined && typeof item[key] !== 'string')) {
+    return ['Content fields must be text'];
+  }
+  if (item.kind === 'review' && item.consentConfirmed != null && typeof item.consentConfirmed !== 'boolean') errors.push('Check customer consent');
   if (!['post', 'review'].includes(item.kind)) errors.push('Choose a post or review');
   if (!['en', 'ge'].includes(item.language)) errors.push('Choose English or Georgian');
   if (!['draft', 'published', 'hidden'].includes(item.status)) errors.push('Invalid publication status');
@@ -48,7 +72,9 @@ router.get('/manage', requireAdminRole('admin', 'editor'), async (req, res, next
 router.post('/manage', requireAdminRole('admin', 'editor'), auditAdminAction('content'), async (req, res, next) => {
   try {
     if (ContentItem.db.readyState !== 1) return res.status(503).json({ success: false, message: 'Content manager requires the database' });
-    const data = pick(req.body);
+    const kind = req.body?.kind;
+    if (!['post', 'review'].includes(kind)) return res.status(400).json({ success: false, message: 'Choose a post or review' });
+    const data = { kind, ...pick(req.body, kind) };
     data.status = data.status || 'draft';
     if (req.admin.role !== 'admin' && data.status === 'published') return res.status(403).json({ success: false, message: 'An administrator must approve publication' });
     const errors = validationErrors(data);
@@ -57,7 +83,7 @@ router.post('/manage', requireAdminRole('admin', 'editor'), auditAdminAction('co
     const item = await ContentItem.create(data);
     res.locals.auditResourceId = item.id;
     res.status(201).json({ success: true, item });
-  } catch (error) { next(error); }
+  } catch (error) { writeError(error, res, next); }
 });
 
 router.put('/manage/:id', requireAdminRole('admin', 'editor'), auditAdminAction('content'), async (req, res, next) => {
@@ -65,7 +91,8 @@ router.put('/manage/:id', requireAdminRole('admin', 'editor'), auditAdminAction(
     if (ContentItem.db.readyState !== 1) return res.status(503).json({ success: false, message: 'Content manager requires the database' });
     const item = await ContentItem.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Content item not found' });
-    const changes = pick(req.body);
+    if (req.body?.kind !== undefined && req.body.kind !== item.kind) return res.status(400).json({ success: false, message: 'Content type cannot be changed' });
+    const changes = pick(req.body || {}, item.kind);
     const candidate = { ...item.toObject(), ...changes };
     if (req.admin.role !== 'admin') {
       if (changes.status === 'published' && item.status !== 'published') return res.status(403).json({ success: false, message: 'An administrator must approve publication' });
@@ -78,7 +105,7 @@ router.put('/manage/:id', requireAdminRole('admin', 'editor'), auditAdminAction(
     Object.assign(item, changes);
     await item.save();
     res.json({ success: true, item });
-  } catch (error) { next(error); }
+  } catch (error) { writeError(error, res, next); }
 });
 
 router.get('/posts', async (_req, res, next) => {
