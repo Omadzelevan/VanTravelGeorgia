@@ -4,7 +4,7 @@ const fields = ['title', 'location', 'duration', 'pickupLocation', 'imageAlt', '
 
 export function localizeTour(tour, language = 'en') {
   if (!tour || language !== 'ge') return tour;
-  const translated = tourTranslations[tour.id] || {};
+  const translated = tour._id ? {} : tourTranslations[tour.id] || {};
   const localized = { ...tour };
   for (const field of fields) {
     const storedTranslation = tour[`${field}Ge`];

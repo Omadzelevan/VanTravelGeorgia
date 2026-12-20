@@ -89,6 +89,10 @@ function isValidPhone(phone) {
 
 export const rateLimit = (maxRequests = 5, windowMs = 60000) => {
   const requests = new Map();
+  setInterval(() => {
+    const cutoff = Date.now() - windowMs;
+    for (const [ip, times] of requests) if (times.at(-1) <= cutoff) requests.delete(ip);
+  }, windowMs).unref();
 
   return (req, res, next) => {
     const ip = req.ip;

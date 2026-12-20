@@ -4,7 +4,7 @@ import { tourTranslations } from '../../src/data/tourTranslations.js';
 import { localizeTour } from '../../src/utils/localizeTour.js';
 
 const translationFieldNames = ['title', 'location', 'duration', 'pickupLocation', 'imageAlt', 'description', 'highlights', 'included', 'excluded', 'weatherPlan', 'itinerary', 'seoTitle', 'seoDescription'];
-export const toursCatalog = toursData.map((tour) => ({
+export const toursCatalog = process.env.NODE_ENV === 'production' ? [] : toursData.map((tour) => ({
   ...tour, currency: 'USD', published: true,
   ...Object.fromEntries(translationFieldNames.filter((field) => tourTranslations[tour.id]?.[field] !== undefined).map((field) => [`${field}Ge`, tourTranslations[tour.id][field]]))
 }));
@@ -23,6 +23,10 @@ export async function getTourById(tourId, language = 'en') {
 
 export async function getPublishedTours(language = 'en') {
   if (Tour.db.readyState !== 1) return toursCatalog.map((tour) => localizeTour(tour, language));
+  if (process.env.NODE_ENV === 'production') {
+    const published = await Tour.find({ published: true }).sort({ id: 1 }).lean();
+    return published.map((tour) => localizeTour(tour, language));
+  }
   const stored = await Tour.find().lean();
   const byId = new Map(stored.map((tour) => [tour.id, tour]));
   const defaults = toursCatalog.map((tour) => byId.get(tour.id) || tour).filter((tour) => tour.published !== false);

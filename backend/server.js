@@ -36,7 +36,11 @@ const configuredOrigins = (
 
 // Middleware
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
+app.set('trust proxy', process.env.TRUST_PROXY_HOPS === '1' ? 1 : false);
+app.use((_req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  next();
+});
 app.use(cors({
   origin: (origin, callback) => {
     const isLocalDevOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin || '');
@@ -44,7 +48,7 @@ app.use(cors({
       callback(null, true);
       return;
     }
-    callback(new Error('CORS origin is not allowed'));
+    callback(Object.assign(new Error('Origin denied'), { statusCode: 403 }));
   },
   credentials: true
 }));
@@ -55,7 +59,7 @@ app.use((req, res, next) => {
   res.on('finish', () => {
     logger.info('http_request', {
       method: req.method,
-      path: req.originalUrl,
+      path: req.route?.path || 'unmatched',
       status: res.statusCode,
       durationMs: Date.now() - startedAt
     });

@@ -1,7 +1,7 @@
 function serializeMeta(meta) {
   if (!meta) return {};
   try {
-    return JSON.parse(JSON.stringify(meta));
+    return JSON.parse(JSON.stringify(meta, (key, value) => ['error', 'stack', 'email', 'phone', 'recipient', 'password', 'token'].includes(key) ? undefined : value));
   } catch {
     return { note: "unserializable_meta" };
   }
