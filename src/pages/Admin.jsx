@@ -33,6 +33,13 @@ const editorSections = ['tours','media','content-posts','content-reviews'];
 const statuses = ['pending', 'confirmed', 'cancelled', 'completed'];
 const blankTour = { title: '', titleGe: '', location: '', locationGe: '', duration: '', durationGe: '', pickupLocation: '', pickupLocationGe: '', groupSizeMin: '', groupSizeMax: '', difficulty: '', weatherPlan: '', weatherPlanGe: '', price: '', currency: 'USD', category: 'mountain', image: '', imageAlt: '', imageAltGe: '', videoUrl: '', description: '', descriptionGe: '', highlights: '', highlightsGe: '', included: '', includedGe: '', excluded: '', excludedGe: '', gallery: '', itinerary: '[]', itineraryGe: '[]', seoTitle: '', seoTitleGe: '', seoDescription: '', seoDescriptionGe: '', published: false };
 export default function Admin() {
+  // Remount all forms and cached data together when a staff session ends.
+  const [session, setSession] = useState(0);
+  const resetSession = useCallback(() => setSession(current => current + 1), []);
+  return <AdminSession key={session} resetSession={resetSession} />;
+}
+
+function AdminSession({ resetSession }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('admin');
@@ -106,10 +113,10 @@ export default function Admin() {
       setPagination((previous) => ({ ...previous, pages: items.pagination?.pages || 1, total: items.pagination?.total || 0 }));
       setStats(summary.stats || null);
     } catch (err) {
-      if (err.status === 401 || err.message === 'Please sign in' || err.message === 'Please sign in again') setAuthenticated(false);
+      if (err.status === 401) return resetSession();
       setError(err.message);
     } finally { setLoading(false); }
-  }, [pagination.limit, pagination.page, statusFilter, searchQuery]);
+  }, [pagination.limit, pagination.page, statusFilter, searchQuery, resetSession]);
 
   useEffect(() => {
     apiRequest('/admin/session').then((data) => { setAdminUser(data.user); setActiveTab(data.user?.role === 'admin' ? 'bookings' : 'tours'); setAuthenticated(true); }).catch(() => {});
@@ -123,8 +130,12 @@ export default function Admin() {
     finally { setLoading(false); }
   }
   async function logout() {
-    await apiRequest('/admin/logout', { method: 'POST' }).catch(() => {});
-    setAuthenticated(false); setAdminUser(null); setBookings([]); setStats(null);
+    try {
+      await apiRequest('/admin/logout', { method: 'POST' });
+      resetSession();
+    } catch {
+      setError('Sign out failed. Your session may still be active. Please try again.');
+    }
   }
   async function updateStatus(id, status, expectedStatus) {
     setError('');
