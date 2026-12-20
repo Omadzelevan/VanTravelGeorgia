@@ -24,7 +24,7 @@
   animation: float 20s ease-in-out infinite;
 }
 
-.tour-gallery h2 {
+.tour-gallery > h2 {
   position: relative;
   z-index: 1;
   text-align: center;
@@ -38,7 +38,7 @@
   letter-spacing: 1px;
 }
 
-.tour-gallery h2::after {
+.tour-gallery > h2::after {
   content: "";
   display: block;
   width: 80px;
@@ -323,7 +323,7 @@
     padding: 5rem 1.5rem;
   }
 
-  .tour-gallery h2 {
+  .tour-gallery > h2 {
     font-size: 2.5rem;
   }
 

@@ -5,7 +5,7 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo } from "react";
 import Header from "./components/layout/Header";
 import Home from "./pages/Home";
 import TourGallery from "./components/tour/TourGallery";
@@ -26,6 +26,13 @@ const Admin = lazy(() => import("./pages/Admin"));
 const ADMIN_UI_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
 
 function HomePage() {
+  const [subject, setSubject] = useState("");
+  function openFeedback() {
+    setSubject("feedback");
+    const name = document.getElementById("contact-name");
+    name?.focus({ preventScroll: true });
+    name?.scrollIntoView({ block: "center" });
+  }
   const ka = useLanguage().language === "ge";
   const settings = useSiteSettings();
   const businessJsonLd = useMemo(() => {
@@ -54,8 +61,8 @@ function HomePage() {
       <main><Home />
       <TourGallery />
       <About />
-      <Testimonials />
-      <Contact /></main>
+      <Testimonials onFeedback={openFeedback} />
+      <Contact subject={subject} setSubject={setSubject} /></main>
       <Footer></Footer>
     </>
   );

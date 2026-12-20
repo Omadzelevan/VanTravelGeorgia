@@ -37,7 +37,7 @@ function BlogContent() {
   }, [slug, language]);
 
   const visiblePosts = posts.filter((item) => item.language === language);
-  if (slug) return <main className="blog-page">
+  if (slug) return <><main className="blog-page">
     {error && <Seo title={language === "ge" ? "პოსტი ვერ მოიძებნა" : "Post not found"} description="404" path={window.location.pathname} noindex />}
     {post && <Seo title={`${post.seoTitle || post.title} | VanTravelGeorgia`} description={post.seoDescription || post.excerpt} path={`/blog/${post.slug}`} image={post.coverImage || '/images/logo.png'} jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.seoDescription || post.excerpt, datePublished: post.publishedAt, dateModified: post.updatedAt, image: post.coverImage || `${import.meta.env.VITE_SITE_URL || window.location.origin}/images/logo.png`, mainEntityOfPage: `${import.meta.env.VITE_SITE_URL || window.location.origin}/blog/${encodeURIComponent(post.slug)}${language === "ge" ? "?lang=ka" : ""}`, publisher: { '@type': 'Organization', name: 'VanTravelGeorgia' } }} />}
     {loading ? <p role="status">{language === "ge" ? "იტვირთება…" : "Loading…"}</p> : error || !post ? <><h1>{language === 'ge' ? 'პოსტი ვერ მოიძებნა' : 'Post not found'}</h1><Link to="/blog">{language === 'ge' ? 'ბლოგზე დაბრუნება' : 'Back to the blog'}</Link></> : <article className="blog-article">
@@ -47,14 +47,14 @@ function BlogContent() {
       <h1>{post.title}</h1><p className="blog-excerpt">{post.excerpt}</p>
       <div className="blog-body">{post.body}</div>
     </article>}
-    <Footer />
-  </main>;
+  </main><Footer />
+  </>;
 
-  return <main className="blog-page">
+  return <><main className="blog-page">
     <Seo title={language === 'ge' ? 'ბლოგი | VanTravelGeorgia' : 'Travel blog | VanTravelGeorgia'} description={language === 'ge' ? 'მოგზაურობის ამბები და რჩევები საქართველოს შესახებ.' : 'Stories and practical travel notes about Georgia.'} path="/blog" image="/images/logo.png" />
     <header className="blog-heading"><h1>{language === 'ge' ? 'მოგზაურობის ბლოგი' : 'Travel blog'}</h1><p>{language === 'ge' ? 'ამბები და რჩევები საქართველოს შესახებ.' : 'Stories and practical notes from Georgia.'}</p></header>
     {loading ? <p role="status">{language === "ge" ? "იტვირთება…" : "Loading…"}</p> : error ? <p role="alert">{language === 'ge' ? 'პოსტების ჩატვირთვა ვერ მოხერხდა.' : 'Could not load posts.'}</p> : visiblePosts.length === 0 ? <p className="blog-empty">{language === 'ge' ? 'პოსტები ჯერ გამოქვეყნებული არ არის.' : 'There are no published posts yet.'}</p> : <div className="blog-grid">{visiblePosts.map((item) => <article className="blog-card" key={item._id}>{item.coverImage && <img src={item.coverImage} alt={item.imageAlt || ''} loading="lazy" />}
       <div><p className="blog-date">{item.publishedAt ? new Date(item.publishedAt).toLocaleDateString(language === 'ge' ? 'ka-GE' : 'en-US') : ''}</p><h2><Link to={`/blog/${item.slug}`}>{item.title}</Link></h2><p>{item.excerpt}</p><Link to={`/blog/${item.slug}`}>{language === 'ge' ? 'სრულად ნახვა' : 'Read more'} →</Link></div></article>)}</div>}
-    <Footer />
-  </main>;
+  </main><Footer />
+  </>;
 }

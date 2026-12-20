@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
+import "./styles/theme.css";
 
 const container = document.getElementById("root");
 const app = <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>;

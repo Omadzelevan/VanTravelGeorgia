@@ -1,3 +1,4 @@
+import Rating from "../components/common/Rating";
 import { useState } from "react";
 import "../styles/contact.css";
 import { useLanguage } from "../context/LanguageContext";
@@ -10,14 +11,16 @@ const initialFormData = {
   name: "",
   email: "",
   phone: "",
-  subject: "",
   message: "",
 };
 
-export default function Contact() {
+export default function Contact({ subject, setSubject }) {
   const { t, language } = useLanguage();
   const settings = useSiteSettings();
   const [formData, setFormData] = useState(initialFormData);
+  const [rating, setRating] = useState(0);
+  const feedback = subject === "feedback";
+  const ka = language === "ge";
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", text: "" });
 
@@ -51,7 +54,7 @@ export default function Contact() {
             name: formData.name.trim(),
             email: formData.email.trim(),
             phone: formData.phone.trim(),
-            subject: formData.subject,
+            subject: feedback && rating ? `Feedback (${rating}/5)` : subject,
             message: formData.message.trim(),
           }),
         });
@@ -75,6 +78,8 @@ export default function Contact() {
       });
       trackAnalyticsEvent('generate_lead', { lead_type: 'contact_message' });
       setFormData(initialFormData);
+      setRating(0);
+      setSubject("");
     } catch (error) {
       setStatus({
         type: "error",
@@ -162,7 +167,7 @@ export default function Contact() {
 
         <div className="contact-form-wrapper">
           <form className="contact-form" onSubmit={handleSubmit}>
-            <h3>{t.contact.formTitle}</h3>
+            <h3>{feedback ? (ka ? 'გაგვიზიარეთ შთაბეჭდილება' : 'Share your experience') : t.contact.formTitle}</h3>
             {status.text ? (
               <p
                 className={`form-alert ${
@@ -217,8 +222,8 @@ export default function Contact() {
               <select
                 id="subject"
                 name="subject"
-                value={formData.subject}
-                onChange={handleChange}
+                value={subject}
+                onChange={event => setSubject(event.target.value)}
                 required
               >
                 <option value="">{t.contact.topicPlaceholder}</option>
@@ -229,13 +234,15 @@ export default function Contact() {
               </select>
             </div>
 
+            {feedback && <><Rating value={rating} onChange={setRating} ka={ka} />
+              <p className="feedback-note">{ka ? 'შეფასება მხოლოდ გუნდს გაეგზავნება. საიტზე ავტომატურად არ გამოქვეყნდება.' : 'Your feedback goes to our team and won’t be published automatically.'}</p></>}
             <div className="form-group">
               <label htmlFor="contact-message">{t.contact.messageLabel}</label>
               <textarea
                 id="contact-message"
                 name="message"
-                rows="5"
-                placeholder={t.contact.messagePlaceholder}
+                rows="4" minLength={10} maxLength={2000}
+                placeholder={feedback ? (ka ? "როგორი იყო თქვენი მოგზაურობა?" : "How was your trip?") : t.contact.messagePlaceholder}
                 value={formData.message}
                 onChange={handleChange}
                 required
@@ -243,7 +250,7 @@ export default function Contact() {
             </div>
 
             <button type="submit" className="submit-btn" disabled={isSubmitting}>
-              <span>{isSubmitting ? t.contact.sending : t.contact.send}</span>
+              <span>{isSubmitting ? t.contact.sending : feedback ? (ka ? "შეფასების გაგზავნა" : "Send feedback") : t.contact.send}</span>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"

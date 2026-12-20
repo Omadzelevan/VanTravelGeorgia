@@ -1,3 +1,4 @@
+import ThemeToggle from "../common/ThemeToggle";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../../styles/globals.css";
@@ -168,7 +169,7 @@ export default function Header() {
           <ul className="nav-menu">
             {navLinks.map((link) => (
               <li key={link.id}>
-                {link.to ? <Link to={link.to} className="nav-link" onClick={handleLinkClick}>{link.label}</Link> : <a href={`#${link.id}`} onClick={(e) => handleNavClick(e, link.id)} className={`nav-link ${activeSection === link.id ? "active" : ""}`}>{link.label}</a>}
+                {link.to ? <Link to={link.to} className={location.pathname.startsWith(link.to) ? "nav-link active" : "nav-link"} onClick={handleLinkClick}>{link.label}</Link> : <a href={`#${link.id}`} onClick={(e) => handleNavClick(e, link.id)} className={`nav-link ${location.pathname === "/" && activeSection === link.id ? "active" : ""}`}>{link.label}</a>}
               </li>
             ))}
           </ul>
@@ -176,6 +177,7 @@ export default function Header() {
 
         {/* Right Side Actions */}
         <div className="nav">
+          <ThemeToggle />
           <div className="lang-chose" ref={languageRef}>
             <label id="language-menu-label" className="visually-hidden">
               {t.nav.selectLanguage}

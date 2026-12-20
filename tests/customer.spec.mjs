@@ -64,3 +64,40 @@ test('Georgian mobile navigation and policies', async ({page})=>{
   await page.goto('/policies/cancellation?lang=ka');
   await expect(page.locator('h1')).toContainText('გაუქმების');
 });
+
+test('blog footer fills the width and night mode persists', async ({page}) => {
+  await page.emulateMedia({colorScheme:'light'});
+  for (const width of [390,1360]) {
+    await page.setViewportSize({width,height:1100});
+    await page.goto('/blog');
+    await expect(page.locator('footer')).toBeVisible();
+    const bounds = await page.locator('footer').evaluate(footer=>{
+      const rect = footer.getBoundingClientRect();
+      return [rect.left,rect.right,Math.round(rect.bottom + scrollY - document.documentElement.scrollHeight)];
+    });
+    expect(bounds).toEqual([0,width,0]);
+  }
+  await page.getByRole('button',{name:'Switch to night mode'}).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.getByRole('button',{name:'Switch to day mode'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+});
+
+test('visitor feedback sends the chosen rating to the contact channel', async ({page})=>{
+  let sent;
+  await page.route('**/api/contact',async route=>{
+    sent = route.request().postDataJSON();
+    await route.fulfill({json:{success:true}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:/Leave feedback/}).click();
+  await expect(page.locator('#subject')).toHaveValue('feedback');
+  await page.getByRole('radio',{name:'4 out of 5 stars'}).check();
+  await page.fill('#contact-name','Demo Guest');
+  await page.fill('#contact-email','test@example.invalid');
+  await page.fill('#contact-message','Testing the feedback form');
+  await page.getByRole('button',{name:'Send feedback'}).click();
+  await expect(page.locator('.form-alert.is-success')).toBeVisible();
+  expect(sent.subject).toBe('Feedback (4/5)');
+});

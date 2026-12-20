@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f3e9;
+  --panel: #fffefa;
+  --field: #fff;
+  --ink: #123a31;
+  --secondary: #52675f;
+  --line: #a2b2a9;
+  --tint: #eaf0e9;
+  --action: #154c3e;
+  --on-action: #fff;
+  --danger: #a6272a;
+  --star: #97590a;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0c1818;
+  --panel: #162927;
+  --field: #0f201f;
+  --ink: #f8f3e7;
+  --secondary: #bed0ca;
+  --line: #627f76;
+  --tint: #243f39;
+  --action: #f1c581;
+  --on-action: #132b26;
+  --danger: #ffb8b8;
+  --star: #f1c581;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff45;
+  border-radius: 50%;
+  color: #ffdfaa;
+  background: transparent;
+  cursor: pointer;
+}
+.theme-toggle:hover { background: #ffffff15; }
+:root:not([data-theme="dark"]) .sun, [data-theme="dark"] .moon { display: none; }
+.App:has(> .blog-page) { display: flex; flex-direction: column; min-height: 100dvh; }
+.App > .blog-page { flex: 1; width: 100%; background: var(--paper); color: var(--ink); font-size: 17px; }
+.App .blog-page :is(.blog-heading p,.blog-excerpt,.blog-empty,.blog-date) { color: var(--secondary); }
+.App .blog-page .blog-date { font-size: 14px; }
+.App .blog-page .blog-card { background: var(--panel); }
+.App .blog-page .blog-card h2 { font-size: 22px; }
+.App .blog-page a { color: var(--action); }
+.App .blog-page .blog-body { font-size: 17px; }
+.App .contact-form-wrapper { min-width: 0; margin-top: 0; }
+.App .contact-form { padding: clamp(20px,3vw,36px); border: none; display: grid; gap: 16px; color: var(--ink); background: var(--panel); border-radius: 12px; }
+.App .contact-form h3 { margin: 0; color: var(--ink); font: 30px/1.25 var(--display); }
+.App :is(.booking-form,.contact-form) .form-group { min-width: 0; margin: 0; }
+.App :is(.booking-form,.contact-form) .form-group label,.rating-picker legend {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+.App :is(.booking-form,.contact-form) .form-group :is(input,textarea,select),
+.App .admin-page .tour-editor :is(input:not([type=checkbox],[type=radio]),textarea,select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.App :is(.booking-form,.contact-form) textarea { resize: vertical; min-height: 78px; }
+.App :is(.booking-form,.contact-form) .form-group ::placeholder { color: var(--secondary); font-size: 15px; }
+.App :is(.booking-form,.contact-form) .form-group :is(input,select,textarea):focus {
+  outline: 2px solid var(--action);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.App :is(.contact-form .submit-btn,.booking-form .submit-booking-btn) {
+  background: var(--action);
+  color: var(--on-action);
+  border: 0;
+  border-radius: 7px;
+  padding: 14px 18px;
+  min-height: 50px;
+  font: 600 16px/1.35 system-ui,sans-serif;
+  cursor: pointer;
+  transition: filter .2s;
+  box-shadow: none;
+}
+.App :is(.contact-form .submit-btn,.booking-form .submit-booking-btn):hover { filter: brightness(1.12); transform: none; }
+.App .contact-form .form-alert,.feedback-note { margin: 0; font-size: 15px; background: var(--tint); padding: 12px; color: var(--ink); }
+.App .contact-form .form-alert.is-error { color: var(--danger); }
+.rating-picker { border: none; min-width: 0; }
+.rating-picker > div { display: flex; flex-wrap: wrap; align-items: center; }
+.rating-picker label { position: relative; cursor: pointer; }
+.rating-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.rating-picker span { display: block; font: 32px/44px system-ui; width: 44px; text-align: center; color: var(--secondary); }
+.rating-picker .filled,.rating-picker label:hover span { color: var(--star); }
+.rating-picker input:focus-visible + span { outline: 2px solid var(--action); }
+.rating-picker button { color: var(--ink); background: none; padding: 10px; text-decoration: underline; border: 0; cursor: pointer; }
+.App .admin-page .tour-editor { background: var(--panel); color: var(--ink); padding: clamp(16px,3vw,32px); gap: 20px; border-color: var(--line); }
+.App .tour-editor label { font-weight: 600; align-content: start; }
+.App .tour-editor .checkbox-label { font-size: 15px; background: var(--tint); border-radius: 8px; padding: 14px; }
+.App .tour-editor [type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--action); }
+.App .tour-editor .editor-actions { border-top: 1px solid var(--line); padding-top: 18px; gap: 12px; }
+@media(max-width: 540px) {
+  .App .header .nav { gap: 6px; }
+  .App .header .lang-chose { min-width: 0; }
+  .App .header .lang-trigger { min-width: 56px; }
+  .App .header .logo img { width: min(27vw,106px); }
+}
+
+[data-theme="dark"] .App { background: var(--paper); color: var(--ink); }
+[data-theme="dark"] .App :is(.header,.guide,.footer,.mobile-menu) { background: #081413; }
+[data-theme="dark"] .landscape img { filter: brightness(.72); }
+[data-theme="dark"] .App :is(.tour-gallery,.tour-detail,.testimonials,.contact) { background: var(--paper); }
+[data-theme="dark"] .App .tour-gallery :is(h2,.tour-filters button,.tour-card h3,.tour-price,.tour-price small,.tour-duration,.tour-location,.view-details) { color: var(--ink); }
+[data-theme="dark"] .App :is(.tour-card,.route-search,.testimonial-card,.booking-card,.analytics-consent,.lang-menu) {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .App .tour-gallery :is(.tour-filters button.active,.tour-filters button:hover,.quick-book-btn) {
+  background: var(--action); color: var(--on-action); border-color: var(--action);
+}
+[data-theme="dark"] .App:has(.admin-page) { background: var(--paper); }
+[data-theme="dark"] .admin-page { color: var(--ink); }
+[data-theme="dark"] .admin-page :is(.admin-login,.tour-admin-card,.media-admin-card,.table-wrapper,.stat-card,.bookings-table th,button,input,select,textarea) {
+  background: var(--panel); color: var(--ink); border-color: var(--line);
+}
+[data-theme="dark"] .admin-page :is(.bookings-table th,.admin-tabs button:hover) { background: var(--tint); }
+[data-theme="dark"] .admin-page :is(.muted,.stat-card .label,.tour-admin-card p,.media-admin-card p) { color: var(--secondary); }
+[data-theme="dark"] .admin-page :is(.admin-tabs button.active,.content-manager-heading > button,button[type=submit]) { background: var(--action); color: var(--on-action); }
+.leave-feedback { margin-top: 24px; border: 1px solid var(--gold); color: var(--gold); background: transparent; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+.leave-feedback:hover { background: var(--gold); color: var(--pine); }
+.App .booking-modal .modal-header h2 { background: none; color: var(--ink); -webkit-text-fill-color: currentColor; text-align: left; }
+.App .booking-modal h2::after { display: none; }
+.App .contact-form-wrapper { width: 100%; }
+.App .footer-brand p:has(a) { color: #d5dfda; font-size: 13px; margin-block: 14px; }
+.App .footer-brand p:has(a) a { font-size: inherit; }

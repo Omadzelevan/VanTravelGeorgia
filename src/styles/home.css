@@ -17,14 +17,14 @@
 .landscape b{margin-left:2rem}
 .landscape small{position:absolute;bottom:2rem;right:5%;text-shadow:0 1px 5px black;font-size:1.1rem}
 .guide{display:grid;grid-template-columns:1fr 1fr;gap:6vw;background:var(--pine);padding:8rem 7%;font-size:1.75rem}
-.guide h2,.App .tour-gallery h2,.App .testimonials h2,.App .contact h2{font:normal clamp(3rem,4vw,5.6rem)/1.15 var(--display);letter-spacing:-.025em;margin-bottom:2.5rem;background:none;-webkit-text-fill-color:currentColor;text-transform:none}
+.guide h2,.App .tour-gallery > h2,.App .testimonials h2,.App .contact h2{font:normal clamp(3rem,4vw,5.6rem)/1.15 var(--display);letter-spacing:-.025em;margin-bottom:2.5rem;background:none;-webkit-text-fill-color:currentColor;text-transform:none}
 .guide a{color:var(--gold);display:inline-block;margin-top:1rem}
 .guide details{border-top:1px solid #ffffff45;padding:1.5rem 0}
 .guide summary{cursor:pointer;font-weight:600}
 .guide details[open] summary{margin-bottom:1rem}
 .App .tour-gallery{background:var(--sand);color:var(--pine);padding:6rem 6%;min-height:0}
-.App .tour-gallery h2{color:var(--pine)}
-.App .tour-gallery:before,.App .tour-gallery h2:after{display:none}
+.App .tour-gallery > h2{color:var(--pine)}
+.App .tour-gallery:before,.App .tour-gallery > h2:after{display:none}
 .App .tour-filters{gap:.8rem;margin-bottom:3.5rem;animation:none;opacity:1;transform:none}
 .App .tour-filters button{color:var(--pine);border:1px solid #9caea4;border-radius:4px;padding:1rem 1.7rem}
 .App .tour-filters button:is(.active,:hover),.App .quick-book-btn{background:var(--pine);color:white;border-radius:4px}
@@ -32,8 +32,8 @@
 .App .tour-card :is(h3,.tour-price,.tour-duration,.tour-location,.view-details,.tour-price small){color:var(--pine);-webkit-text-fill-color:currentColor;background:none}
 .App .tour-card .tour-overlay{position:static;opacity:1;pointer-events:auto;background:none;flex-direction:row;flex-wrap:wrap;padding:1.4rem;backdrop-filter:none}
 .App :is(.testimonials,.contact,.blog-page,.tour-detail,.footer){background:#102622;min-height:0}
-.App :is(.booking-card,.booking-modal,.testimonial-card,.contact-form){border-radius:8px;background:#18342e}
-.App :is(.submit-booking-btn,.book-now-btn){color:var(--pine);background:var(--gold);border-radius:4px}
+.App :is(.booking-card,.testimonial-card){border-radius:8px;background:#18342e}
+.App :is(.book-now-btn){color:var(--pine);background:var(--gold);border-radius:4px}
 .notice{padding:3rem;text-align:center;font-size:1.8rem}
 .notice a{color:inherit}
 .App :focus-visible{outline:3px solid #e79930;outline-offset:3px}

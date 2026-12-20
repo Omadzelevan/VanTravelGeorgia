@@ -168,9 +168,17 @@ export default function BookingModal({ isOpen, onClose, tour }) {
 
         {!isSuccess ? (
           <>
+            <div className="request-layout">
+            <aside className="request-trip">
+              <img src={tour.image} alt="" onError={e => { e.currentTarget.hidden = true; }} />
+              <div>
+                <p className="modal-tour-title">{tour.title}</p>
+                <p>{[tour.location, tour.duration].filter(Boolean).join(' · ')}</p>
+              </div>
+            </aside>
+            <div className="request-fields">
             <div className="modal-header">
               <h2 id="booking-modal-title">{copy.title}</h2>
-              <p className="modal-tour-title">{tour.title}</p>
             </div>
 
             <form className="booking-form" onSubmit={handleSubmit}>
@@ -242,10 +250,12 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                 </div>
               </div>
 
-              <div className="form-group">
+              <div className="form-group guest-field">
                 <label htmlFor="guests">{copy.guests}</label>
                 <div className="guests-selector">
                   <button
+                    disabled={formData.guests === minimum}
+                    aria-label={language === 'ge' ? 'სტუმრის გამოკლება' : 'Remove guest'}
                     type="button"
                     onClick={() =>
                       setFormData((prev) => ({
@@ -270,6 +280,8 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.guests ? 'booking-guests-error' : undefined}
                   />
                   <button
+                    disabled={formData.guests === maximum}
+                    aria-label={language === 'ge' ? 'სტუმრის დამატება' : 'Add guest'}
                     type="button"
                     onClick={() =>
                       setFormData((prev) => ({
@@ -292,7 +304,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
-                  rows="4"
+                  rows="2" maxLength={2000}
                   placeholder={copy.messagePlaceholder}
                   aria-invalid={fieldErrors.message ? 'true' : undefined}
                   aria-describedby={fieldErrors.message ? 'booking-message-error' : undefined}
@@ -300,21 +312,10 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                 {fieldErrors.message && <span id="booking-message-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ დამატებითი მოთხოვნა.' : fieldErrors.message}</span>}
               </div>
 
-              <div className="booking-summary">
-                <div className="summary-row">
-                  <span>{copy.perPerson}</span>
-                  <span>{formatMoney(tour.price, tour.currency, language)}</span>
-                </div>
-                <div className="summary-row">
-                  <span>{copy.guestCount}</span>
-                  <span>{formData.guests}</span>
-                </div>
-                <div className="summary-row total">
-                  <span>{copy.total}</span>
-                  <span>{formatMoney(totalPrice, tour.currency, language)}</span>
-                </div>
+              <div className="request-total" aria-live="polite">
+                <div>{copy.total}<small>{formatMoney(tour.price, tour.currency, language)} × {formData.guests}</small></div>
+                <strong>{formatMoney(totalPrice, tour.currency, language)}</strong>
               </div>
-
               <button
                 type="submit"
                 className="submit-booking-btn"
@@ -332,6 +333,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
               </p>
               {errorText ? <p ref={errorSummaryRef} id="booking-error-summary" className="booking-error" role="alert" tabIndex="-1">{errorText}</p> : null}
             </form>
+            </div></div>
           </>
         ) : (
           <div className="success-message">

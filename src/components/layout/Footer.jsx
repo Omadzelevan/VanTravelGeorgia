@@ -14,13 +14,13 @@ export default function Footer() {
       <div className="footer-container">
         {/* Logo & Description */}
         <div className="footer-section footer-brand">
-          <p><a href="https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_and_Kuru_mountain_range_as_seen_from_Kazbek_slopes,_Georgia.jpg">Gergeti © Vyacheslav Argenberg</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (WebP, crop)</p>
           <div className="footer-logo">
             <img src="/images/brand.webp" alt="VanTravelGeorgia Logo" />
           </div>
           <p className="footer-description">
             {t.footer.description}
           </p>
+          <p><a href="https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_and_Kuru_mountain_range_as_seen_from_Kazbek_slopes,_Georgia.jpg">Gergeti © Vyacheslav Argenberg</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (WebP, crop)</p>
           {(settings.facebook || settings.instagram || settings.whatsapp) && <div className="footer-social">
             {settings.facebook && <a href={settings.facebook} aria-label="Facebook" className="social-link" target="_blank" rel="noreferrer">Facebook</a>}
             {settings.instagram && <a href={settings.instagram} aria-label="Instagram" className="social-link" target="_blank" rel="noreferrer">Instagram</a>}

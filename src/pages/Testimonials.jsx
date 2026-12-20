@@ -2,7 +2,7 @@ import '../styles/testimonials.css';
 import { useLanguage } from '../context/LanguageContext';
 import { useReviews } from '../services/useReviews';
 
-export default function Testimonials() {
+export default function Testimonials({ onFeedback }) {
   const { t, language } = useLanguage();
   const reviews = useReviews().filter((review) => review.language === language);
   return (
@@ -19,6 +19,9 @@ export default function Testimonials() {
             <a className="review-source" href={review.sourceUrl} target="_blank" rel="noreferrer">{language === 'ge' ? 'წყაროს ნახვა' : 'View original review'}</a>
           </article>)}
         </div>}
+        <button className="leave-feedback" type="button" onClick={onFeedback}>
+          {language === 'ge' ? 'დაგვიტოვეთ შეფასება' : 'Leave feedback'} →
+        </button>
       </div>
     </section>
   );
