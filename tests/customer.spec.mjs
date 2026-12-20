@@ -103,3 +103,17 @@ test('visitor feedback sends the chosen rating to the contact channel', async ({
   await expect(page.locator('.form-alert.is-success')).toBeVisible();
   expect(sent.subject).toBe('Feedback (4/5)');
 });
+
+test('home slideshow respects reduced motion and wraps in both directions', async ({ page }) => {
+  await page.goto('/?lang=en');
+  const hero = page.locator('#home');
+  await expect(hero.getByRole('button', { name: 'Play slideshow' })).toBeVisible();
+  await hero.getByRole('button', { name: 'Previous photo' }).click();
+  await expect(hero.locator('small')).toHaveText('Tbilisi');
+  await hero.getByRole('button', { name: 'Next photo' }).click();
+  await expect(hero.locator('small')).toContainText('Gergeti');
+  await hero.getByRole('button', { name: 'Play slideshow' }).click();
+  await expect(hero.locator('small')).toHaveText('Kakheti', { timeout: 10000 });
+  await hero.getByRole('button', { name: 'Pause slideshow' }).click();
+  await expect(hero.locator('output')).toHaveText('2 / 5');
+});
