@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../../styles/globals.css";
 import "../../styles/mobilemenu.css";
-import Logo from "../../assets/images/logo.png";
 import { useLanguage } from "../../context/LanguageContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 
@@ -89,6 +88,7 @@ export default function Header() {
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
+        setMenuOpen(false);
         setIsLanguageOpen(false);
       }
     };
@@ -159,7 +159,7 @@ export default function Header() {
             aria-label="VanTravelGeorgia Home"
             onClick={(e) => handleNavClick(e, "home")}
           >
-            <img src={Logo} alt="VanTravelGeorgia Logo" />
+            <img src="/images/brand.webp" alt="VanTravelGeorgia Logo" />
           </a>
         </div>
 
@@ -201,6 +201,7 @@ export default function Header() {
 
             <div
               className={`lang-menu ${isLanguageOpen ? "open" : ""}`}
+              inert={!isLanguageOpen}
               role="listbox"
               aria-label={t.nav.chooseLanguage}
             >
@@ -227,7 +228,7 @@ export default function Header() {
           <button
             className={`burger ${menuOpen ? "active" : ""}`}
             onClick={handleBurgerClick}
-            aria-label="Toggle mobile menu"
+            aria-label={language === "ge" ? "მენიუ" : "Toggle mobile menu"}
             aria-expanded={menuOpen}
           >
             <span className="burger-line"></span>
@@ -247,6 +248,7 @@ export default function Header() {
       {/* Mobile Menu */}
       <nav
         className={`mobile-menu ${menuOpen ? "open" : ""}`}
+        inert={!menuOpen}
         aria-label="Mobile navigation"
       >
         <div className="mobile-menu-content">

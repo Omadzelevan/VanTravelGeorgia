@@ -9,7 +9,7 @@ const translations = {
       home: "Home",
       about: "About",
       tours: "Tours",
-      testimonials: "Testimonials",
+      testimonials: "Reviews",
       contact: "Contact",
       blog: "Blog",
       selectLanguage: "Select Language",

@@ -1,44 +1,21 @@
-import "../styles/about.css";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function About() {
-  const { t } = useLanguage();
-  return (
-    <section className="about" id="about">
-      <div className="about-container">
-        <div className="about-content">
-          <h2>{t.about.title}</h2>
-          <div className="about-text">
-            <p>{t.about.p1}</p>
-            <p>{t.about.p2}</p>
-            <div className="about-features">
-              <div className="feature">
-                <span className="feature-icon">🚐</span>
-                <h3>{t.about.f1Title}</h3>
-                <p>{t.about.f1Text}</p>
-              </div>
-              <div className="feature">
-                <span className="feature-icon">🏔️</span>
-                <h3>{t.about.f2Title}</h3>
-                <p>{t.about.f2Text}</p>
-              </div>
-              <div className="feature">
-                <span className="feature-icon">🍷</span>
-                <h3>{t.about.f3Title}</h3>
-                <p>{t.about.f3Text}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="about-image">
-          <img
-            src="https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=800"
-            alt="Scenic mountain landscape in Georgia with winding roads"
-            loading="lazy"
-          />
-          <div className="image-overlay"></div>
-        </div>
-      </div>
-    </section>
-  );
+  const { language, t } = useLanguage();
+  const ka = language === 'ge';
+  return <section className="guide" id="about">
+    <div><h2>{t.about.title}</h2>
+      <p>{ka ? 'VanTravelGeorgia-სთან ერთად შეგიძლიათ დაგეგმოთ ინდივიდუალური მოგზაურობა საქართველოში. მოგვწერეთ თქვენი ჯგუფის, ინტერესებისა და სასურველი თარიღის შესახებ.' : 'Plan a private trip in Georgia with VanTravelGeorgia. Tell us who’s travelling, what interests you and when you’d like to go.'}</p>
+      <a href="#contact">{t.home.contactUs} →</a>
+    </div>
+    <div><h2>{ka ? 'ხშირი კითხვები' : 'Before you travel'}</h2>
+      <details><summary>{ka ? 'როდის დასტურდება ჯავშანი?' : 'When is my trip confirmed?'}</summary>
+        {ka ? 'მოთხოვნის ნომერი მხოლოდ მიღებას ადასტურებს. დაელოდეთ გუნდის დასტურს.' : 'Your reference acknowledges receipt. Wait for a separate confirmation from our team before making travel arrangements.'}</details>
+      <details><summary>{ka ? 'როგორ ითვლება ფასი?' : 'How is the price calculated?'}</summary>
+        {ka ? 'ერთი სტუმრის ფასი მრავლდება სტუმრების რაოდენობაზე. საბოლოო ფასი გუნდთან გადაამოწმეთ.' : 'The estimate multiplies the per-person price by your group size. Check the inclusions on the tour page and agree the final total with our team.'}</details>
+      <details><summary>{ka ? 'როგორ გავაუქმო ჯავშანი?' : 'What if my plans change?'}</summary>
+        {ka ? 'დაგვიკავშირდით და მიუთითეთ მოთხოვნის ნომერი. ' : 'Contact us with your reference. Ask about any charges before confirming. '}
+        <a href="/policies/cancellation">{ka ? 'გაუქმების წესი' : 'Cancellation policy'}</a></details>
+    </div>
+  </section>;
 }

@@ -7,3 +7,4 @@
 6. P1 exercise workflows in CI and browsers.
 7. P1 document rollout and growth experiments.
 Phase 2 implemented production catalog isolation, header defaults, rate bucket expiry and log minimization. Verify proxy topology before deployment.
+Phase 3 implemented local hero, route search, single-image cards, FAQ, focus and empty states. Full theme consolidation still needed.

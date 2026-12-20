@@ -50,11 +50,11 @@ function HomePage() {
         image="/images/logo.png"
         jsonLd={businessJsonLd}
       />
-      <Home />
-      <About />
+      <main><Home />
       <TourGallery />
+      <About />
       <Testimonials />
-      <Contact />
+      <Contact /></main>
       <Footer></Footer>
     </>
   );

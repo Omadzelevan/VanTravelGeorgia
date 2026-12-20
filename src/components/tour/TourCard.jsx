@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+
 import { Link } from "react-router-dom";
 import { formatMoney } from "../../utils/formatMoney";
 import { useLanguage } from "../../context/LanguageContext";
@@ -19,24 +19,10 @@ export default function ToursCard({
   price,
   currency = "USD",
   image,
-  images,
+  imageAlt,
   onQuickBook,
 }) {
   const { t, language } = useLanguage();
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const cardImages = images?.length ? images : [image];
-  const currentImageIndex = cardImages.length
-    ? activeImageIndex % cardImages.length
-    : 0;
-
-  useEffect(() => {
-    if (cardImages.length < 2) return undefined;
-    const intervalId = setInterval(() => {
-      setActiveImageIndex((previous) => (previous + 1) % cardImages.length);
-    }, 5500);
-    return () => clearInterval(intervalId);
-  }, [cardImages.length, id]);
-
   const handleQuickBook = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -50,34 +36,16 @@ export default function ToursCard({
       <Link to={`/tour/${id}`} className="tour-card-link" aria-label={`${title} — ${language === 'ge' ? 'დეტალები' : 'details'}`}>
       <div className="tour-image">
         <div className="tour-image-slides" aria-hidden="true">
-          {cardImages.map((cardImage, index) => (
-            <img
-              key={`${id}-${cardImage}-${index}`}
-              src={cardImage}
-              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
-              srcSet={buildPexelsSrcSet(cardImage)}
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              alt={title}
-              loading="lazy"
-              decoding="async"
-              className={`tour-image-slide ${
-                index === currentImageIndex ? "active" : ""
-              }`}
-            />
-          ))}
-        </div>
-        <div className="tour-overlay">
-          <button className="quick-book-btn" onClick={handleQuickBook}>
-            {language === 'ge' ? 'ტურის მოთხოვნა' : 'Request tour'}
-          </button>
-          <span className="view-details">{language === 'ge' ? 'დეტალების ნახვა' : 'View details'} →</span>
+          <img src={image} srcSet={buildPexelsSrcSet(image)} sizes="(max-width: 768px) 100vw, 33vw"
+            onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = "/images/travel-placeholder.svg"; }}
+            alt={imageAlt || title} loading="lazy" decoding="async" className="tour-image-slide active" />
         </div>
       </div>
       <div className="tour-info">
         <h3>{title}</h3>
-        <p className="tour-location">📍 {location}</p>
+        <p className="tour-location">{location}</p>
         <div className="tour-footer">
-          <span className="tour-duration">⏱️ {duration}</span>
+          <span className="tour-duration">{duration}</span>
           <span className="tour-price">{formatMoney(price, currency, language)} <small>{t.tours.detail.perPerson}</small></span>
         </div>
       </div>
@@ -92,12 +60,3 @@ export default function ToursCard({
   );
 }
 
-// ToursCard.propTypes = {
-//   id: PropTypes.number.isRequired,
-//   title: PropTypes.string.isRequired,
-//   location: PropTypes.string.isRequired,
-//   duration: PropTypes.string.isRequired,
-//   price: PropTypes.number.isRequired,
-//   image: PropTypes.string.isRequired,
-//   onQuickBook: PropTypes.func,
-// };
