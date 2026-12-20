@@ -262,13 +262,6 @@
   color: #ffffff;
 }
 
-.tour-price::before {
-  content: "From ";
-  font-size: 1.2rem;
-  font-weight: 400;
-  color: #666666;
-  margin-right: 0.3rem;
-}
 
 /* Animations */
 @keyframes fadeUp {

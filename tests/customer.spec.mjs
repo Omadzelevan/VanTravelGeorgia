@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test.beforeEach(async ({page}) => {
+  await page.route('https://**',route=>route.abort());
+});
+for (const width of [390,768,1360]) test('discover and request at '+width,async ({page})=>{
+  await page.setViewportSize({width,height:850});
+  await page.goto('/');
+  await expect(page.locator('.tour-card')).toHaveCount(5);
+  await page.screenshot({path:'test-results/home-'+width+'.jpg'});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await page.locator('.lang-trigger').click();
+  await page.getByRole('option',{name:'GE',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang','ka');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',/lang=ka/);
+  await page.goto('/?lang=en');
+  await page.locator('[data-filter=mountain]').click();
+  await page.getByRole('searchbox').fill('Kazbegi');
+  await expect(page.locator('.tour-card')).toHaveCount(1);
+  await page.locator('.tour-card').screenshot({path:'test-results/card-'+width+'.jpg'});
+  await page.locator('.quick-book-btn').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await page.locator('.tour-card-link').click();
+  await expect(page.locator('h1')).toContainText('Kazbegi');
+  const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  expect(schema['@graph'].map(row=>row['@type'])).toEqual(['TouristTrip','BreadcrumbList']);
+  await page.locator(width < 768 ? '.mobile-request' : '.book-now-btn').click();
+  for(const [name,value] of Object.entries({name:'Test Guest',email:'guest@example.invalid',phone:'+995555555555',date:'2099-01-01'}))
+    await dialog.locator('[name='+name+']').fill(value);
+  await dialog.locator('[type=submit]').click();
+  await expect(dialog.locator('.success-message')).toContainText('VTG');
+});
+test('admin login and unknown route',async ({page})=>{
+  await page.goto('/admin');
+  await page.locator('#admin-password').fill(process.env.TEST_LOGIN);
+  await page.locator('form button[type=submit]').click();
+  await expect(page.locator('#status-filter')).toBeVisible();
+  await expect(page.locator('.stats-grid')).toBeVisible();
+  await page.screenshot({path:'test-results/admin.jpg'});
+  await page.goto('/unknown');
+  await expect(page.locator('h1')).toContainText('404');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/noindex/);
+});
+test('home accessibility', async ({page})=>{
+  await page.goto('/');
+  await expect(page.locator('.tour-card')).toHaveCount(5);
+  const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+  expect(violations.map(v=>[v.id,v.nodes.slice(0,3).map(n=>n.target)])).toEqual([]);
+});

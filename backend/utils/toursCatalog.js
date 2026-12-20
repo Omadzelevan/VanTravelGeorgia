@@ -5,7 +5,7 @@ import { localizeTour } from '../../src/utils/localizeTour.js';
 
 const translationFieldNames = ['title', 'location', 'duration', 'pickupLocation', 'imageAlt', 'description', 'highlights', 'included', 'excluded', 'weatherPlan', 'itinerary', 'seoTitle', 'seoDescription'];
 export const toursCatalog = process.env.NODE_ENV === 'production' ? [] : toursData.map((tour) => ({
-  ...tour, currency: 'USD', published: true,
+  ...tour, demo: true, currency: 'USD', published: true,
   ...Object.fromEntries(translationFieldNames.filter((field) => tourTranslations[tour.id]?.[field] !== undefined).map((field) => [`${field}Ge`, tourTranslations[tour.id][field]]))
 }));
 

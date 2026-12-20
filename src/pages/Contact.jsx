@@ -71,18 +71,17 @@ export default function Contact() {
 
       setStatus({
         type: "success",
-        text: data.message || t.contact.success,
+        text: t.contact.success,
       });
       trackAnalyticsEvent('generate_lead', { lead_type: 'contact_message' });
       setFormData(initialFormData);
     } catch (error) {
-      console.error("Failed to send contact message:", error);
       setStatus({
         type: "error",
         text:
           error.name === "AbortError"
             ? t.contact.timeout
-            : error.message || t.contact.fail,
+            : t.contact.fail,
       });
     } finally {
       setIsSubmitting(false);

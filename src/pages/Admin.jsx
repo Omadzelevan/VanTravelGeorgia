@@ -150,7 +150,7 @@ export default function Admin() {
       highlights: (tour.highlights || []).join('\n'), included: (tour.included || []).join('\n'), excluded: (tour.excluded || []).join('\n'),
       highlightsGe: (tour.highlightsGe || []).join('\n'), includedGe: (tour.includedGe || []).join('\n'), excludedGe: (tour.excludedGe || []).join('\n'),
       gallery: (tour.gallery || []).join('\n'), itinerary: JSON.stringify(tour.itinerary || [], null, 2), itineraryGe: JSON.stringify(tour.itineraryGe || [], null, 2),
-      seoTitle: tour.seoTitle || '', seoTitleGe: tour.seoTitleGe || '', seoDescription: tour.seoDescription || '', seoDescriptionGe: tour.seoDescriptionGe || '', published: tour.published !== false
+      seoTitle: tour.seoTitle || '', seoTitleGe: tour.seoTitleGe || '', seoDescription: tour.seoDescription || '', seoDescriptionGe: tour.seoDescriptionGe || '', published: adminUser?.role === "admin" && tour.published !== false
     });
   }
   async function saveTour(event) {
@@ -268,7 +268,7 @@ export default function Admin() {
           <label className="wide">ამინდის გეგმა<textarea rows="3" value={editingTour.weatherPlanGe} onChange={(event) => setEditingTour((prev) => ({ ...prev, weatherPlanGe: event.target.value }))} /></label>
           <label className="wide">ქართული მარშრუტის JSON<textarea rows="8" value={editingTour.itineraryGe} onChange={(event) => setEditingTour((prev) => ({ ...prev, itineraryGe: event.target.value }))} /></label>
         </div></fieldset>
-        <label className="checkbox-label"><input type="checkbox" checked={editingTour.published} onChange={(event) => setEditingTour((prev) => ({ ...prev, published: event.target.checked }))} /> Published on the website</label>
+        {adminUser?.role !== 'admin' ? <p>Saving returns this tour to draft until an administrator publishes it.</p> : <label className="checkbox-label"><input type="checkbox" checked={editingTour.published} onChange={(event) => setEditingTour((prev) => ({ ...prev, published: event.target.checked }))} /> Published on the website</label>}
         <div className="editor-actions"><button type="submit" disabled={loading}>Save tour</button><button type="button" onClick={() => setEditingTour(null)}>Cancel</button></div>
       </form>}
     </section>}

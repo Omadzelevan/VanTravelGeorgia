@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "start:server": "node backend/server.js",
-    "admin:password-hash": "node scripts/create-admin-password-hash.mjs"
+    "admin:password-hash": "node scripts/create-admin-password-hash.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "cors": "^2.8.5",

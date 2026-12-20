@@ -10,3 +10,4 @@ Phase 2 implemented production catalog isolation, header defaults, rate bucket e
 Phase 3 implemented local hero, route search, single-image cards, FAQ, focus and empty states. Full theme consolidation still needed.
 Phase 4 implemented Tbilisi dates, guarded retries, optimistic saves and status share. Remaining P1 durable outbox and capacity management.
 Phase 5 implemented language query URLs, alternate tags, trip and breadcrumb markup, database sitemap variants, lazy admin and 404 UI. Dynamic status codes and initial HTML for CMS pages remain open.
+Phase 6 added isolated regression tests and browser CI. Fixed editor publication, contact timeout reporting, mobile nav shadow and staff contrast during review.

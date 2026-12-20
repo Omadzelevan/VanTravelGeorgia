@@ -1,7 +1,7 @@
+import './config.js';
 // backend/server.js
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'node:url';
@@ -20,8 +20,6 @@ import { processBookingEmails } from './utils/bookingScheduler.js';
 import contentRoutes from './routes/content.js';
 import siteSettingsRoutes from './routes/settings.js';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
-dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env'), quiet: true });
 
 const app = express();
 const PORT = process.env.PORT || 5000;

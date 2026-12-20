@@ -20,6 +20,7 @@ export default function ToursCard({
   currency = "USD",
   image,
   imageAlt,
+  demo,
   onQuickBook,
 }) {
   const { t, language } = useLanguage();
@@ -42,6 +43,7 @@ export default function ToursCard({
         </div>
       </div>
       <div className="tour-info">
+        {demo && <span className="sample-label">{language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</span>}
         <h3>{title}</h3>
         <p className="tour-location">{location}</p>
         <div className="tour-footer">

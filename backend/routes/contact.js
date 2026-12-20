@@ -29,14 +29,14 @@ router.post('/', rateLimit(5, 60_000), validateContact, async (req, res) => {
   } catch (error) {
     logger.error('contact_send_error', { error: error?.message, stack: error?.stack });
     if (String(error?.message || '').toLowerCase().includes('timed out')) {
-      return res.status(202).json({
-        success: true,
-        message: 'Message received. Delivery may be delayed.'
+      return res.status(504).json({
+        success: false,
+        message: 'Delivery could not be verified.'
       });
     }
     res.status(500).json({
       success: false,
-      message: error?.message || 'Failed to send message'
+      message: 'Failed to send message'
     });
   }
 });

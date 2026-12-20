@@ -108,7 +108,7 @@ export default function TourDetail() {
             <img
               key={img}
               src={img}
-              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
+              onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
               srcSet={buildPexelsSrcSet(img)}
               sizes="100vw"
               alt=""
@@ -130,6 +130,7 @@ export default function TourDetail() {
           </button>
           <div className="tour-detail-hero-content">
             <span className="tour-category-badge">{t.tours.filters[tour.category] || tour.category}</span>
+            {tour.demo && <strong className="sample-label">{language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</strong>}
             <h1>{tour.title}</h1>
             <div className="tour-meta">
               <span>📍 {tour.location}</span>
@@ -145,7 +146,7 @@ export default function TourDetail() {
               type="button"
               className="hero-gallery-nav"
               onClick={handlePrevImage}
-              aria-label="Previous hero image"
+              aria-label={language === "ge" ? "წინა ფოტო" : "Previous image"}
             >
               ←
             </button>
@@ -158,11 +159,11 @@ export default function TourDetail() {
                     index === currentImageIndex ? "active" : ""
                   }`}
                   onClick={() => setActiveImageIndex(index)}
-                  aria-label={`Show image ${index + 1}`}
+                  aria-label={`${language === "ge" ? "ფოტო" : "Show image"} ${index + 1}`}
                 >
                   <img
                     src={img}
-                    onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
+                    onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                     srcSet={buildPexelsSrcSet(img)}
                     sizes="96px"
                     alt={`${tour.title} view ${index + 1}`}
@@ -176,7 +177,7 @@ export default function TourDetail() {
               type="button"
               className="hero-gallery-nav"
               onClick={handleNextImage}
-              aria-label="Next hero image"
+              aria-label={language === "ge" ? "შემდეგი ფოტო" : "Next image"}
             >
               →
             </button>
@@ -251,7 +252,7 @@ export default function TourDetail() {
                 <img
                   key={index}
                   src={img}
-                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
+                  onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                   srcSet={buildPexelsSrcSet(img)}
                   sizes="(max-width: 768px) 100vw, 50vw"
                   alt={`${tour.title} - ${index + 1}`}
@@ -295,6 +296,8 @@ export default function TourDetail() {
             </button>
 
             <p className="booking-note">{t.tours.detail.bookingNote}</p>
+            <a className="policy-link" href="/policies/cancellation">{t.contact.cancellationPolicy}</a>
+            {!isBookingOpen && <button className="mobile-request" onClick={handleBooking}>{t.tours.detail.bookNow} · {formatMoney(tour.price, tour.currency, language)} {t.tours.detail.perPerson}</button>}
           </div>
         </aside>
       </div>

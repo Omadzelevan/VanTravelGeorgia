@@ -22,7 +22,7 @@ function validateTour(data) {
   for (const key of ['gallery', 'highlights', 'highlightsGe', 'included', 'includedGe', 'excluded', 'excludedGe', 'itinerary', 'itineraryGe']) {
     if (data[key] !== undefined && !Array.isArray(data[key])) errors.push(`${key} must be a list`);
   }
-  if (data.groupSizeMin != null && (!Number.isInteger(Number(data.groupSizeMin)) || Number(data.groupSizeMin) < 1)) errors.push('Minimum group size must be at least 1');
+  if (data.groupSizeMin != null && (!Number.isInteger(Number(data.groupSizeMin)) || Number(data.groupSizeMin) < 1 || Number(data.groupSizeMin) > 20)) errors.push('Minimum group size must be between 1 and 20');
   if (data.groupSizeMax != null && (!Number.isInteger(Number(data.groupSizeMax)) || Number(data.groupSizeMax) > 20 || Number(data.groupSizeMax) < Number(data.groupSizeMin || 1))) errors.push('Maximum group size must be 20 or less and no smaller than the minimum');
   if (data.difficulty && !['easy', 'moderate', 'challenging'].includes(data.difficulty)) errors.push('Difficulty is invalid');
   if (data.published !== undefined && typeof data.published !== 'boolean') errors.push('published must be true or false');
@@ -54,6 +54,8 @@ router.post('/manage', requireAdminRole('admin', 'editor'), auditAdminAction('to
   try {
     if (Tour.db.readyState !== 1) return res.status(503).json({ success: false, message: 'Content manager requires the database' });
     const data = pickTourFields(req.body);
+    if (req.admin.role !== 'admin' && data.published) return res.status(403).json({ success: false, message: 'An administrator must approve publication' });
+    data.published ??= false;
     const errors = validateTour(data);
     if (errors.length) return res.status(400).json({ success: false, message: 'Tour details are invalid', errors });
     const highest = await Tour.findOne().sort({ id: -1 }).select('id').lean();
@@ -72,7 +74,11 @@ router.put('/manage/:id', requireAdminRole('admin', 'editor'), auditAdminAction(
     const existing = await Tour.findOne({ id });
     const current = existing?.toObject() || toursCatalog.find((tour) => tour.id === id);
     if (!current) return res.status(404).json({ success: false, message: 'Tour not found' });
-    const data = { ...current, ...pickTourFields(req.body) };
+    const data = { ...pickTourFields(current), ...pickTourFields(req.body) };
+    if (req.admin.role !== 'admin') {
+      if (!current.published && data.published) return res.status(403).json({ success: false, message: 'An administrator must approve publication' });
+      data.published = false;
+    }
     const errors = validateTour(data);
     if (errors.length) return res.status(400).json({ success: false, message: 'Tour details are invalid', errors });
     const tour = await Tour.findOneAndUpdate({ id }, { ...data, id, price: Number(data.price) }, { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true });

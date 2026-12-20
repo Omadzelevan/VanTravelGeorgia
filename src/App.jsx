@@ -6,7 +6,6 @@ import {
   useLocation,
 } from "react-router-dom";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo } from "react";
-import "./App.css";
 import Header from "./components/layout/Header";
 import Home from "./pages/Home";
 import TourGallery from "./components/tour/TourGallery";
