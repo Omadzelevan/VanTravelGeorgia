@@ -1,0 +1,8 @@
+# Delivery log and roadmap
+1. Discovery complete for representative routes and local baseline. Owner review of all content remains P0.
+2. P0 isolate samples, harden HTTP and logging.
+3. P1 replace remote carousel, improve navigation, tour discovery and empty states.
+4. P0 validate local calendar dates and concurrent staff changes.
+5. P1 localize metadata, improve search signals and loading.
+6. P1 exercise workflows in CI and browsers.
+7. P1 document rollout and growth experiments.
