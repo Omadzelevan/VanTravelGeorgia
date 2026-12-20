@@ -1,0 +1,81 @@
+# ფოტოები / Photo credits
+
+Wikimedia Commons · Photos resized and compressed to WebP, cropped by layout. Derivatives retain the licenses linked below.
+
+gergeti.webp / gergeti-640.webp
+Gergeti Trinity Church 09.23.jpg — Supanut Arunoprayote
+Source: https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_09.23.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+stepantsminda.webp / stepantsminda-640.webp
+View of Stepantsminda 09.23.jpg — Supanut Arunoprayote
+Source: https://commons.wikimedia.org/wiki/File:View_of_Stepantsminda_09.23.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+ananuri.webp / ananuri-640.webp
+Georgian Fortress Ananuri.jpg — Vadim Tolbatov
+Source: https://commons.wikimedia.org/wiki/File:Georgian_Fortress_Ananuri.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+vineyard.webp / vineyard-640.webp
+Kakheti, Georgia — Georgian vineyards.jpg — Levan Gokadze (uploaded by Giorgi Balakhadze )
+Source: https://commons.wikimedia.org/wiki/File:Kakheti%2C_Georgia_%E2%80%94_Georgian_vineyards.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+sighnaghi.webp / sighnaghi-640.webp
+Sighnagi 2009.jpg — George Nikoladze
+Source: https://commons.wikimedia.org/wiki/File:Sighnagi_2009.jpg
+Public domain
+
+tsinandali.webp / tsinandali-640.webp
+Tsinandali Palace.jpg — Donovan Driver from Texarkana, Texas, USA
+Source: https://commons.wikimedia.org/wiki/File:Tsinandali_Palace.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+batumi.webp / batumi-640.webp
+View of Batumi skyline from the Botanical Garden (cropped).jpg — Krzysztof Ziarnek, Kenraiz
+Source: https://commons.wikimedia.org/wiki/File:View_of_Batumi_skyline_from_the_Botanical_Garden_%28cropped%29.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+ali-nino.webp / ali-nino-640.webp
+Nino and Ali Statues in Batumi, 2016.jpg — Vicuna R
+Source: https://commons.wikimedia.org/wiki/File:Nino_and_Ali_Statues_in_Batumi%2C_2016.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+batumi-dusk.webp / batumi-dusk-640.webp
+Batumi at night (2013).jpg — Irma Laghadze ირმა ლაღაძე
+Source: https://commons.wikimedia.org/wiki/File:Batumi_at_night_%282013%29.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+ushguli.webp / ushguli-640.webp
+Ushguli Svaneti Georgia.JPG — Florian Pinel
+Source: https://commons.wikimedia.org/wiki/File:Ushguli_Svaneti_Georgia.JPG
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+towers.webp / towers-640.webp
+Ushguli, Svaneti, Georgia (33).jpg — Carole Raddato
+Source: https://commons.wikimedia.org/wiki/File:Ushguli%2C_Svaneti%2C_Georgia_%2833%29.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+svaneti.webp / svaneti-640.webp
+Ushguli - panoramio.jpg — Alen Ištoković
+Source: https://commons.wikimedia.org/wiki/File:Ushguli_-_panoramio.jpg
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+tbilisi.webp / tbilisi-640.webp
+View of Tbilisi from Tabori Church 2023-10-08-2.jpg — Alexey Komarov
+Source: https://commons.wikimedia.org/wiki/File:View_of_Tbilisi_from_Tabori_Church_2023-10-08-2.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+narikala.webp / narikala-640.webp
+Fortress and Old Town of Tbilisi at dusk, Tbilisi, Georgia.jpg — LeontinaVarlamonva
+Source: https://commons.wikimedia.org/wiki/File:Fortress_and_Old_Town_of_Tbilisi_at_dusk%2C_Tbilisi%2C_Georgia.jpg
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+
+old-town.webp / old-town-640.webp
+2014 Tbilisi, Ulica Erekle II (03).jpg — Marcin Konsek
+Source: https://commons.wikimedia.org/wiki/File:2014_Tbilisi%2C_Ulica_Erekle_II_%2803%29.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Home page cover
+The gergeti WebP files are resized, compressed derivatives of [Gergeti Trinity Church and Kuru mountain range as seen from Kazbek slopes, Georgia](https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_and_Kuru_mountain_range_as_seen_from_Kazbek_slopes,_Georgia.jpg) by Vyacheslav Argenberg, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CSS crops by viewport. Keep attribution with redistributions.

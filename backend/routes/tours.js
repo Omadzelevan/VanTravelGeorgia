@@ -1,4 +1,5 @@
 import express from 'express';
+import { destinations } from '../../src/data/destinations.js';
 import Tour from '../models/Tour.js';
 import { requireAdminRole } from '../middleware/auth.js';
 import { auditAdminAction } from '../middleware/auditAdminAction.js';
@@ -32,7 +33,10 @@ function validateTour(data) {
   return errors;
 }
 
+const bundledImages = new Set(destinations.flatMap(place => place.gallery));
+
 function isMediaUrl(value) {
+  if (bundledImages.has(value)) return true;
   try {
     const url = new URL(value);
     return url.protocol === 'https:' || (process.env.NODE_ENV !== 'production' && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname));

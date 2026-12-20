@@ -1,3 +1,4 @@
+import DestinationFilms from "./components/tour/DestinationFilms";
 import { trackContactClick } from "./utils/analytics";
 import {
   Routes,
@@ -60,6 +61,7 @@ function HomePage() {
       />
       <main><Home />
       <TourGallery />
+      <DestinationFilms />
       <About />
       <Testimonials onFeedback={openFeedback} />
       <Contact subject={subject} setSubject={setSubject} /></main>

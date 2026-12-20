@@ -1,3 +1,5 @@
+import { Film } from "./DestinationFilms";
+import { smallPhoto } from "../../data/destinations";
 import { trackAnalyticsEvent } from '../../utils/analytics';
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -164,12 +166,12 @@ export default function TourDetail() {
                   aria-label={`${language === "ge" ? "ფოტო" : "Show image"} ${index + 1}`}
                 >
                   <img
-                    src={img}
+                    src={smallPhoto(img)}
                     onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                     srcSet={buildPexelsSrcSet(img)}
                     sizes="96px"
-                    alt={`${tour.title} view ${index + 1}`}
-                    loading="lazy"
+                    alt=""
+                    loading={index < 3 ? "eager" : "lazy"}
                     decoding="async"
                   />
                 </button>
@@ -243,14 +245,14 @@ export default function TourDetail() {
 
           {tour.excluded?.length > 0 && <section className="tour-section"><h2>{t.tours.detail.excluded}</h2><ul>{tour.excluded.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}
           {tour.weatherPlan && <section className="tour-section"><h2>{t.tours.detail.weatherPlan}</h2><p>{tour.weatherPlan}</p></section>}
-          {tour.videoUrl && <section className="tour-section"><h2>{t.tours.detail.video}</h2><a href={tour.videoUrl} target="_blank" rel="noreferrer">{t.tours.detail.watchVideo}</a></section>}
+          {tour.videoUrl && <section className="tour-section"><h2>{t.tours.detail.video}</h2><Film key={tour.videoUrl} videoUrl={tour.videoUrl} title={tour.title} poster={tour.image} /></section>}
           {(settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']) && <section className="tour-section"><h2>{t.tours.detail.cancellationPolicy}</h2><p className="policy-copy">{settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']}</p></section>}
 
           {/* Gallery */}
           <section className="tour-section">
             <h2>{t.tours.detail.gallery}</h2>
             <div className="tour-gallery-grid">
-              {tour.gallery.map((img, index) => (
+              {heroImages.map((img, index) => (
                 <img
                   key={index}
                   src={img}

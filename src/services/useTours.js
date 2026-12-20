@@ -11,7 +11,7 @@ function fetchCatalog(language) {
       .then(async response => {
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.tours)) throw new Error('Tour catalog unavailable');
-        return data.tours.map(displayTour);
+        return data.tours;
       })
       .finally(() => pending.delete(language));
     pending.set(language, request);
@@ -31,11 +31,4 @@ export function useTours() {
     return () => { current = false; };
   }, [language]);
   return result?.language === language ? { ...result, loading: false } : { tours: [], loading: true };
-}
-
-// Stock photos in legacy fixtures are not verified destination imagery.
-function displayTour(tour) {
-  if (!tour.demo) return tour;
-  const image = tour.id === 1 ? '/images/gergeti-840.webp' : '/images/travel-placeholder.svg';
-  return { ...tour, image, gallery: [image], imageAlt: '' };
 }

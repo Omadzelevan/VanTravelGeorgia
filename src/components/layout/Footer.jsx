@@ -88,6 +88,7 @@ export default function Footer() {
             <a href="/policies/privacy">{t.footer.privacy}</a><span>•</span>
             <a href="/policies/cancellation">{t.contact.cancellationPolicy}</a><span>•</span>
             <a href="/policies/terms">{t.footer.terms}</a>
+            <span>•</span><a href="/photo-credits.txt">{language === "ge" ? "ფოტოების ავტორები" : "Photo credits"}</a>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { smallPhoto } from "../../data/destinations";
 
 import { Link } from "react-router-dom";
 import { formatMoney } from "../../utils/formatMoney";
@@ -37,7 +38,7 @@ export default function ToursCard({
       <Link to={`/tour/${id}`} className="tour-card-link" aria-label={`${title} — ${language === 'ge' ? 'დეტალები' : 'details'}`}>
       <div className="tour-image">
         <div className="tour-image-slides" aria-hidden="true">
-          <img src={image} srcSet={buildPexelsSrcSet(image)} sizes="(max-width: 768px) 100vw, 33vw"
+          <img src={smallPhoto(image)} srcSet={buildPexelsSrcSet(image)} sizes="(max-width: 768px) 100vw, 33vw"
             onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = "/images/travel-placeholder.svg"; }}
             alt={imageAlt || title} loading="lazy" decoding="async" className="tour-image-slide active" />
         </div>

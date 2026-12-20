@@ -583,3 +583,14 @@
 .crumb{font-size:14px;padding:10px 6%;background:#14352e}
 .crumb a{color:var(--gold)}
 .tour-detail .tour-section :is(p,li),.tour-detail .booking-note{font-size:max(16px,1.6rem)}
+
+.tour-detail-hero:has(.tour-detail-hero-gallery) { min-height: 440px; }
+.tour-detail-hero-overlay:has(.tour-detail-hero-gallery) { padding: 7rem 15rem 3rem 3rem; }
+.tour-detail-hero-gallery { top: auto; bottom: 2rem; transform: none; }
+@media (max-width: 900px) {
+  .tour-detail-hero:has(.tour-detail-hero-gallery) { height: auto; min-height: max(440px,55svh); }
+  .tour-detail-hero-overlay:has(.tour-detail-hero-gallery) { padding: 7rem 1.6rem 2rem; }
+  .tour-detail-hero-gallery { position: static; flex-direction: row; justify-content: center; margin-top: 2rem; }
+  .hero-gallery-thumbs { flex-direction: row; max-width: calc(100% - 9rem); }
+  .hero-thumb { flex-shrink: 0; }
+}

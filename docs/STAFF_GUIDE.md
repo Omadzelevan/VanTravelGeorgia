@@ -87,3 +87,17 @@ In production the catalog starts with database records only. New tours default t
 ## განახლება
 
 საჯარო საიტზე ჩანს მხოლოდ ბაზაში გამოქვეყნებული ტურები. ახალი ტური თავდაპირველად მონახაზია. რედაქტორის მიერ შეცვლილი ტური ხელახლა უნდა გამოაქვეყნოს ადმინისტრატორმა. ცვლილების შენახვამდე შეუთანხმდით გუნდს. არ გამოაქვეყნოთ სადემონსტრაციო მონაცემები. მოთხოვნის დადასტურებამდე გადაამოწმეთ თავისუფალი ადგილები და ფასი. თუ სტატუსი სხვა თანამშრომელმა შეცვალა, განაახლეთ გვერდი. წერილის ხელახლა გაგზავნამდე გადაამოწმეთ მიმწოდებლის ჩანაწერი და დაელოდეთ მინიმუმ ერთ წუთს.
+
+## ტურის ფოტოები და ვიდეოები / Destination media
+
+არსებულ ტურებში ფოტოები ავტომატურად არ იცვლება. **Tours → Edit** განყოფილებაში ჩასვით არჩეული ფოტოს მისამართი **Main image URL** ველში. **Gallery image URLs** ველში თითოეული მისამართი ცალკე ხაზზე შეიტანეთ. პირველ ფოტოს ტურის გვერდის თავში დაინახავთ. **Video URL** ველში ჩასვით YouTube-ის ბმული. მთავარ გვერდზე ვიდეოების სია ცალკეა.
+
+Existing tours keep their saved media. In **Tours → Edit**, paste one path into **Main image URL** and one path per line into **Gallery image URLs**. The first gallery image opens the tour page. Paste the YouTube link into **Video URL**. The home page film selection is separate.
+
+| მიმართულება / Place | ფოტოები / Photos | ვიდეო / Video |
+| --- | --- | --- |
+| ყაზბეგი / Kazbegi | `/images/places/gergeti.webp`<br>`/images/places/stepantsminda.webp`<br>`/images/places/ananuri.webp` | https://www.youtube.com/watch?v=Lff7Hm7x1pU |
+| კახეთი / Kakheti | `/images/places/vineyard.webp`<br>`/images/places/sighnaghi.webp`<br>`/images/places/tsinandali.webp` | https://www.youtube.com/watch?v=89SS_gs66KI |
+| ბათუმი / Batumi | `/images/places/batumi.webp`<br>`/images/places/ali-nino.webp`<br>`/images/places/batumi-dusk.webp` | https://www.youtube.com/watch?v=BKx7-KjSjA4 |
+| უშგული / Ushguli | `/images/places/ushguli.webp`<br>`/images/places/towers.webp`<br>`/images/places/svaneti.webp` | https://www.youtube.com/watch?v=hqVaMXfaovk |
+| თბილისი / Tbilisi | `/images/places/tbilisi.webp`<br>`/images/places/narikala.webp`<br>`/images/places/old-town.webp` | https://www.youtube.com/watch?v=LqCfRNuVpYQ |

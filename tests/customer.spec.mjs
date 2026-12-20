@@ -28,6 +28,8 @@ for (const width of [390,768,1360]) test('discover and request at '+width,async 
   await expect(page.locator('h1')).toContainText('Kazbegi');
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(schema['@graph'].map(row=>row['@type'])).toEqual(['TouristTrip','BreadcrumbList']);
+  await expect.poll(() => page.locator(".hero-thumb img").evaluateAll(images =>
+    images.filter(img => img.naturalWidth && img.src.includes("/images/places/")).length)).toBe(3);
   await page.screenshot({path:"test-results/detail-"+width+".jpg"});
   await page.locator(width < 768 ? '.mobile-request' : '.book-now-btn').click();
   for(const [name,value] of Object.entries({name:'Test Guest',email:'guest@example.invalid',phone:'+995555555555',date:'2099-01-01'}))

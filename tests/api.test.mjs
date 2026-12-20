@@ -68,10 +68,12 @@ test('pending, replay, role checks, staff confirmation and separate reminders', 
   assert.equal((await api('content/manage',{kind:'review',displayName:'Guest',language:'en',body:'Review',rating:0},admin)).status,400);
   const sample = (await (await api('tours/manage/list',undefined,admin)).json()).tours[0];
   assert.equal((await api('tours/manage', sample, editor)).status,403);
-  const draft = {...sample, published:false, image:'https://example.invalid/route.webp',gallery:[]};
+  const draft = {...sample, published:false};
   const saved = await api('tours/manage', draft, editor);
   assert.equal(saved.status,201);
   const {tour} = await saved.json();
+  assert.deepEqual(tour.gallery, sample.gallery);
+  assert.equal(tour.videoUrl, sample.videoUrl);
   assert.equal((await api('tours/'+tour.id)).status,404);
   const edit = (user,body) => api('tours/manage/'+tour.id,body,user,'PUT');
   assert.equal((await edit(editor,{published:true})).status,403);
