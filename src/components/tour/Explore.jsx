@@ -9,11 +9,19 @@ const labels={
   ar:['استكشف الخريطة','','استكشف بالأبعاد الثلاثة','إغلاق','تدوير لليسار','تدوير لليمين','إعادة ضبط','جارٍ التحميل…','العرض ثلاثي الأبعاد غير متاح. أغلق للعودة إلى الصورة.','اكتشف جورجيا','عرض الجولة','جميع الجولات','اسحب للتدوير','خريطة تضاريس جورجيا']
 }
 
+const landmarkLabels={
+  en:[['Gergeti Trinity Church','Kazbek massif','Alpine valley'],['Qvevri vineyards','Sighnaghi ridge','Kakheti foothills'],['Black Sea coast','Batumi skyline','Ali & Nino'],['Svan towers','Chazhashi meadow','Enguri valley'],['Old Tbilisi','Narikala ridge','Mtkvari river']],
+  ge:[['გერგეტის სამება','ყაზბეგის მასივი','ალპური ხეობა'],['ქვევრის ვენახები','სიღნაღის ქედი','კახეთის მთისწინეთი'],['შავი ზღვის სანაპირო','ბათუმის skyline','ალი და ნინო'],['სვანური კოშკები','ჩაჟაშის მინდორი','ენგურის ხეობა'],['ძველი თბილისი','ნარიყალას ქედი','მტკვარი']],
+  ar:[['كنيسة غيرغيتي','كتلة كازبيك','الوادي الألبي'],['كروم القِوِڤري','مرتفعات سيغناغي','سفوح كاخيتي'],['ساحل البحر الأسود','أفق باتومي','علي ونينو'],['أبراج سفانيتي','مرج تشازاشي','وادي إنغوري'],['تبليسي القديمة','مرتفعات ناريكالا','نهر متكفاري']]
+}
+const landmarkHeading={en:'Scene landmarks',ge:'სცენის მთავარი ობიექტები',ar:'معالم المشهد'}
+
 function Viewer({close,l,index}){
   const host=useRef(null), viewer=useRef(null), dialog=useRef(null)
   const [state,setState]=useState(7)
   const {language}=useLanguage()
   const flight={ge:'ფრენა / პაუზა',ar:'تحليق / إيقاف',en:'Fly / pause'}[language]
+  const landmarks=landmarkLabels[language][index]||[]
   useEffect(()=>{
     let active=true
     const modal=dialog.current
@@ -27,6 +35,9 @@ function Viewer({close,l,index}){
   return <dialog className="scene" ref={dialog} onCancel={close} aria-label={l[1]}>
     <header><strong>{l[1]}</strong><button onClick={close}>{l[3]} ×</button></header>
     <div ref={host} className="viewport" />
+    <div className="scene-landmarks" aria-label={landmarkHeading[language]}>
+      {landmarks.map(label=><span key={label}>{label}</span>)}
+    </div>
     <p role="status">{l[state]}{index===3 && <> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></>}</p>
     <div dir="ltr"><button aria-label={l[4]} onClick={()=>viewer.current?.rotate(-.45)}>↶</button>
       <button disabled={state!==12} onClick={()=>viewer.current?.fly()}>{flight}</button>
