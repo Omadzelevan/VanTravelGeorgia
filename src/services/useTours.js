@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { toursData } from '../data/tours.js';
-import { localizeTour } from '../utils/localizeTour.js';
 
 const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '');
 
@@ -31,8 +29,11 @@ export function useTours() {
       () => {
         if (!current) return;
         if (import.meta.env.DEV) {
-          const previewTours=toursData.map(tour=>localizeTour({...tour,demo:true},language));
-          setResult({ language, tours: previewTours, error: false, preview: true });
+          Promise.all([import('../data/tours.js'),import('../utils/localizeTour.js')]).then(([catalog,localizer])=>{
+            if (!current) return;
+            const previewTours=catalog.toursData.map(tour=>localizer.localizeTour({...tour,demo:true},language));
+            setResult({ language, tours: previewTours, error: false, preview: true });
+          });
           return;
         }
         setResult({ language, tours: [], error: true, preview: false });
