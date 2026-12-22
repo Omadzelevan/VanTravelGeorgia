@@ -2,11 +2,12 @@ import {landscape} from './village'
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 
 // Re-opening a tour should reuse the already downloaded GLB/texture bytes.
 // The scene itself is still disposed on close, so GPU memory is not retained.
 THREE.Cache.enabled=true
-const gltfLoader=new GLTFLoader()
+const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 
 export function mountScene(host, ready, fail, index) {
   const [name,x,y,z,height,span,fit]=[
@@ -142,7 +143,7 @@ export function mountScene(host, ready, fail, index) {
     })
   }
   async function load(){
-    model=(await gltfLoader.loadAsync('/models/'+name+'.glb')).scene
+    model=(await gltfLoader.loadAsync('/models/optimized/'+name+'.glb')).scene
     if(disposed){dispose(model);return}
     model=await landscape(model,index===3?"ushguli":name,scene)
     if(disposed){dispose(model);scene.environment?.dispose();return}
