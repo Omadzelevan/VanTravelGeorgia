@@ -91,6 +91,59 @@ function trees(root,count,inner,outer,ground,filter=()=>true){
   for(const o of [canopy,trunks]){o.castShadow=o.receiveShadow=true;root.add(o)}
 }
 
+// Sparse Caucasus conifers keep the Gergeti valley readable while adding a
+// believable scale cue around the church. Three instanced tiers share one mesh.
+function conifers(root,count,inner,outer,ground,filter=()=>true){
+  const crown=new THREE.InstancedMesh(
+    new THREE.ConeGeometry(1,2.2,7),
+    new THREE.MeshStandardMaterial({color:0x294637,roughness:.94,flatShading:true}),
+    count*3
+  )
+  const trunks=new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.09,.16,1,6),
+    new THREE.MeshStandardMaterial({color:0x4a3528,roughness:1}),
+    count
+  )
+  const obj=new THREE.Object3D()
+  let seed=781,n=0,k=0
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+  for(let i=0;i<count;i++){
+    const a=rand()*Math.PI*2,r=inner+(outer-inner)*Math.sqrt(rand()),x=Math.cos(a)*r,z=Math.sin(a)*r
+    if(!filter(x,z))continue
+    const y=ground(x,z),h=4.5+rand()*6.5
+    obj.position.set(x,y+h*.25,z);obj.scale.set(1,h*.5,1);obj.updateMatrix();trunks.setMatrixAt(n++,obj.matrix)
+    for(let tier=0;tier<3;tier++){
+      const s=h*(.2-.035*tier)
+      obj.position.set(x+(rand()-.5)*.22,y+h*(.38+.18*tier),z+(rand()-.5)*.22)
+      obj.scale.set(s,s*(.65+.12*rand()),s);obj.updateMatrix();crown.setMatrixAt(k++,obj.matrix)
+    }
+  }
+  crown.count=k;trunks.count=n
+  for(const mesh of [crown,trunks]){mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;root.add(mesh)}
+}
+
+// Qvevri-country vineyard rows: repeated low-poly vines are cheaper and more
+// natural than hundreds of separate meshes, with a gentle stagger per row.
+function vineyard(root,ground){
+  const rows=13,perRow=20,count=rows*perRow
+  const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.035,.055,1,5),new THREE.MeshStandardMaterial({color:0x5f4633,roughness:.98}),count)
+  const leaves=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x4f743f,roughness:.92,flatShading:true}),count*2)
+  const obj=new THREE.Object3D();let k=0,leaf=0
+  for(let row=0;row<rows;row++){
+    const z=(row-(rows-1)/2)*9
+    for(let i=0;i<perRow;i++){
+      const x=(i-(perRow-1)/2)*10+(row%2)*2.8,y=ground(x,z)
+      obj.position.set(x,y+.65,z);obj.scale.set(1,.9,1);obj.updateMatrix();posts.setMatrixAt(k++,obj.matrix)
+      for(const side of [-1,1]){
+        obj.position.set(x+side*.34,y+1.15,z);obj.scale.set(.48,.27,.24);obj.updateMatrix();leaves.setMatrixAt(leaf++,obj.matrix)
+      }
+    }
+  }
+  posts.castShadow=posts.receiveShadow=true;leaves.castShadow=leaves.receiveShadow=true
+  posts.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true
+  root.add(posts,leaves)
+}
+
 function textureObject(o,map,scale,tint){
   const {position:p,normal:n}=o.geometry.attributes
   const uv=new Float32Array(2*p.count)
@@ -296,8 +349,12 @@ export async function landscape(model,name,scene){
     root.add(mesh)
     if(wine){
       plane(5.4,12,0,-.022,detail,4)
-      trees(root,370,32,170,ground)
-    }else plane(3.4,36,0,-.013,detail,4)
+      vineyard(root,ground)
+      trees(root,160,42,180,ground,(x,z)=>Math.abs(x)>112||Math.abs(z)>72)
+    }else{
+      plane(3.4,36,0,-.013,detail,4)
+      if(church)conifers(root,120,42,250,ground,(x,z)=>Math.hypot(x,z)>58&&Math.abs(x)<205)
+    }
   }
   return root
 }
