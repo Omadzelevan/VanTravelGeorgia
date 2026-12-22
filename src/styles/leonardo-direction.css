@@ -215,3 +215,83 @@ html:lang(ka) .App .journey-intro h1 { font-size:clamp(55px,8.1vw,112px); line-h
   font-weight: 600;
   letter-spacing: .035em;
 }
+
+/* Premium tour-card motion: restrained lift, image depth and staggered reveal. */
+.App .tour-gallery .tour-card {
+  position: relative;
+  isolation: isolate;
+  will-change: transform;
+  transition: transform 1s cubic-bezier(.22,1,.36,1), box-shadow 1s cubic-bezier(.22,1,.36,1), border-color .6s ease;
+}
+.App .tour-gallery .tour-card::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  border-radius: 30px;
+  background: #a684ff33;
+  filter: blur(24px);
+  opacity: 0;
+  transform: translateY(10px) scale(.96);
+  transition: opacity 1s ease, transform 1s cubic-bezier(.22,1,.36,1);
+}
+.App .tour-gallery .tour-card:hover {
+  transition-delay: 0s;
+  transform: translateY(-8px);
+  border-color: #c6adff99;
+  box-shadow: 0 30px 70px #0007, 0 0 0 1px #c6adff22;
+}
+.App .tour-gallery .tour-card:hover::after { opacity: .5; transform: translateY(5px) scale(1); }
+.App .tour-gallery .tour-image { isolation: isolate; }
+.App .tour-gallery .tour-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #080a1600 45%, #080a1640 100%);
+  opacity: .65;
+  transition: opacity .7s ease;
+}
+.App .tour-gallery .tour-image img {
+  transform: scale(1.015);
+  filter: saturate(.96) contrast(1.02);
+  transition: transform 1.5s cubic-bezier(.22,1,.36,1), filter 1.5s ease;
+}
+.App .tour-gallery .tour-card:hover .tour-image img {
+  transform: scale(1.05) translate3d(0,-.5%,0);
+  filter: saturate(1.08) contrast(1.05);
+}
+.App .tour-gallery .tour-card:hover .tour-image::after { opacity: .28; }
+.App .tour-gallery .tour-info h3 { transition: color .45s ease, transform .55s cubic-bezier(.2,.7,.2,1); }
+.App .tour-gallery .tour-card:hover .tour-info h3 { transform: translateX(2px); }
+.App.motion-ready .tour-card { animation: none; }
+.App.motion-ready .tour-card.scroll-reveal:not(.is-visible) {
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(28px) scale(.97);
+}
+.App.motion-ready .tour-card.scroll-reveal {
+  opacity: 1;
+  filter: none;
+  transition: opacity .72s ease, filter .72s ease, transform .82s cubic-bezier(.2,.75,.2,1), box-shadow .72s ease, border-color .45s ease;
+}
+.App.motion-ready .tour-card.scroll-reveal.is-visible { opacity: 1; transform: none; }
+.App.motion-ready .tour-card:nth-child(3n+2) { transition-delay: 90ms; }
+.App.motion-ready .tour-card:nth-child(3n+3) { transition-delay: 180ms; }
+.App.motion-ready .tour-gallery .tour-card {
+  transition: transform 1s cubic-bezier(.22,1,.36,1), box-shadow 1s cubic-bezier(.22,1,.36,1), border-color .6s ease;
+}
+.App.motion-ready .tour-gallery .tour-card:hover {
+  transition-delay: 0s;
+  transform: translateY(-8px);
+}
+@media(prefers-reduced-motion: reduce) {
+  .App .tour-gallery .tour-card,
+  .App .tour-gallery .tour-card::after,
+  .App .tour-gallery .tour-image img,
+  .App .tour-gallery .tour-image::after,
+  .App .tour-gallery .tour-info h3 { transition: none; }
+  .App .tour-gallery .tour-card:hover { transform: none; }
+  .App .tour-gallery .tour-card:hover .tour-image img { transform: none; }
+}

@@ -1,5 +1,3 @@
-import { smallPhoto } from "../../data/destinations";
-
 import { Link } from "react-router-dom";
 import { formatMoney } from "../../utils/formatMoney";
 import { useLanguage } from "../../context/LanguageContext";
@@ -10,6 +8,10 @@ function buildPexelsSrcSet(url) {
   return [480, 768, 1080]
     .map((width) => `${url.replace(/w=\d+/, `w=${width}`)} ${width}w`)
     .join(", ");
+}
+
+function buildImageSrcSet(url) {
+  return buildPexelsSrcSet(url);
 }
 
 export default function ToursCard({
@@ -38,7 +40,7 @@ export default function ToursCard({
       <Link to={`/tour/${id}${language === 'ar' ? '?lang=ar' : ''}`} className="tour-card-link" aria-label={`${title} — ${language === 'ar' ? 'التفاصيل' : language === 'ge' ? 'დეტალები' : 'details'}`}>
       <div className="tour-image">
         <div className="tour-image-slides" aria-hidden="true">
-          <img src={smallPhoto(image)} srcSet={buildPexelsSrcSet(image)} sizes="(max-width: 768px) 100vw, 33vw"
+          <img src={image} srcSet={buildImageSrcSet(image)} sizes="(max-width: 768px) 100vw, 33vw"
             onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = "/images/travel-placeholder.svg"; }}
             alt={imageAlt || title} loading="lazy" decoding="async" className="tour-image-slide active" />
         </div>
