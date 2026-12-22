@@ -2,6 +2,8 @@ import {meadow, stream, terrainNoise} from './meadow'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
+const mobileScene=()=>window.innerWidth<700
+
 // East is +X, south is +Z. Zero is the western tower, OSM way 799162975.
 async function village(root,model,grass,stone,path,photo,scene){
   const [buffer,roof,wood,lime]=await Promise.all([
@@ -63,6 +65,7 @@ async function village(root,model,grass,stone,path,photo,scene){
 
 
 function trees(root,count,inner,outer,ground,filter=()=>true){
+  if(mobileScene())count=Math.max(24,Math.ceil(count*.48))
   const canopy=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({flatShading:true}),count*11)
   const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.1,.24,1,6),new THREE.MeshStandardMaterial({color:0x584538}),count)
   const obj=new THREE.Object3D()
@@ -94,6 +97,7 @@ function trees(root,count,inner,outer,ground,filter=()=>true){
 // Sparse Caucasus conifers keep the Gergeti valley readable while adding a
 // believable scale cue around the church. Three instanced tiers share one mesh.
 function conifers(root,count,inner,outer,ground,filter=()=>true){
+  if(mobileScene())count=Math.max(18,Math.ceil(count*.55))
   const crown=new THREE.InstancedMesh(
     new THREE.ConeGeometry(1,2.2,7),
     new THREE.MeshStandardMaterial({color:0x294637,roughness:.94,flatShading:true}),
@@ -186,7 +190,8 @@ function sky(scene){
 }
 
 function water(root,sea){
-  const surface=new THREE.PlaneGeometry(sea?4900:1700,sea?6200:2400,320,320)
+  const subdivisions=mobileScene()?160:320
+  const surface=new THREE.PlaneGeometry(sea?4900:1700,sea?6200:2400,subdivisions,subdivisions)
   const p=surface.attributes.position
   for(let i=0;i<p.count;i++)p.setZ(i,.27*Math.sin(i*327.32)+.21*Math.cos(i*55.11))
   surface.computeVertexNormals()
@@ -232,14 +237,20 @@ export async function landscape(model,name,scene){
   const data=ctx.getImageData(0,0,601,601).data
   dem.dispose()
   const range=svan?30000:33600
-  const hills=new THREE.PlaneGeometry(range,range,300,300)
+  const terrainSubdivisions=mobileScene()?180:300
+  const hills=new THREE.PlaneGeometry(range,range,terrainSubdivisions,terrainSubdivisions)
   const p=hills.attributes.position
   const offset=svan?3630.1:0
   const origin=svan?2075:data[4*(300*601+300)]*(church?22:11)
+  const gridSide=terrainSubdivisions+1
   const colors=[]
   for(let i=0;i<p.count;i++){
+    const gridRow=Math.floor(i/gridSide)
+    const gridCol=i%gridSide
+    const sampleRow=Math.min(600,Math.round(gridRow*600/terrainSubdivisions))
+    const sampleCol=Math.min(600,Math.round(gridCol*600/terrainSubdivisions))
     const d=Math.hypot(p.getX(i)+offset,p.getY(i))
-    const h=data[8*(Math.floor(i/301)*601+i%301)]*(svan?21:church?22:11)
+    const h=data[8*(sampleRow*601+sampleCol)]*(svan?21:church?22:11)
     const fade=THREE.MathUtils.smoothstep(d,220,church?740:1250)
     p.setZ(i,THREE.MathUtils.lerp(sea?-9:church?-470:-28,h-origin+(church?15*Math.sin(42*i)+9*Math.cos(i*524):0),fade))
     if(svan)p.setZ(i,h-origin+(Math.sin(i*72.251)+Math.cos(i*3.21))*6.5-95*(1-THREE.MathUtils.smoothstep(Math.max(Math.abs(p.getX(i)+offset),Math.abs(p.getY(i)+599)),200,410)))
@@ -345,7 +356,8 @@ export async function landscape(model,name,scene){
       trees(root,900,36,430,()=>0,x=>x>-41&&Math.abs(x-81)>9)
     }
   }else{
-    const field=new THREE.PlaneGeometry(1200,1200,240,240)
+    const fieldSubdivisions=mobileScene()?130:240
+    const field=new THREE.PlaneGeometry(1200,1200,fieldSubdivisions,fieldSubdivisions)
     const v=field.attributes.position
     const ground=(x,z)=>{
       const r=Math.max(0,Math.hypot(x,z)-25)
