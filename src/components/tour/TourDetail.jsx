@@ -197,7 +197,7 @@ export default function TourDetail() {
           <section className="tour-section">
             <h2>{t.tours.detail.about}</h2>
             <p>{tour.description}</p>
-            {(/ushguli|svaneti|სვანეთ|უშგულ|سفانيتي|أوشغولي/i.test([tour.title,tour.location,tour.image,...(tour.gallery || [])].join(' '))) && <ModelButton />}
+            <ModelButton tour={tour} />
           </section>
 
           {/* Highlights */}

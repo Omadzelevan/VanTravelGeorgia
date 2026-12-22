@@ -1,27 +1,78 @@
+import {landscape} from './village'
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
-export function mountScene(host, terrain, ready, fail) {
+export function mountScene(host, ready, fail, index) {
+  const [name,x,y,z,height,span,fit]=[
+    ['Gergeti',-22,15,38,7,42,1.08],
+    ['Kakheti',2.6,2.1,5.6,1.05,11,1.09],
+    ['Batumi',-110,88,154,65,142,.36],
+    ['ushguli',-15,11.5,25,7.5,56,.57],
+    ['Tbilisi',56,33,107,6,125,1.42]
+  ][index]
+  const distance=Math.hypot(x,y-height,z)
   const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true})
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7))
   host.append(renderer.domElement)
   const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(38,1,.1,180)
+  scene.background=new THREE.Color(0xbddbed)
+  scene.fog=new THREE.FogExp2(0xc8dce6,[.00016,.00034,.00115,.00013,.00135][index])
+  const camera = new THREE.PerspectiveCamera(48,1,index===1 ? .045 : .32,33000)
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=THREE.PCFShadowMap
+  renderer.shadowMap.autoUpdate=false
+  sunSetup()
+  function sunSetup(){
+    const key=new THREE.DirectionalLight(0xffe7c4,2.84)
+    key.position.set(-.87,1,.67).multiplyScalar(span*1.45)
+    key.castShadow=true
+    key.shadow.mapSize.set(1536,1536)
+    Object.assign(key.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:1,far:span*4})
+    key.shadow.normalBias=span*.00077
+    key.shadow.bias=-.00035
+    key.shadow.camera.updateProjectionMatrix()
+    scene.add(key)
+  }
   const controls = new OrbitControls(camera,renderer.domElement)
   controls.enablePan=false
-  controls.enableZoom=false
+  controls.enableZoom=true
+  controls.minDistance=distance*.43
+  controls.maxDistance=distance*5
   controls.maxPolarAngle=Math.PI*.49
-  controls.minPolarAngle=terrain ? .1 : Math.PI*.28
-  controls.target.set(0,terrain?0:7.5,0)
-  const sun = new THREE.DirectionalLight(0xffe6c9,3)
-  sun.position.set(-10,16,8)
-  scene.add(sun,new THREE.HemisphereLight(0xfff9f1,0xaeaca5,1.85))
+  controls.minPolarAngle=Math.PI*.17
+  controls.target.set(0,height,0)
+  scene.add(new THREE.HemisphereLight(0xe4f4ff,0xc4b490,2.05))
+  let animation=0
+  function stop(){
+    cancelAnimationFrame(animation)
+    animation=0
+  }
+  controls.addEventListener('start',stop)
+  function fly(){
+    if(animation){stop();return}
+    const start=performance.now()
+    const angle=controls.getAzimuthalAngle()
+    const elevation=Math.PI/2-controls.getPolarAngle()
+    const radius=controls.getDistance()
+    const tick=now=>{
+      const t=(now-start)/1000
+      const blend=THREE.MathUtils.smoothstep(t,0,5)
+      const a=angle+.16*t+.13*Math.sin(.32*t)
+      const r=THREE.MathUtils.lerp(radius,distance*Math.max(1,fit/camera.aspect)*(1+.25*Math.sin(.36*t)),blend)
+      const pitch=THREE.MathUtils.lerp(elevation,.35+.24*Math.sin(.34*t),blend)
+      camera.position.setFromSphericalCoords(r,Math.PI/2-pitch,a).add(controls.target)
+      controls.update()
+      animation=requestAnimationFrame(tick)
+    }
+    animation=requestAnimationFrame(tick)
+  }
   let disposed=false, model
   const render=()=>{ if (!disposed) renderer.render(scene,camera) }
   function reset(){
-    camera.position.set(...(terrain?[0,22,18]:[16,14,28]))
-    camera.position.sub(controls.target).multiplyScalar(terrain ? Math.max(1,1.24/camera.aspect) : Math.max(1,.57/camera.aspect)).add(controls.target)
+    stop()
+    camera.position.set(x,y,z)
+    camera.position.sub(controls.target).multiplyScalar(Math.max(1,fit/camera.aspect)).add(controls.target)
     controls.update()
     render()
   }
@@ -38,6 +89,7 @@ export function mountScene(host, terrain, ready, fail) {
   renderer.domElement.addEventListener('webglcontextlost',fail)
   function dispose(root){
     root.traverse(node=>{
+      if(node.isInstancedMesh)node.dispose()
       node.geometry?.dispose()
       node.material?.map?.dispose()
       node.material?.displacementMap?.dispose()
@@ -45,23 +97,11 @@ export function mountScene(host, terrain, ready, fail) {
     })
   }
   async function load(){
-    if(terrain){
-      const loader=new THREE.TextureLoader()
-      const [map,displacementMap]=await Promise.all(['relief.webp','elevation.png'].map(file=>loader.loadAsync('/images/'+file)))
-      map.colorSpace=THREE.SRGBColorSpace
-      model=new THREE.Mesh(new THREE.PlaneGeometry(20,10.16,155,79),new THREE.MeshBasicMaterial({map,alphaTest:.45,side:THREE.DoubleSide}))
-      const canvas=document.createElement('canvas')
-      canvas.width=156
-      canvas.height=80
-      const ctx=canvas.getContext('2d')
-      ctx.drawImage(displacementMap.image,0,0)
-      const pixels=ctx.getImageData(0,0,156,80).data
-      const positions=model.geometry.attributes.position
-      for(let i=0;i<positions.count;i++) positions.setZ(i,pixels[4*i]/135)
-      displacementMap.dispose()
-      model.rotation.x=-Math.PI/2
-    }else model=(await new GLTFLoader().loadAsync('/tower.glb')).scene
+    model=(await new GLTFLoader().loadAsync(index===3?'/tower.glb':'/models/'+name+'.glb')).scene
     if(disposed){dispose(model);return}
+    model=await landscape(model,name,scene)
+    if(disposed){dispose(model);scene.environment?.dispose();return}
+    renderer.shadowMap.needsUpdate=true
     scene.add(model)
     reset()
     ready()
@@ -69,18 +109,22 @@ export function mountScene(host, terrain, ready, fail) {
   load().catch(()=>{if(!disposed)fail()})
   return {
     rotate(step){
+      stop()
       const point=camera.position.sub(controls.target)
       point.applyAxisAngle(new THREE.Vector3(0,1,0),step).add(controls.target)
       controls.update()
     },
-    reset,
+    reset,fly,
     close(){
       disposed=true
+      stop()
+      scene.traverse(o=>o.shadow?.dispose())
       resize.disconnect()
       controls.dispose()
       renderer.domElement.removeEventListener('webglcontextlost',fail)
       renderer.domElement.remove()
       dispose(scene)
+      scene.environment?.dispose()
       renderer.dispose()
     }
   }

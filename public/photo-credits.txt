@@ -82,8 +82,17 @@ The gergeti WebP files are resized, compressed derivatives of [Gergeti Trinity C
 
 Georgia relief — generalized outline from Natural Earth (1:50m), public domain.
 https://www.naturalearthdata.com/
-Elevation data: Mapzen Terrain Tiles, via AWS Open Data, zoom 7, Terrarium.
+Elevation data: Mapzen Terrain Tiles, via AWS Open Data, zooms 9, 11 and 12, Terrarium.
 https://registry.opendata.aws/terrain-tiles/
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 Routes are schematic. Vertical exaggeration is used to make the terrain readable.
 Svan tower — original illustrative Blender model inspired by the tower photograph above.
+
+Terrain and flight
+Blue Marble Next Generation from NASA GIBS, adapted for the relief map.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/
+Contains modified Copernicus Sentinel data (2025). Sentinel-2 L2A, S2C_38TLN_20250831_0_L2A via Element 84 Earth Search / AWS.
+https://registry.opendata.aws/sentinel-2-l2a-cogs/
+The Svaneti flight is a digital terrain simulation. The 3D landmarks and surrounding settlements are artistic approximations.
+Surface textures from Poly Haven (CC0) — aerial_grass_rock, rock_wall_08, rocky_terrain_02, concrete_wall_007, brown_mud_dry, roof_07, brown_planks_03, cobblestone_floor_08.
+https://polyhaven.com/license

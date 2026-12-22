@@ -4,6 +4,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
 import "./styles/theme.css";
+import "./styles/atlas.css";
 import "./styles/journey.css";
 
 const container = document.getElementById("root");
