@@ -4,7 +4,7 @@ export default function About() {
   const { language, t } = useLanguage();
   const ka = language === 'ge';
   return <section className="guide" id="about">
-    <div><h2>{t.about.title}</h2>
+    <div><p className="section-index" aria-hidden="true">03 / {language === 'ar' ? 'عن الرحلة' : ka ? 'მოგზაურობა' : 'THE JOURNEY'}</p><h2>{t.about.title}</h2>
       <p>{language === 'ar' ? 'خطط لرحلة خاصة مع VanTravelGeorgia. أخبرنا بالتواريخ وعدد المسافرين والأماكن التي تود زيارتها.' : ka ? 'VanTravelGeorgia-სთან ერთად შეგიძლიათ დაგეგმოთ ინდივიდუალური მოგზაურობა საქართველოში. მოგვწერეთ თქვენი ჯგუფის, ინტერესებისა და სასურველი თარიღის შესახებ.' : 'Plan a private trip in Georgia with VanTravelGeorgia. Tell us who’s travelling, what interests you and when you’d like to go.'}</p>
       <a href="#contact">{t.home.contactUs} →</a>
     </div>

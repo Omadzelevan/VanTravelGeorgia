@@ -30,6 +30,7 @@ export default function TourGallery() {
   return (
     <>
     <section className="tour-gallery" id="tours">
+      <p className="section-index" aria-hidden="true">01 / {language === 'ar' ? 'اكتشف' : ka ? 'აღმოაჩინე' : 'DISCOVER'}</p>
       <h2>{t.tours.title}</h2>
       {tours.length > 0 && <>
         <input className="route-search" type="search" aria-label={language === 'ar' ? 'البحث عن جولة' : ka ? "ტურის ძიება" : "Search tours"}

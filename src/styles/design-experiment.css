@@ -135,3 +135,121 @@ body { background: var(--paper); }
 @media (prefers-reduced-motion: reduce) {
   .App .tour-gallery .tour-card:hover { transform: none; }
 }
+
+/* Reconstruction: alpine field guide layout across the public site. */
+:root { --page-gutter: clamp(24px, 5.8vw, 104px); }
+.App .section-index { color: #a94e35; font: 700 12px/1.4 system-ui,sans-serif; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 22px; }
+.App .header { background: #1b3029; }
+.App:has(.landscape) .header:not(.scrolled) { background: #1b3029; backdrop-filter: none; }
+.App .landscape { min-height: min(840px, 100svh); margin-top: 82px; padding: clamp(90px, 10vw, 150px) var(--page-gutter) 160px; background: #f3efe5; color: #20372f; overflow: hidden; }
+.App .landscape > img,.App .landscape > .hero-flight { inset: 0 0 0 46%; width: 54%; height: 100%; object-position: center; }
+.App .landscape:after,.App .landscape:has(.hero-flight):after { inset: 0 0 0 46%; width: 54%; background: linear-gradient(180deg,#10201f47,transparent 28%,transparent 60%,#10201fc9); }
+.App .journey-intro { width: 43%; max-width: 620px; }
+.App .journey-intro span { color: #a94e35; }
+.App .journey-intro span:before { background: #a94e35; }
+.App .journey-intro h1 { color: #20372f; text-shadow: none; font-size: clamp(74px, 7.4vw, 122px); line-height: 1.12; overflow-wrap: break-word; }
+.App .journey-intro p { color: #41594d; max-width: 440px; }
+.App .journey-intro a:nth-of-type(2) { color: #20372f; border-color: #20372f; }
+.App .journey-intro a:first-of-type { background: #a94e35; color: #fff8ee; }
+.App .journey-intro a:first-of-type:hover { background: #853e2d; }
+.slide-rail { left: var(--page-gutter); bottom: 36px; width: calc(46% - var(--page-gutter) - 30px); }
+.slide-rail button { color: #496255; border-color: #9ba99a; }
+.slide-rail button[aria-pressed=true] { color: #a94e35; border-color: #a94e35; box-shadow: inset 0 2px #a94e35; }
+.App .landscape-controls { right: 3%; bottom: 32px; max-width: 48%; }
+.App .landscape-controls small { color: #fff8ee; }
+html:lang(ka) .App .journey-intro h1 { font-size: clamp(48px, 5vw, 76px); line-height: 1.22; }
+[dir=rtl] .App .landscape > img,[dir=rtl] .App .landscape > .hero-flight { inset: 0 46% 0 0; }
+[dir=rtl] .App .landscape:after,[dir=rtl] .App .landscape:has(.hero-flight):after { inset: 0 46% 0 0; background: linear-gradient(180deg,#10201f47,transparent 28%,transparent 60%,#10201fc9); }
+[dir=rtl] .App .journey-intro h1 { font-size: clamp(80px, 7vw, 118px); }
+[dir=rtl] .slide-rail { left: auto; right: var(--page-gutter); }
+[dir=rtl] .App .landscape-controls { right: auto; left: 3%; }
+
+.App .tour-gallery { padding: clamp(80px,8vw,130px) var(--page-gutter); }
+.App .tour-gallery > h2 { margin-bottom: 42px; max-width: none; font-size: clamp(50px, 6vw, 90px); }
+.App .tour-gallery .route-search { width: min(100%, 580px); padding: 17px 22px; border: 1px solid #9dac9e; }
+.App .tour-gallery .tour-filters { max-width: none; margin-bottom: 46px; }
+.App .tour-gallery .tour-grid { max-width: none; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(24px,3vw,44px); }
+.App .tour-gallery .tour-card { border-radius: 0; }
+.App .tour-gallery .tour-card:first-child { grid-column: 1 / -1; position: relative; }
+.App .tour-gallery .tour-card:first-child .tour-card-link { display: grid; grid-template-columns: 1.2fr 1fr; min-height: 470px; }
+.App .tour-gallery .tour-card:first-child .tour-image { grid-column: 1; height: 100%; }
+.App .tour-gallery .tour-card:first-child .tour-info { grid-column: 2; padding: clamp(36px,5vw,78px) clamp(36px,5vw,78px) 125px; align-self: center; }
+.App .tour-gallery .tour-card:first-child .tour-overlay { position: absolute; inset: auto 0 0 auto; width: 45.45%; padding: 0 clamp(36px,5vw,78px) 48px; }
+.App .tour-gallery .tour-card:first-child h3 { font-size: clamp(36px,3.7vw,58px); }
+.App .tour-gallery .tour-card .tour-info { padding: 30px 34px 14px; }
+.App .tour-gallery .tour-card .tour-overlay { justify-content: flex-start; padding: 8px 34px 34px; }
+.App .tour-gallery .tour-card .quick-book-btn { min-height: 46px; }
+.App .tour-gallery .tour-card .view-details { display: inline-flex; align-items: center; min-height: 46px; padding-inline: 8px; }
+.App .tour-gallery .tour-card .tour-image-slide { transition-duration: .6s; }
+
+.App .atlas { background: #203a38; padding: clamp(80px,8vw,130px) var(--page-gutter); gap: 6%; }
+.App .atlas h2 { font-size: clamp(45px, 5.5vw, 82px); }
+.App .films { background: #172d2b; padding: clamp(80px,8vw,130px) var(--page-gutter); }
+.App .films h2 { font-size: clamp(45px,5.4vw,80px); }
+.App .film-cover,.App .film iframe { border-radius: 0; }
+.App .film-list button { border-bottom-color: #ffffff35; }
+.App .guide { padding: clamp(85px,9vw,140px) var(--page-gutter); gap: clamp(50px,8vw,130px); }
+.App .guide > div:first-child h2 { font-size: clamp(50px,5.5vw,78px); }
+.App .guide > div:last-child { border-left: 1px solid #a8b5a8; padding-left: clamp(28px,4vw,60px); }
+.App .guide details { padding-block: 22px; }
+.App .testimonials,.App .contact { padding: clamp(75px,8vw,125px) var(--page-gutter); }
+.App .testimonials-header { max-width: 1200px; }
+.App .testimonials h2,.App .contact h2 { font-size: clamp(50px,5.5vw,78px); }
+.App .contact-form,.App .testimonial-card { border-radius: 0; }
+.App .contact .info-card { border-radius: 0; }
+.App .footer { padding-top: 75px; }
+
+.App .tour-detail { background: #f3efe5; }
+.App .tour-detail-hero { min-height: clamp(490px,65svh,740px); }
+.App .tour-detail-hero-content h1 { font: 400 clamp(45px,6vw,88px)/1.15 var(--display); letter-spacing: -.03em; }
+.App .tour-detail-container { gap: clamp(35px,5vw,80px); }
+.App .tour-section { border-bottom: 1px solid #c8d0c3; padding-block: 36px; }
+.App .tour-section h2 { font: 400 clamp(30px,3vw,46px)/1.2 var(--display); color: var(--ink); }
+.App .booking-card { border-radius: 0; box-shadow: 0 12px 40px #21372b14; }
+.App .booking-card .book-now-btn { border-radius: 0; }
+.App .blog-page { background: #f3efe5; }
+.App .blog-heading { text-align: start; max-width: 1200px; }
+.App .blog-page .blog-heading h1 { font-size: clamp(50px,6vw,88px); }
+.App .blog-card { border: 1px solid #d3dacd; border-radius: 0; box-shadow: none; }
+.App .blog-card:hover { box-shadow: 0 14px 32px #1c30211c; }
+
+@media (max-width: 1000px) {
+  .App .landscape { padding-top: 90px; }
+  .App .journey-intro h1 { font-size: clamp(60px,8vw,95px); }
+  html:lang(ka) .App .journey-intro h1 { font-size: clamp(42px,5vw,65px); }
+  .App .tour-gallery .tour-card:first-child .tour-image { min-height: 400px; }
+}
+@media (max-width: 820px) {
+  .App .landscape { margin-top: 0; min-height: max(650px,100svh); padding: max(155px,23svh) 6% 145px; background: #20372f; color: white; }
+  .App .landscape > img,.App .landscape > .hero-flight,[dir=rtl] .App .landscape > img,[dir=rtl] .App .landscape > .hero-flight { inset: 0; width: 100%; }
+  .App .landscape:after,.App .landscape:has(.hero-flight):after,[dir=rtl] .App .landscape:after,[dir=rtl] .App .landscape:has(.hero-flight):after { inset: 0; width: 100%; background: linear-gradient(180deg,#132b2bd4,#132b2b97 46%,#132b2b45 68%,#122724e8); }
+  .App .journey-intro { width: 100%; }
+  .App .journey-intro span { color: #f2c48f; }
+  .App .journey-intro span:before { background: #f2c48f; }
+  .App .journey-intro h1,html:lang(ka) .App .journey-intro h1,[dir=rtl] .App .journey-intro h1 { color: white; font-size: clamp(48px,12vw,90px); }
+  .App .journey-intro p,.App .journey-intro a:nth-of-type(2) { color: white; border-color: white; }
+  .App .journey-intro a:first-of-type { background: #f2c48f; color: #20372f; }
+  .App .landscape-controls { max-width: none; left: 6%; right: 6%; bottom: 24px; }
+  .App .tour-gallery .tour-grid { grid-template-columns: 1fr; }
+  .App .tour-gallery .tour-card:first-child { display: block; grid-column: auto; }
+  .App .tour-gallery .tour-card:first-child .tour-card-link { display: block; }
+  .App .tour-gallery .tour-card:first-child .tour-image { height: 260px; min-height: 0; }
+  .App .tour-gallery .tour-card:first-child .tour-info,.App .tour-gallery .tour-card .tour-info { padding: 25px 24px 12px; }
+  .App .tour-gallery .tour-card:first-child .tour-overlay,.App .tour-gallery .tour-card .tour-overlay { position: static; width: auto; padding: 8px 24px 28px; }
+  .App .tour-gallery .tour-card:first-child h3 { font-size: 29px; }
+  .App .guide > div:last-child { border-left: 0; border-top: 1px solid #a8b5a8; padding: 38px 0 0; }
+  .App .guide { grid-template-columns: minmax(0,1fr); }
+  .App .guide > div { min-width: 0; overflow-wrap: anywhere; }
+  .App .tour-detail-hero-content h1 { font-size: clamp(38px,9vw,60px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .App .tour-gallery .tour-card .tour-image-slide { transition: none; }
+}
+@media (min-width: 821px) {
+  [data-theme="dark"] .App .landscape { background: #172a24; color: #f5f1e8; }
+  [data-theme="dark"] .App .journey-intro h1,[data-theme="dark"] .App .journey-intro p,[data-theme="dark"] .App .journey-intro a:nth-of-type(2) { color: #f5f1e8; }
+  [data-theme="dark"] .App .journey-intro span { color: #f2c48f; }
+  [data-theme="dark"] .App .journey-intro span:before { background: #f2c48f; }
+  [data-theme="dark"] .slide-rail button { color: #d2dccf; border-color: #879b8c; }
+  [data-theme="dark"] .slide-rail button[aria-pressed=true] { color: #f2c48f; border-color: #f2c48f; box-shadow: inset 0 2px #f2c48f; }
+}

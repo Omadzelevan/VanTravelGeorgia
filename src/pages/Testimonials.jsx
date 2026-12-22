@@ -8,6 +8,7 @@ export default function Testimonials({ onFeedback }) {
   return (
     <section className="testimonials" id="testimonials">
       <div className="testimonials-header">
+        <p className="section-index" aria-hidden="true">04 / {language === 'ar' ? 'تجارب' : language === 'ge' ? 'შთაბეჭდილებები' : 'STORIES'}</p>
         <h2>{t.testimonials.title}</h2>
         <p className="testimonials-subtitle">{t.testimonials.subtitle}</p>
         {reviews.length === 0 ? <p className="testimonials-empty">{t.testimonials.empty}</p> : <div className="reviews-grid">
