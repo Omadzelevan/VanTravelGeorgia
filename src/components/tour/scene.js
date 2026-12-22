@@ -3,6 +3,11 @@ import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
+// Re-opening a tour should reuse the already downloaded GLB/texture bytes.
+// The scene itself is still disposed on close, so GPU memory is not retained.
+THREE.Cache.enabled=true
+const gltfLoader=new GLTFLoader()
+
 export function mountScene(host, ready, fail, index) {
   const [name,x,y,z,height,span,fit]=[
     ['Gergeti',-22,15,38,7,42,1.08],
@@ -116,7 +121,7 @@ export function mountScene(host, ready, fail, index) {
     })
   }
   async function load(){
-    model=(await new GLTFLoader().loadAsync('/models/'+name+'.glb')).scene
+    model=(await gltfLoader.loadAsync('/models/'+name+'.glb')).scene
     if(disposed){dispose(model);return}
     model=await landscape(model,index===3?"ushguli":name,scene)
     if(disposed){dispose(model);scene.environment?.dispose();return}
