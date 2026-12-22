@@ -1,0 +1,137 @@
+/* Editorial travel direction. Kept in one layer for a reversible visual trial. */
+:root {
+  --pine: #20372f;
+  --paper: #f3efe5;
+  --sand: #f3efe5;
+  --panel: #fffdf7;
+  --ink: #20372f;
+  --secondary: #596b61;
+  --line: #c4c6b7;
+  --tint: #e8e8db;
+  --action: #aa533c;
+  --on-action: #fffdf7;
+  --gold: #e4ad75;
+  --display: Georgia, "Noto Serif Georgian", serif;
+}
+
+body { background: var(--paper); }
+.App { color: var(--ink); background: var(--paper); }
+.App:has(.landscape) .header { border-bottom: 1px solid #ffffff42; box-shadow: none; }
+.App:has(.landscape) .header.scrolled { background: #20372ff2; backdrop-filter: blur(16px); }
+.App .header .nav-link { font-weight: 600; letter-spacing: .03em; }
+.App .header .nav-link:is(:hover,.active) { color: #f3c493; }
+.App .header .lang-trigger { background: #ffffff13; border: 1px solid #ffffff70; }
+
+.App .landscape { padding-inline: max(6vw, calc((100vw - 1440px)/2)); }
+.App .landscape:after,
+.App .landscape:has(.hero-flight):after {
+  background: linear-gradient(180deg,#101f1d86 0%,transparent 30%,#10201f8a 78%,#10201fe6),
+    linear-gradient(90deg,#14231fe8 0%,#14231fb2 31%,#14231f35 64%,transparent 100%);
+}
+.App .journey-intro { width: min(800px, 75%); position: relative; z-index: 1; }
+.App .journey-intro span { color: #f5ca97; font-size: 13px; letter-spacing: .23em; }
+.App .journey-intro h1 { font-weight: 400; font-size: clamp(104px, 13vw, 190px); line-height: 1.1; letter-spacing: -.065em; margin-block: 18px 22px; text-wrap: balance; }
+.journey-intro i { color: #e4ad75; }
+.App .journey-intro p { max-width: 470px; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.55; }
+.App .journey-intro a:first-of-type { background: #f2c48f; color: #1f332b; border-radius: 2px; padding: 17px 29px; box-shadow: 0 14px 34px #0d1b1633; }
+.App .journey-intro a:first-of-type:hover { background: #ffe0b6; }
+.App .journey-intro a:nth-of-type(2) { border-bottom: 1px solid #ffffffa8; padding-bottom: 6px; }
+.slide-rail { width: min(660px,55%); }
+.slide-rail button { font-size: 13px; letter-spacing: .03em; padding-top: 20px; }
+.App .landscape .aerial,.landscape-switch { background: #20372fc9; border: 1px solid #ffffff80; border-radius: 2px; }
+.App .landscape .aerial[aria-pressed=true] { color: #f6d3a9; }
+
+.guide { background: #e4e5d7; color: var(--ink); padding: clamp(72px,8vw,140px) 7%; }
+.guide h2 { color: var(--ink); }
+.guide p { color: #45584e; }
+.guide details { border-color: #9ea99c; }
+.guide summary { color: var(--ink); }
+.guide a { color: #934932; }
+
+.App .tour-gallery { background: var(--paper); padding-block: clamp(76px,8vw,130px); }
+.App .tour-gallery > h2 { text-align: start; max-width: 1400px; margin: 0 auto 36px; font-size: clamp(44px,5.5vw,78px); }
+.App .tour-gallery .tour-filters { max-width: 1400px; margin-inline: auto; justify-content: flex-start; }
+.App .tour-gallery .tour-filters button { border-radius: 2px; border-color: #a9b3a6; padding: 12px 18px; }
+.App .tour-gallery .tour-filters button:is(.active,:hover) { background: var(--pine); color: white; }
+.App .tour-gallery .route-search { margin: 0 0 30px; width: min(100%,500px); border-radius: 2px; background: #fffdf7; }
+.App .tour-gallery .tour-card { border: 1px solid #d7d8ca; border-radius: 2px; background: #fffdf7; box-shadow: 0 8px 22px #2639300c; }
+.App .tour-gallery .tour-card:hover { transform: translateY(-4px); box-shadow: 0 16px 38px #2639301e; }
+.App .tour-gallery .tour-image { height: clamp(230px,22vw,320px); }
+.App .tour-gallery .tour-info { padding: 22px 24px 10px; }
+.App .tour-gallery .tour-card h3 { font-size: clamp(25px,2vw,31px); line-height: 1.25; }
+.App .tour-gallery .tour-overlay { padding: 14px 24px 25px; }
+.App .tour-gallery .tour-card .quick-book-btn { background: #aa533c; color: white; border-radius: 2px; box-shadow: none; padding: 13px 20px; }
+.App .tour-gallery .tour-card .quick-book-btn:hover { background: #8e432f; box-shadow: none; }
+.App .tour-gallery .view-details { color: var(--pine); }
+.App .tour-gallery .sample-label { background: #e9e8dd; color: #45594b; }
+
+.App .atlas { background: #253d3c; padding-block: clamp(70px,7vw,115px); }
+.App .atlas-info > span { color: #f2c48f; }
+.App .atlas h2 { color: #fff8e8; }
+.atlas-info img { border-radius: 2px; }
+.atlas-choices button[aria-pressed=true],.atlas-choices button:hover,.atlas-tools button:hover,.atlas-bar button:hover { background: #f2c48f; color: #20372f; }
+.App :is(.testimonials,.contact) { background: #e6e7da; color: var(--ink); }
+.App :is(.testimonials h2,.contact h2) { color: var(--ink); }
+.App .testimonial-card { background: #fffdf7; color: var(--ink); border: 1px solid #d0d4c5; }
+.App .contact-form { border: 1px solid #cbd0c0; border-radius: 2px; box-shadow: 0 18px 50px #20372f12; }
+.App .contact .info-card { border-color: #b7c0b2; }
+.App .footer { background: #1d302a; color: #f3efe5; }
+.App .footer a { color: #f3c493; }
+.App .tour-detail,.App .blog-page { background: var(--paper); }
+.App .booking-card { background: #fffdf7; color: var(--ink); border: 1px solid #d3d8c9; border-radius: 2px; }
+.App .book-now-btn { background: #aa533c; color: white; border-radius: 2px; }
+.App :focus-visible { outline-color: #c76d47; }
+
+[data-theme="dark"] {
+  --paper: #12221e;
+  --sand: #12221e;
+  --panel: #20342d;
+  --ink: #f5f1e8;
+  --secondary: #c0cbbf;
+  --line: #65766b;
+  --tint: #30463b;
+  --action: #f2c48f;
+  --on-action: #20372f;
+}
+[data-theme="dark"] .App .guide { background: #1a3029; color: #f5f1e8; }
+[data-theme="dark"] .App .guide :is(h2,summary) { color: #f5f1e8; }
+[data-theme="dark"] .App .guide p { color: #d2dccf; }
+[data-theme="dark"] .App .guide a { color: #f2c48f; }
+[data-theme="dark"] .App .tour-gallery { background: #12221e; color: #f5f1e8; }
+[data-theme="dark"] .App .tour-gallery > h2 { color: #f5f1e8; }
+[data-theme="dark"] .App .tour-gallery .tour-card { background: #20342d; border-color: #52665a; color: #f5f1e8; }
+[data-theme="dark"] .App .tour-gallery .tour-card :is(h3,.tour-price,.tour-duration,.tour-location,.view-details,.tour-price small) { color: #f5f1e8; }
+[data-theme="dark"] .App .tour-gallery .tour-card .quick-book-btn { background: #f2c48f; color: #20372f; }
+[data-theme="dark"] .App .tour-gallery .tour-card .quick-book-btn:hover { background: #ffe0b6; }
+[data-theme="dark"] .App .tour-gallery .route-search { background: #20342d; color: #f5f1e8; border-color: #65766b; }
+[data-theme="dark"] .App :is(.testimonials,.contact) { background: #1a3029; color: #f5f1e8; }
+[data-theme="dark"] .App :is(.testimonials h2,.contact h2) { color: #f5f1e8; }
+[data-theme="dark"] .App .testimonial-card,[data-theme="dark"] .App .contact-form { background: #20342d; color: #f5f1e8; border-color: #52665a; }
+[data-theme="dark"] .App .booking-card { background: #20342d; color: #f5f1e8; border-color: #52665a; }
+[data-theme="dark"] .App .book-now-btn { background: #f2c48f; color: #20372f; }
+
+@media (max-width: 820px) {
+  .App .landscape { padding-inline: 6%; }
+  .App .landscape:after,.App .landscape:has(.hero-flight):after {
+    background: linear-gradient(180deg,#152b29b8 0%,#172d2a99 45%,#172d2a45 68%,#10201fe8 100%);
+  }
+  .App .journey-intro { width: 100%; }
+  .App .journey-intro h1 { font-size: clamp(68px,17vw,120px); line-height: 1.16; }
+  html:lang(ka) .App .journey-intro h1 { font-size: clamp(42px,11.4vw,86px); }
+  .App .journey-intro p { max-width: 370px; }
+  .App .tour-gallery > h2 { font-size: clamp(42px,9vw,64px); }
+  .App .tour-gallery .tour-image { height: 250px; }
+}
+
+[dir=rtl] .App .landscape:after,[dir=rtl] .App .landscape:has(.hero-flight):after {
+  background: linear-gradient(180deg,#101f1d86 0%,transparent 30%,#10201fe6),
+    linear-gradient(270deg,#14231fe8 0%,#14231fb2 31%,#14231f35 64%,transparent 100%);
+}
+@media (max-width: 820px) {
+  [dir=rtl] .App .landscape:after,[dir=rtl] .App .landscape:has(.hero-flight):after {
+    background: linear-gradient(180deg,#152b29b8 0%,#172d2a99 45%,#172d2a45 68%,#10201fe8 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .App .tour-gallery .tour-card:hover { transform: none; }
+}
