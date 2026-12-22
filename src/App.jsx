@@ -57,7 +57,7 @@ function HomePage() {
         title={language === "ar" ? "جولات خاصة في جورجيا | VanTravelGeorgia" : ka ? "ინდივიდუალური ტურები საქართველოში | VanTravelGeorgia" : "Private Tours in Georgia | VanTravelGeorgia"}
         description={language === "ar" ? "استكشف مسارات جورجيا واطلب موعدًا لجولتك الخاصة." : ka ? "აირჩიეთ ტური საქართველოში და მოითხოვეთ სასურველი თარიღი. ჩვენი გუნდი შეამოწმებს ხელმისაწვდომობას." : "Browse private tours in Georgia, compare itineraries and request dates for your group. Our team checks availability before confirming."}
         path="/"
-        image={settings.bannerImage || "/images/gergeti-1920.webp"}
+        image={settings.bannerImage || "/images/hero/gergeti.webp"}
         jsonLd={businessJsonLd}
       />
       <main><Home />
@@ -128,6 +128,7 @@ function App() {
         <ScrollToTop />
         <ScrollReveal />
         <div className="App" onClick={trackContactClick}>
+          <div className="ambient-backdrop" aria-hidden="true" />
           <Header />
           <AnalyticsConsent />
           <Routes>

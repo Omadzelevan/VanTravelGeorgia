@@ -97,6 +97,32 @@ The Svaneti flight is a digital terrain simulation. The 3D landmarks and surroun
 Surface textures from Poly Haven (CC0) — aerial_grass_rock, rock_wall_08, rocky_terrain_02, concrete_wall_007, brown_mud_dry, roof_07, brown_planks_03, cobblestone_floor_08.
 https://polyhaven.com/license
 
+Hero high-resolution slides
+hero/gergeti.webp / hero/gergeti-840.webp
+Gergeti Trinity Church, Georgia — Vyacheslav Argenberg
+Source: https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church,_Georgia.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+hero/kakheti.webp / hero/kakheti-840.webp
+Rtveli — Vintage in Kakheti — rugbyxm
+Source: https://commons.wikimedia.org/wiki/File:Rtveli--Vintage_in_Kakheti.jpg
+CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+
+hero/batumi.webp / hero/batumi-840.webp
+Batumi skyline — Erez.Gt
+Source: https://commons.wikimedia.org/wiki/File:Batumi_skyline.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+hero/ushguli.webp / hero/ushguli-840.webp
+Ushguli and Mt Shkhara — Arian Zwegers
+Source: https://commons.wikimedia.org/wiki/File:Ushguli_and_Mt_Shkhara_(35923023802).jpg
+CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+
+hero/tbilisi.webp / hero/tbilisi-840.webp
+Tbilisi, Panoramic view, Georgia — Vyacheslav Argenberg
+Source: https://commons.wikimedia.org/wiki/File:Tbilisi,_Panoramic_view,_Georgia.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
 Chazhashi — Ushguli
 Building footprints, roads and river centerlines © OpenStreetMap contributors, licensed under ODbL 1.0. Derived data available at /models/chazhashi.json.
 https://www.openstreetmap.org/copyright

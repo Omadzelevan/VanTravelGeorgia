@@ -4,10 +4,21 @@ import "../styles/home.css";
 import { useLanguage } from "../context/LanguageContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 
-const slides = destinations.map(({ name, ge, ar, gallery }) => name === "Kazbegi" ? {
-  ar: "كنيسة غيرغيتي · كازبيغي", name: "Gergeti Trinity Church · Kazbegi", ge: "გერგეტის სამება · ყაზბეგი",
-  src: "/images/gergeti-1920.webp", width: 1920,
-} : { name, ge, ar, src: gallery[0], width: name === "Batumi" ? 1440 : 1280 });
+const heroSources = {
+  Kazbegi: { src: "/images/hero/gergeti.webp", mobile: "/images/hero/gergeti-840.webp", width: 1920 },
+  Kakheti: { src: "/images/hero/kakheti.webp", mobile: "/images/hero/kakheti-840.webp", width: 1920 },
+  Batumi: { src: "/images/hero/batumi.webp", mobile: "/images/hero/batumi-840.webp", width: 1920 },
+  Ushguli: { src: "/images/hero/ushguli.webp", mobile: "/images/hero/ushguli-840.webp", width: 1920 },
+  Tbilisi: { src: "/images/hero/tbilisi.webp", mobile: "/images/hero/tbilisi-840.webp", width: 1920 },
+};
+
+const slides = destinations.map(({ name, ge, ar, gallery }) => {
+  const hero = heroSources[name];
+  return name === "Kazbegi" ? {
+    ar: "كنيسة غيرغيتي · كازبيغي", name: "Gergeti Trinity Church · Kazbegi", ge: "გერგეტის სამება · ყაზბეგი",
+    ...hero,
+  } : { name, ge, ar, ...(hero || { src: gallery[0], width: 1280 }) };
+});
 
 const motionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)");
 function subscribeToMotion(onChange) {
@@ -63,7 +74,7 @@ export default function Hero() {
   return <section id="home" className="landscape">
     {slides.map(({ src, width }, i) => {
       const custom = i === 0 && settings.bannerImage;
-      const mobile = i === 0 ? "/images/gergeti-840.webp" : smallPhoto(src);
+      const mobile = slides[i].mobile || (i === 0 ? "/images/gergeti-840.webp" : smallPhoto(src));
       return <img key={src} alt="" className={!airborne && index === i ? "visible-slide" : ""}
         fetchPriority={i === 0 ? "high" : "low"} src={custom || src}
         srcSet={custom ? undefined : `${mobile} ${i === 0 ? 840 : 640}w, ${src} ${width}w`}

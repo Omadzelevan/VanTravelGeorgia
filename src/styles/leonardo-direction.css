@@ -49,6 +49,26 @@ html:lang(ka) .App { text-transform: uppercase; }
   --secondary:#c2bfd4;--line:#6a6880;--tint:#24263b;--action:#a684ff;--on-action:#0b0d18;
 }
 body,.App { color:#f8f6ff; background:#0b0d18; }
+.App { position: relative; isolation: isolate; }
+.App .ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 24%, #a684ff2b 0%, transparent 25%),
+    radial-gradient(ellipse at 78% 38%, #66a6ff22 0%, transparent 28%),
+    radial-gradient(ellipse at 52% 86%, #d477ff1a 0%, transparent 25%);
+  filter: blur(72px) saturate(120%);
+  opacity: .16;
+  mix-blend-mode: screen;
+  animation: siteNebula 38s ease-in-out infinite alternate;
+}
+@keyframes siteNebula {
+  0% { background-position: 0% 20%, 100% 36%, 48% 100%; }
+  50% { background-position: 18% 0%, 82% 56%, 30% 82%; }
+  100% { background-position: 6% 34%, 94% 18%, 62% 92%; }
+}
 .App :focus-visible { outline:3px solid #c2aaff; outline-offset:3px; }
 .App .header,.App:has(.landscape) .header:not(.scrolled),.App:has(.landscape) .header.scrolled {
   background:#0b0d18e8; border:1px solid #ffffff1c; border-width:0 0 1px;
@@ -328,6 +348,7 @@ html:lang(ka) .App .journey-intro h1 { font-size:clamp(55px,8.1vw,112px); line-h
   transform: translateY(-8px);
 }
 @media(prefers-reduced-motion: reduce) {
+  .App .ambient-backdrop { animation: none; }
   .App .tour-gallery::before,
   .App .tour-gallery::after { animation: none; }
   .App .tour-gallery .tour-card,
