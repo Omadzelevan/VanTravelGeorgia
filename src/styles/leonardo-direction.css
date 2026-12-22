@@ -3,7 +3,7 @@
   font-family: "Galio Georgian";
   src: url("/fonts/galio-georgian-bold.ttf") format("truetype");
   font-style: normal;
-  font-weight: 700;
+  font-weight: 500 700;
   font-display: swap;
 }
 :root {
@@ -29,6 +29,19 @@
 html:lang(ka) .App :is(h1,h2,h3,h4,h5,h6,.nav-link,.journey-intro span,.section-index,.tour-price,.quick-book-btn,.view-details,.tour-filters button,.book-now-btn,.mobile-request) {
   font-family: "Galio Georgian", Georgia, "Noto Serif Georgian", serif;
   font-weight: 700;
+}
+/* Galio is the shared display/UI face across locales; keep body copy lighter. */
+.App :is(h1,h2,h3,h4,h5,h6,.nav-link,.journey-intro span,.section-index,.slide-rail button,.tour-location,.tour-duration,.tour-price,.tour-price small,.sample-label,.atlas-info>span,.tour-filters button,.quick-book-btn,.view-details,.book-now-btn,.mobile-request) {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: .022em;
+}
+.App .journey-intro h1 {
+  letter-spacing: -.02em;
+}
+.App :is(.journey-intro span,.section-index,.slide-rail button,.tour-location,.tour-duration,.tour-price,.tour-price small,.sample-label,.atlas-info>span) {
+  font-size: .96em;
+  letter-spacing: .035em;
 }
 :root[data-theme="dark"] {
   --paper:#0b0d18;--panel:#171a2c;--field:#202337;--ink:#f8f6ff;
@@ -193,3 +206,11 @@ html:lang(ka) .App .journey-intro h1 { font-size:clamp(55px,8.1vw,112px); line-h
 [data-theme="light"] .App .tour-section h2,[data-theme="light"] .App .blog-page h1 { color:#242037; }
 [data-theme="light"] .App .booking-card,[data-theme="light"] .App .blog-card { background:#fff; color:#242037; border-color:#d4cce4; }
 [data-theme="light"] .App .blog-page a { color:#6443ba; }
+
+/* Keep the final display overrides after component shorthand rules. */
+.App .journey-intro h1 { letter-spacing: -.02em; }
+.App .journey-intro span,.App .section-index {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: .035em;
+}
