@@ -109,9 +109,8 @@ Source: https://commons.wikimedia.org/wiki/File:Chateau_Zegaani_Vineyards.jpg
 CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
 
 hero/batumi.webp / hero/batumi-840.webp
-Batumi skyline from beach promenade — Erez.Gt (4 October 2026)
-Source: https://commons.wikimedia.org/wiki/File:Batumi_skyline_from_beach_promenade.jpg
-CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Enhanced from user-provided iStockphoto-1319561401-612x612.jpg (Batumi aerial view).
+The source image is iStock/licensed content; verify the user's commercial license before production use.
 
 hero/ushguli.webp / hero/ushguli-840.webp
 Ushguli and Mt Shkhara — Arian Zwegers
