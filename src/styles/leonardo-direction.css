@@ -116,6 +116,47 @@ html:lang(ka) .App .journey-intro h1 { font-size:clamp(55px,8.1vw,112px); line-h
 .App .tour-gallery .tour-card .view-details { color:#e8defe; min-height:44px; display:inline-flex; align-items:center; }
 .App .tour-gallery .sample-label { background:#ffffff18; border:1px solid #ffffff30; color:#dfd3f4; border-radius:100px; }
 
+/* Slow ambient background motion keeps the gallery alive without competing with imagery. */
+.App .tour-gallery {
+  isolation: isolate;
+  overflow: hidden;
+}
+.App .tour-gallery::before {
+  top: -18%;
+  left: -14%;
+  width: 128%;
+  height: 136%;
+  background:
+    radial-gradient(ellipse at 18% 22%, #b88cff2b 0%, transparent 34%),
+    radial-gradient(ellipse at 84% 72%, #6f9bff22 0%, transparent 37%),
+    radial-gradient(ellipse at 52% 42%, #ffffff0a 0%, transparent 44%);
+  filter: blur(18px);
+  opacity: .8;
+  animation: tourAurora 24s ease-in-out infinite alternate;
+  z-index: 0;
+}
+.App .tour-gallery::after {
+  content: "";
+  position: absolute;
+  inset: -28%;
+  pointer-events: none;
+  background: conic-gradient(from 210deg at 48% 48%, #a684ff10, transparent 22%, #82b9ff14 43%, transparent 64%, #a684ff10 82%, transparent);
+  filter: blur(90px);
+  opacity: .52;
+  animation: tourHalo 34s linear infinite;
+  z-index: 0;
+}
+.App .tour-gallery > * { position: relative; z-index: 1; }
+@keyframes tourAurora {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  50% { transform: translate3d(2%, 2%, 0) scale(1.04); }
+  100% { transform: translate3d(-1%, 4%, 0) scale(1.02); }
+}
+@keyframes tourHalo {
+  from { transform: rotate(0deg) scale(1); }
+  to { transform: rotate(360deg) scale(1.06); }
+}
+
 .App .atlas { background:radial-gradient(ellipse at 70% 40%,#322650,#111321 70%); padding:110px 6%; gap:5%; }
 .App .atlas h2 { color:#fff; font-size:clamp(43px,5vw,76px); }
 .App .atlas-info>span { color:#d9bbff; }
@@ -287,6 +328,8 @@ html:lang(ka) .App .journey-intro h1 { font-size:clamp(55px,8.1vw,112px); line-h
   transform: translateY(-8px);
 }
 @media(prefers-reduced-motion: reduce) {
+  .App .tour-gallery::before,
+  .App .tour-gallery::after { animation: none; }
   .App .tour-gallery .tour-card,
   .App .tour-gallery .tour-card::after,
   .App .tour-gallery .tour-image img,
