@@ -88,6 +88,15 @@ def tower(id,x,y,w,d,a,g):
     for side in [-1,1]:
         t=(d-2*s+1)/4
         frustum('slate',x-sin(a)*side*t,y+cos(a)*side*t,g+h+.19,w-2*s+1,2*t+.04,.23,a,tilt=-side*.16)
+    if hero:
+        state=random.getstate()
+        for side in (-1,1):
+            for row in range(8):
+                for j in range(11):
+                    u=(j-5)*.52+R(-.06,.06)
+                    v=side*(row+.45)*.36
+                    frustum('slate' if j%3 else 'ridge',x+cos(a)*u-sin(a)*v,y+sin(a)*u+cos(a)*v,g+h+.69-.16*abs(v)+R(-.03,.03),R(.5,.67),.51,.092,a+R(-.042,.042),.026,-side*.21)
+        random.setstate(state)
     return h
 def house(id,p,g,church):
     # Trace the footprint, retaining angled walls, setbacks and orientation.
@@ -173,15 +182,55 @@ for kind,a,b,bridge in data['lines']:
             if max(abs(x),abs(z))>353:break
             h=ground(x,z)+(.56 if river else .135)+bridge*1.4
             pts.append((x,-z,h))
-            if river and abs(j)==3 and hypot(x,z)<125:
-                for _ in range(3):
-                    r=R(.27,.96)
-                    frustum('granite',x+R(-1,1),-z+R(-1,1),h-.28,r*1.7,r*1.6,r,R(-3,3),r*.26)
-
         if i and len(pts)==len(last)==7:
             for j in range(6):face('water' if river else 'timber' if bridge else 'gravel',last[j],pts[j],pts[j+1],last[j+1])
         last=pts
 finish('Roads_and_rivers')
+
+# Foreground details are illustrative and follow the web terrain and footpath.
+def log(a,b,r):
+    a,b=Vector(a),Vector(b)
+    d=(b-a).normalized()
+    u=d.cross(Vector((0,1,0))).normalized()
+    v=d.cross(u)
+    rings=[]
+    for p,s in [(a,r),(b,r*.86)]:
+        rings.append([p+s*(u*cos(i*pi/3)+v*sin(i*pi/3)) for i in range(6)])
+    face('timber',*rings[0][::-1])
+    face('timber',*rings[1])
+    for i in range(6):
+        j=(i+1)%6
+        face('timber',rings[0][i],rings[0][j],rings[1][j],rings[1][i])
+def post_line(points):
+    last=None
+    for x,z in points:
+        y=ground(x,z)
+        base=Vector((x,-z,y-.28))
+        top=Vector((x+R(-.15,.15),-z+R(-.12,.12),y+R(.91,1.32)))
+        log(base,top,R(.074,.115))
+        rails=[base.lerp(top,t) for t in (.49,.81)]
+        if last:
+            for a,b in zip(last,rails):log(a,b,R(.048,.077))
+        last=rails
+begin()
+post_line([(x,-6.83+sin(.22*x+.6)*1.3+.08*x) for x in range(-10,12,2)])
+post_line([(x,6.55+sin(.5*x)) for x in range(2,25,2)])
+post_line([(x,11.6+.4*sin(x)) for x in range(27,54,3)])
+finish('Hillside_rails')
+begin()
+for cx,cz,angle,length in [(-7,3,.33,8),(12,-9,-.35,13),(19,8,.63,11),(28,-6,-.17,13)]:
+    for course in range(4):
+        u=0
+        while u<length:
+            w=R(.38,1.05)
+            x=cx+(u+w/2)*cos(angle)
+            z=cz+(u+w/2)*sin(angle)+R(-.04,.04)
+            h=ground(x,z)+course*.22-.16
+            frustum(random.choice(['granite','sand','masonry']),x,-z,h,w+.08,R(.48,.76),R(.23,.36),-angle+R(-.09,.09),.047,R(-.18,.18))
+            u+=w
+finish('Dry_stone_walls')
+
+
 bpy.ops.export_scene.gltf(filepath=str(files/'Chazhashi.glb'),export_format='GLB',export_yup=True)
 material('meadow','92ab5c')
 m=bpy.data.meshes.new('Ground')
@@ -193,10 +242,10 @@ for key in mats:
     mat.use_nodes=True;nodes=mat.node_tree.nodes;links=mat.node_tree.links
     bs=nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=col
     bs.inputs['Roughness'].default_value=.83
-    tex={'meadow':'aerial_grass_rock','timber':'brown_planks_03','slate':'roof_07','gravel':'rocky_terrain_02','masonry':'rock_wall_08','granite':'rock_wall_08','lime':'rock_wall_08','sand':'rock_wall_08'}.get(key)
+    tex={'meadow':'chazhashi/leafy_grass','timber':'brown_planks_03','slate':'roof_07','gravel':'rocky_terrain_02','masonry':'rock_wall_08','granite':'rock_wall_08','lime':'rock_wall_08','sand':'rock_wall_08'}.get(key)
     if not tex:continue
     uv=nodes.new('ShaderNodeTexCoord');scale=nodes.new('ShaderNodeVectorMath');scale.operation='SCALE'
-    scale.inputs['Scale'].default_value=1/(17 if key=='meadow' else 3.6)
+    scale.inputs['Scale'].default_value=1/(5 if key=='meadow' else 3.6)
     links.new(uv.outputs['Object'],scale.inputs[0])
     im=nodes.new('ShaderNodeTexImage');im.projection='BOX';im.projection_blend=.12
     im.image=bpy.data.images.load(str(root/'public/images'/(tex+'.jpg')),check_existing=True)
@@ -233,11 +282,11 @@ scene.collection.objects.link(bpy.data.objects.new('Upper Svaneti',m))
 
 
 scene.world=bpy.data.worlds.new('Morning');scene.world.color=(.42,.59,.8)
-bpy.ops.object.light_add(type='SUN',location=(-36,-22,38))
-sun=bpy.context.object;sun.rotation_euler=Vector((36,22,-38)).to_track_quat('-Z','Y').to_euler();sun.data.energy=4;sun.data.angle=.06
+bpy.ops.object.light_add(type='SUN',location=(-12,-34,24))
+sun=bpy.context.object;sun.rotation_euler=Vector((12,34,-24)).to_track_quat('-Z','Y').to_euler();sun.data.energy=4;sun.data.angle=.06
 bpy.ops.object.camera_add()
 cam=scene.camera=bpy.context.object;cam.data.lens=35;cam.data.clip_end=30000
-for frame,loc,look in [(1,(-43,8,12),(5,0,10)),(85,(-31,-8,16),(6,1,10)),(180,(-21,-26,22),(9,5,10)),(280,(-12,-52,36),(33,11,9))]:
+for frame,loc,look in [(1,(-30,-9,9),(1,4,9)),(85,(-26,-12,9),(1,4,9)),(180,(-21,-26,22),(9,5,10)),(280,(-12,-52,36),(33,11,9))]:
     cam.location=loc;cam.rotation_euler=(Vector(look)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
     cam.keyframe_insert(data_path='location',frame=frame);cam.keyframe_insert(data_path='rotation_euler',frame=frame)
 scene.frame_end=280;scene.frame_set(85);scene.render.fps=25
@@ -245,4 +294,3 @@ scene.render.engine='CYCLES';scene.cycles.samples=5;scene.cycles.use_denoising=T
 scene.render.resolution_x=1280;scene.render.resolution_y=720;scene.render.resolution_percentage=100
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(root.parent/'Chazhashi.blend'),compress=True)
-

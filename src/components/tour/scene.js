@@ -8,7 +8,7 @@ export function mountScene(host, ready, fail, index) {
     ['Gergeti',-22,15,38,7,42,1.08],
     ['Kakheti',2.6,2.1,5.6,1.05,11,1.09],
     ['Batumi',-110,88,154,65,142,.36],
-    ['Chazhashi',-40,12,-13,9.3,95,.57],
+    ['Chazhashi',-28,10.3,10,8.9,81,.57],
     ['Tbilisi',56,33,107,6,125,1.42]
   ][index]
   const distance=Math.hypot(x,y-height,z)
@@ -17,8 +17,12 @@ export function mountScene(host, ready, fail, index) {
   host.append(renderer.domElement)
   const scene = new THREE.Scene()
   scene.background=new THREE.Color(0xbddbed)
-  scene.fog=new THREE.FogExp2(0xc8dce6,[.00016,.00034,.00115,.000085,.00135][index])
+  scene.fog=new THREE.FogExp2(0xc8dce6,[.00016,.00034,.00115,.000103,.00135][index])
   const camera = new THREE.PerspectiveCamera(48,1,index===1 ? .045 : .32,33000)
+  if(index===3){
+    renderer.toneMapping=THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure=1.08
+  }
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=THREE.PCFShadowMap
   renderer.shadowMap.autoUpdate=false
@@ -27,8 +31,8 @@ export function mountScene(host, ready, fail, index) {
     const key=new THREE.DirectionalLight(0xffe7c4,2.84)
     key.position.set(-.87,1,.67).multiplyScalar(span*1.45)
     if(index===3){
-      key.position.set(-.43,.74,1).multiplyScalar(span*1.6)
-      key.intensity=4.1
+      key.position.set(-.19,.65,1).multiplyScalar(span*1.6)
+      key.intensity=4.6
     }
     key.castShadow=true
     const resolution=index===3?2048:1536
@@ -47,7 +51,7 @@ export function mountScene(host, ready, fail, index) {
   controls.maxPolarAngle=Math.PI*.49
   controls.minPolarAngle=Math.PI*.17
   controls.target.set(0,height,0)
-  scene.add(new THREE.HemisphereLight(0xe4f4ff,0xc4b490,index===3?1.34:2.05))
+  scene.add(new THREE.HemisphereLight(0xe4f4ff,0xc4b490,index===3?1.49:2.05))
   let animation=0
   function stop(){
     cancelAnimationFrame(animation)
@@ -63,7 +67,7 @@ export function mountScene(host, ready, fail, index) {
     const tick=now=>{
       const t=(now-start)/1000
       const blend=THREE.MathUtils.smoothstep(t,0,5)
-      const a=index===3 ? angle+.83*(1-Math.cos(.23*t)) : angle+.16*t+.13*Math.sin(.32*t)
+      const a=index===3 ? angle+.35*Math.sin(.19*t)-.48*(1-Math.cos(.19*t)) : angle+.16*t+.13*Math.sin(.32*t)
       const r=THREE.MathUtils.lerp(radius,distance*Math.max(1,fit/camera.aspect)*(1+.25*Math.sin(.36*t)),blend)
       const pitch=THREE.MathUtils.lerp(elevation,index===3 ? .28-.16*Math.cos(.23*t) : .35+.24*Math.sin(.34*t),blend)
       camera.position.setFromSphericalCoords(r,Math.PI/2-pitch,a).add(controls.target)
@@ -112,7 +116,7 @@ export function mountScene(host, ready, fail, index) {
     reset()
     ready()
   }
-  load().catch(()=>{if(!disposed)fail()})
+  load().catch(error=>{if(!disposed){console.error(error);fail()}})
   return {
     rotate(step){
       stop()

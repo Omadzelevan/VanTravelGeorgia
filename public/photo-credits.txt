@@ -108,3 +108,16 @@ https://commons.wikimedia.org/wiki/File:Village_Chazhashi.jpg
 https://commons.wikimedia.org/wiki/File:Chajashi,_Village_and_church.jpg
 https://commons.wikimedia.org/wiki/File:Chazhashi_church_and_Mt_Shkhara_(Photo_A._Muhranoff,_2011).jpg
 https://commons.wikimedia.org/wiki/File:Chazhashi_towers_-2_(Photo_A._Muhranoff,_2011).jpg
+
+Chazhashi interactive environment
+CC0 from Poly Haven https://polyhaven.com/license
+Meadow mesh selection and corresponding diffuse / opacity textures
+https://polyhaven.com/a/grass_medium_01
+https://polyhaven.com/a/shrub_03
+https://polyhaven.com/a/flower_gazania
+Ground, weathering and sky
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/grass_path_2
+https://polyhaven.com/a/old_stone_wall
+https://polyhaven.com/a/table_mountain_1_puresky
+Foliage, the footpath, dry stone walls and timber rails are illustrative.

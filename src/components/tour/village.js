@@ -1,13 +1,14 @@
+import {meadow, stream, terrainNoise} from './meadow'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // East is +X, south is +Z. Zero is the western tower, OSM way 799162975.
-async function village(root,model,grass,stone,path,photo){
-  const [buffer,roof,wood]=await Promise.all([
+async function village(root,model,grass,stone,path,photo,scene){
+  const [buffer,roof,wood,lime]=await Promise.all([
     new THREE.FileLoader().setResponseType('arraybuffer').loadAsync('/models/chazhashi.bin'),
-    ...['roof_07','brown_planks_03'].map(k=>new THREE.TextureLoader().loadAsync('/images/'+k+'.jpg'))
+    ...['roof_07','brown_planks_03','chazhashi/old_stone_wall'].map(k=>new THREE.TextureLoader().loadAsync('/images/'+k+'.jpg'))
   ])
-  for(const t of [roof,wood]){
+  for(const t of [roof,wood,lime]){
     t.colorSpace=THREE.SRGBColorSpace
     t.wrapS=t.wrapT=THREE.RepeatWrapping
     t.anisotropy=4
@@ -28,98 +29,32 @@ async function village(root,model,grass,stone,path,photo){
     mesh.name=name
     mesh.castShadow=mesh.receiveShadow=true
     if(['sand','granite','masonry','lime'].includes(name)){
-      textureObject(mesh,stone,3.8)
-      m.color.multiplyScalar(2.75)
-      m.bumpScale=.075
+      textureObject(mesh,stone,4.55)
+      m.color.multiplyScalar(1.76)
+      m.bumpScale=.14
+      m.onBeforeCompile=shader=>{
+        shader.uniforms.plaster={value:lime}
+        shader.fragmentShader='uniform sampler2D plaster;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+          vec3 block=texture2D(map,vMapUv).rgb;
+          vec3 old=texture2D(plaster,vMapUv*vec2(1.07,1.31)).rgb;
+          vec3 stains=texture2D(plaster,vMapUv*.19).rgb;
+          float wear=smoothstep(.085,.27,stains.g+.56*old.g-.43*block.g);
+          vec3 wall=mix(block*1.27,old*.85,wear);
+          wall=mix(wall,vec3(dot(wall,vec3(.27,.6,.13))),.43);
+          wall*=.45+clamp(stains.r*3.8,.04,1.3);
+          diffuseColor.rgb*=wall;
+        `)
+      }
+      if(name==='masonry')m.addEventListener('dispose',()=>lime.dispose())
     }
     if(name==='gravel')textureObject(mesh,path,4,0xf7e7d0)
     if(name==='slate')textureObject(mesh,roof,3.7,0xbcbabe)
     if(name==='timber')textureObject(mesh,wood,3,0x95795e)
-    if(name==='water')textureObject(mesh,path,6)
-    if(name==='water')Object.assign(m,{roughness:.67,metalness:.09,color:new THREE.Color(0xa6cacc),bumpMap:path,bumpScale:.25})
+    if(name==='water')stream(m,mesh,path)
     if(name==='tin'||name==='rust')Object.assign(m,{roughness:.55,metalness:.34})
     root.add(mesh)
   }
-  const heights=new Int16Array(buffer)
-  const land=new THREE.PlaneGeometry(720,720,360,360)
-  const p=land.attributes.position
-  const colors=[]
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),z=-p.getY(i)
-    const edge=Math.max(Math.abs(x),Math.abs(z))
-    p.setZ(i,heights[i]*.01-60*THREE.MathUtils.smoothstep(edge,315,360))
-    const c=.83+.14*Math.sin(.18*x+.21*z)+.09*Math.cos(.46*x-.37*z)
-    colors.push(.88*c,1.13*c,.77*c)
-  }
-  land.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  land.computeVertexNormals()
-  grass.repeat.set(42,42)
-  const surface=new THREE.Mesh(land,new THREE.MeshStandardMaterial({map:grass,vertexColors:true,roughness:1}))
-  surface.material.onBeforeCompile=shader=>{
-    shader.uniforms.valley={value:photo}
-    shader.fragmentShader='uniform sampler2D valley;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-      vec2 local=(vMapUv/42.0-0.5)*720.0;
-      vec2 st=(local+vec2(11369.9,14400.6))/30000.0;
-      float edge=smoothstep(190.,337.,max(abs(local.x),abs(local.y)));
-      outgoingLight=mix(outgoingLight,texture2D(valley,st).rgb,edge);
-      #include <opaque_fragment>
-    `)
-  }
-  surface.rotation.x=-Math.PI/2
-  surface.receiveShadow=true
-  root.add(surface)
-  let seed=85
-  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
-  // Ground cover follows the banks and contour lines, independent of the mapped architecture.
-  const altitude=(x,z)=>{
-    const a=x/2+180,b=z/2+180,k=Math.floor(a)+361*Math.floor(b),u=a%1,v=b%1
-    return (heights[k]*(1-u)*(1-v)+heights[k+1]*u*(1-v)+heights[k+361]*(1-u)*v+heights[k+362]*u*v)*.01
-  }
-  const clumps=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({roughness:1}),12000)
-  const dummy=new THREE.Object3D()
-  let used=0
-  function cluster(x,z,r,bush){
-    const y=altitude(x,z)
-    if(y< -10+.058*x||Math.hypot(x,z)<3.8)return
-    const hue=.185+.085*random()
-    for(let j=0;j<(bush?15:4);j++){
-      const s=r*(.16+.31*random())
-      dummy.position.set(x+r*(random()-.5),y+r*(bush ? .36*random():-.08),z+r*(random()-.5))
-      dummy.rotation.set(random(),random()*6,random())
-      dummy.scale.set(s,s*(bush?1:.56),s*.85)
-      dummy.updateMatrix()
-      clumps.setMatrixAt(used,dummy.matrix)
-      clumps.setColorAt(used++,new THREE.Color().setHSL(bush?hue:.09,bush ? .5:.08,bush ? .024+.069*random():.08+.14*random()))
-    }
-  }
-  for(let j=0;j<560;j++){
-    const x=random()*179-41,z=random()*120-63
-    const onBank=Math.abs(altitude(x,z)+9.8-.058*x)<3.2
-    if(!onBank&&x>30&&Math.abs(z)<45)continue
-    const r=onBank?1.6:(x>18?2.2:.83)
-    cluster(x,z,r*(random()+.23),random()<.68)
-  }
-  for(let i=0;i<180;i++){
-    const a=random()*6.28,r=4+random()*12
-    cluster(r*Math.sin(a),r*Math.cos(a),.14+random()*.51,random()<.24)
-  }
-  clumps.count=used
-  clumps.castShadow=clumps.receiveShadow=true
-  root.add(clumps)
-
-  const blades=[],tints=[]
-  for(let i=0;i<26000;i++){
-    const x=random()*64-32,z=random()*46-23
-    const base=altitude(x,z)-.055
-    if(base<-7||Math.hypot(x,z)<3)continue
-    const h=.1+.36*random(),c=.4+.56*random()
-    blades.push(x-.054,base,z,x+.054,base,z+.044,x+.16*h,base+h,z)
-    tints.push(.06*c,.08*c,.02*c,.09*c,.12*c,.03*c,.37*c,.45*c,.1*c)
-  }
-  const tuft=new THREE.BufferGeometry()
-  tuft.setAttribute('position',new THREE.Float32BufferAttribute(blades,3))
-  tuft.setAttribute('color',new THREE.Float32BufferAttribute(tints,3))
-  root.add(new THREE.Mesh(tuft,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))
+  await meadow(root,new Int16Array(buffer),grass,photo,scene)
   return root
 }
 
@@ -217,7 +152,7 @@ export async function landscape(model,name,scene){
   if(city)files.push('brown_planks_03.jpg')
   const loader=new THREE.TextureLoader()
   const [dem,grass,detail,accent,photo]=await Promise.all(files.map(f=>loader.loadAsync('/images/'+f)))
-  sky(scene)
+  if(!svan)sky(scene)
   for(const t of [grass,detail,accent,photo].filter(Boolean)){
     t.colorSpace=THREE.SRGBColorSpace
     t.wrapS=t.wrapT=THREE.RepeatWrapping
@@ -240,7 +175,7 @@ export async function landscape(model,name,scene){
     const h=data[8*(Math.floor(i/301)*601+i%301)]*(svan?21:church?22:11)
     const fade=THREE.MathUtils.smoothstep(d,220,church?740:1250)
     p.setZ(i,THREE.MathUtils.lerp(sea?-9:church?-470:-28,h-origin+(church?15*Math.sin(42*i)+9*Math.cos(i*524):0),fade))
-    if(svan)p.setZ(i,h-origin-95*(1-THREE.MathUtils.smoothstep(Math.max(Math.abs(p.getX(i)+offset),Math.abs(p.getY(i)+599)),200,410)))
+    if(svan)p.setZ(i,h-origin+(Math.sin(i*72.251)+Math.cos(i*3.21))*6.5-95*(1-THREE.MathUtils.smoothstep(Math.max(Math.abs(p.getX(i)+offset),Math.abs(p.getY(i)+599)),200,410)))
     if(sea&&p.getX(i)<0)p.setZ(i,-16)
     const snow=THREE.MathUtils.smoothstep(h+130*Math.sin(i*43),3050,3480)
     colors.push(...new THREE.Color(0x64774d).lerp(new THREE.Color(0x786f67),THREE.MathUtils.smoothstep(h,2100,2960)).lerp(new THREE.Color(0xf2f9ff),snow).toArray())
@@ -252,10 +187,19 @@ export async function landscape(model,name,scene){
     // A second scale of ground detail breaks up the coarse satellite pixels nearby.
     terrainMaterial.onBeforeCompile=shader=>{
       shader.uniforms.groundDetail={value:grass}
-      shader.fragmentShader='uniform sampler2D groundDetail;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      shader.fragmentShader=terrainNoise+'uniform sampler2D groundDetail;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
         #include <map_fragment>
-        float weight=1.0-smoothstep(300.0,4200.0,vFogDepth);
-        vec3 grain=texture2D(groundDetail,vMapUv*370.0).rgb;
+        float weight=1.0-smoothstep(1500.0,8400.0,vFogDepth);
+        vec2 st=vMapUv*30000.;
+        float ridge=relief(st*.029);
+        float rocky=relief(st*.24);
+        vec3 grain=texture2D(groundDetail,vMapUv*230.0+ridge*.21).rgb;
+        vec3 dust=texture2D(groundDetail,vMapUv*672.0).rgb;
+        vec3 large=texture2D(groundDetail,vMapUv*29.0).rgb;
+        float variation=clamp(1.8*grain.g+1.9*dust.g+3.1*large.g,.36,1.75);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.146,.178,.064),.34*weight);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(variation*(.25+.74*ridge+.9*rocky)),weight);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.57,.76),smoothstep(0.,3500.,vFogDepth)*.145);
         diffuseColor.rgb*=mix(vec3(1.0),clamp(vec3(.48)+grain*2.4,vec3(.48),vec3(1.62)),weight);
       `)
     }
@@ -272,7 +216,7 @@ export async function landscape(model,name,scene){
   if(svan)mountains.position.z=-599.4
   root.add(mountains)
   model.updateMatrixWorld()
-  if(svan)return village(root,model,grass,detail,accent,photo)
+  if(svan)return village(root,model,grass,detail,accent,photo,scene)
   model.traverse(o=>{
     if(!o.isMesh)return
     o.castShadow=o.receiveShadow=true
