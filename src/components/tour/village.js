@@ -30,18 +30,21 @@ async function village(root,model,grass,stone,path,photo,scene){
     mesh.castShadow=mesh.receiveShadow=true
     if(['sand','granite','masonry','lime'].includes(name)){
       textureObject(mesh,stone,4.55)
-      m.color.multiplyScalar(1.76)
+      m.color.multiplyScalar(1.35)
       m.bumpScale=.14
       m.onBeforeCompile=shader=>{
+        shader.vertexShader='varying vec3 vWall;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWall=position;')
         shader.uniforms.plaster={value:lime}
-        shader.fragmentShader='uniform sampler2D plaster;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        shader.fragmentShader='varying vec3 vWall;\n'+terrainNoise+'uniform sampler2D plaster;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
           vec3 block=texture2D(map,vMapUv).rgb;
           vec3 old=texture2D(plaster,vMapUv*vec2(1.07,1.31)).rgb;
           vec3 stains=texture2D(plaster,vMapUv*.19).rgb;
           float wear=smoothstep(.085,.27,stains.g+.56*old.g-.43*block.g);
           vec3 wall=mix(block*1.27,old*.85,wear);
-          wall=mix(wall,vec3(dot(wall,vec3(.27,.6,.13))),.43);
-          wall*=.45+clamp(stains.r*3.8,.04,1.3);
+          wall=mix(wall,vec3(dot(wall,vec3(.27,.6,.13))),.5);
+          wall*=.4+clamp(stains.r*3.4,.04,1.18);
+          float rain=erosion(vec2((vWall.x+vWall.z)*.45,vWall.y*.09));
+          wall*=mix(.78,1.04,smoothstep(.25,.75,rain));
           diffuseColor.rgb*=wall;
         `)
       }
@@ -182,25 +185,51 @@ export async function landscape(model,name,scene){
   }
   hills.computeVertexNormals()
   hills.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  const terrainMaterial=photo?new THREE.MeshBasicMaterial({map:photo}):new THREE.MeshStandardMaterial({vertexColors:true})
+  const terrainMaterial=svan
+    ?new THREE.MeshStandardMaterial({map:photo,vertexColors:true,roughness:.96,metalness:0})
+    :(photo?new THREE.MeshBasicMaterial({map:photo}):new THREE.MeshStandardMaterial({vertexColors:true}))
   if(svan){
-    // A second scale of ground detail breaks up the coarse satellite pixels nearby.
+    // Layer real rock scans over the DEM/satellite base so the distant range has
+    // broken strata, scree and snow transitions instead of one smooth color wash.
     terrainMaterial.onBeforeCompile=shader=>{
       shader.uniforms.groundDetail={value:grass}
-      shader.fragmentShader=terrainNoise+'uniform sampler2D groundDetail;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      shader.uniforms.mountainRock={value:accent}
+      shader.uniforms.mountainWall={value:detail}
+      shader.vertexShader='varying vec3 vTerrainNormal;\n'+terrainNoise+shader.vertexShader
+        .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvTerrainNormal=normalize(mat3(modelMatrix)*objectNormal);')
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+        float farMask=smoothstep(650.0,2400.0,length(position.xy+vec2(3630.1,0.0)));
+        float macro=relief(position.xy*.0021+vec2(7.1,2.4));
+        float strata=relief(position.xy*.0064+vec2(3.5,9.2));
+        transformed.z+=(macro-.5)*9.0*farMask+(strata-.5)*3.2*farMask;
+      `)
+      shader.fragmentShader='varying vec3 vTerrainNormal;\n'+terrainNoise+'uniform sampler2D groundDetail;\nuniform sampler2D mountainRock;\nuniform sampler2D mountainWall;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
         #include <map_fragment>
+        vec3 src=diffuseColor.rgb;
         float weight=1.0-smoothstep(1500.0,8400.0,vFogDepth);
         vec2 st=vMapUv*30000.;
         float ridge=relief(st*.029);
         float rocky=relief(st*.24);
-        vec3 grain=texture2D(groundDetail,vMapUv*230.0+ridge*.21).rgb;
-        vec3 dust=texture2D(groundDetail,vMapUv*672.0).rgb;
-        vec3 large=texture2D(groundDetail,vMapUv*29.0).rgb;
-        float variation=clamp(1.8*grain.g+1.9*dust.g+3.1*large.g,.36,1.75);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.146,.178,.064),.34*weight);
-        diffuseColor.rgb*=mix(vec3(1.),vec3(variation*(.25+.74*ridge+.9*rocky)),weight);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.57,.76),smoothstep(0.,3500.,vFogDepth)*.145);
-        diffuseColor.rgb*=mix(vec3(1.0),clamp(vec3(.48)+grain*2.4,vec3(.48),vec3(1.62)),weight);
+        vec2 warp=vec2(relief(st*.0125+1.7),relief(st*.0151+7.3))-.5;
+        vec3 grain=texture2D(groundDetail,vMapUv*230.0+ridge*.21+warp*.3).rgb;
+        vec3 dust=texture2D(groundDetail,vMapUv*493.0+rocky*.12+warp*.2).rgb;
+        vec3 rockTex=texture2D(mountainRock,vMapUv*61.0+warp*.34).rgb;
+        vec3 wallTex=texture2D(mountainWall,vMapUv*93.0-warp*.2).rgb;
+        float variation=clamp(1.9*grain.g+2.0*dust.g+.45,.42,1.56);
+        float snow=smoothstep(.27,.52,min(src.r,src.b));
+        float land=weight*(1.-snow*.85);
+        float slope=1.-clamp(abs(vTerrainNormal.y),0.,1.);
+        float scree=smoothstep(.39,.72,slope+rocky*.3+rockTex.r*.18+rockTex.g*.22);
+        float strata=smoothstep(.34,.7,wallTex.r*.42+wallTex.g*.3+rocky*.32);
+        float swale=.74+.38*relief(st*.011+vec2(4.2,1.1))+.18*relief(st*.043+vec2(1.3,9.4));
+        src=mix(src,src*vec3(1.02,1.05,1.11)+.01,snow);
+        src=mix(src,vec3(.128,.185,.06),.34*land);
+        src*=mix(vec3(1.),vec3(variation*swale*(.3+.64*ridge+.78*rocky)),land);
+        src=mix(src,src*vec3(.66,.69,.68)+vec3(.03,.035,.033),scree*land*.58);
+        src=mix(src,src*vec3(.82,.85,.83),strata*land*.22);
+        float haze=smoothstep(1500.0,6500.0,vFogDepth);
+        src=mix(src,vec3(.47,.63,.82),haze*.11*(1.-snow*.45));
+        diffuseColor.rgb=src;
       `)
     }
   }
