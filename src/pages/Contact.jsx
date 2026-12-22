@@ -118,10 +118,10 @@ export default function Contact({ subject, setSubject }) {
               <h3>{t.contact.location}</h3>
               <p>{settings.address}</p>
             </div>}
-            {(language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours) && <div className="info-card">
+            {(language === 'ar' ? settings.businessHoursAr || settings.businessHours : language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours) && <div className="info-card">
               <span className="info-icon" aria-hidden="true">🕒</span>
-              <h3>{language === 'ge' ? 'სამუშაო საათები' : 'Business hours'}</h3>
-              <p>{language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours}</p>
+              <h3>{language === 'ar' ? 'ساعات العمل' : language === 'ge' ? 'სამუშაო საათები' : 'Business hours'}</h3>
+              <p>{language === 'ar' ? settings.businessHoursAr || settings.businessHours : language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours}</p>
             </div>}
           </div>}
 
@@ -167,7 +167,7 @@ export default function Contact({ subject, setSubject }) {
 
         <div className="contact-form-wrapper">
           <form className="contact-form" onSubmit={handleSubmit}>
-            <h3>{feedback ? (ka ? 'გაგვიზიარეთ შთაბეჭდილება' : 'Share your experience') : t.contact.formTitle}</h3>
+            <h3>{feedback ? (language === 'ar' ? 'شاركنا تجربتك' : ka ? 'გაგვიზიარეთ შთაბეჭდილება' : 'Share your experience') : t.contact.formTitle}</h3>
             {status.text ? (
               <p
                 className={`form-alert ${
@@ -234,15 +234,15 @@ export default function Contact({ subject, setSubject }) {
               </select>
             </div>
 
-            {feedback && <><Rating value={rating} onChange={setRating} ka={ka} />
-              <p className="feedback-note">{ka ? 'შეფასება მხოლოდ გუნდს გაეგზავნება. საიტზე ავტომატურად არ გამოქვეყნდება.' : 'Your feedback goes to our team and won’t be published automatically.'}</p></>}
+            {feedback && <><Rating ar={language === 'ar'} value={rating} onChange={setRating} ka={ka} />
+              <p className="feedback-note">{language === 'ar' ? 'تصل ملاحظاتك إلى فريقنا ولن تُنشر تلقائيًا.' : ka ? 'შეფასება მხოლოდ გუნდს გაეგზავნება. საიტზე ავტომატურად არ გამოქვეყნდება.' : 'Your feedback goes to our team and won’t be published automatically.'}</p></>}
             <div className="form-group">
               <label htmlFor="contact-message">{t.contact.messageLabel}</label>
               <textarea
                 id="contact-message"
                 name="message"
                 rows="4" minLength={10} maxLength={2000}
-                placeholder={feedback ? (ka ? "როგორი იყო თქვენი მოგზაურობა?" : "How was your trip?") : t.contact.messagePlaceholder}
+                placeholder={feedback ? (language === 'ar' ? 'كيف كانت رحلتك؟' : ka ? "როგორი იყო თქვენი მოგზაურობა?" : "How was your trip?") : t.contact.messagePlaceholder}
                 value={formData.message}
                 onChange={handleChange}
                 required
@@ -250,7 +250,7 @@ export default function Contact({ subject, setSubject }) {
             </div>
 
             <button type="submit" className="submit-btn" disabled={isSubmitting}>
-              <span>{isSubmitting ? t.contact.sending : feedback ? (ka ? "შეფასების გაგზავნა" : "Send feedback") : t.contact.send}</span>
+              <span>{isSubmitting ? t.contact.sending : feedback ? (language === 'ar' ? 'إرسال الملاحظات' : ka ? "შეფასების გაგზავნა" : "Send feedback") : t.contact.send}</span>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"

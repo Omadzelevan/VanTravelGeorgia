@@ -13,7 +13,7 @@ function slugify(value) {
 }
 
 function postUrl(post) {
-  return '/blog/' + encodeURIComponent(post.slug) + '?lang=' + (post.language === 'ge' ? 'ka' : 'en');
+  return '/blog/' + encodeURIComponent(post.slug) + '?lang=' + (post.language === 'ge' ? 'ka' : post.language);
 }
 
 export default function ContentManager({ active, kind, canPublish, request, upload }) {
@@ -132,7 +132,7 @@ export default function ContentManager({ active, kind, canPublish, request, uplo
           {isPost && item.coverImage && <img src={item.coverImage} alt="" loading="lazy" />}
           <div><span className={'badge ' + (item.status === 'published' ? 'badge-confirmed' : 'badge-pending')}>{item.status}</span>
             <h3>{isPost ? item.title : item.displayName}</h3>
-            <p className="muted">{item.language === 'ge' ? 'ქართული' : 'English'} · {isPost ? '/blog/' + item.slug : item.rating + '/5'} · {new Date(item.updatedAt).toLocaleDateString()}</p>
+            <p className="muted">{item.language === 'ar' ? 'العربية' : item.language === 'ge' ? 'ქართული' : 'English'} · {isPost ? '/blog/' + item.slug : item.rating + '/5'} · {new Date(item.updatedAt).toLocaleDateString()}</p>
           </div>
           {isPost && item.status === 'published' && <a href={postUrl(item)} target="_blank" rel="noreferrer">View post</a>}
           <button onClick={() => edit(item)}>Edit</button>
@@ -140,7 +140,7 @@ export default function ContentManager({ active, kind, canPublish, request, uplo
       </>}
     </> : <form className="tour-editor content-editor" onSubmit={save}>
       <fieldset className="content-fields wide" disabled={!!busy}>
-        <label>Language<select {...field('language')}><option value="en">English</option><option value="ge">Georgian</option></select></label>
+        <label>Language<select {...field('language')}><option value="en">English</option><option value="ge">Georgian</option><option value="ar">Arabic</option></select></label>
         <label>Publication status<select {...field('status')}>
           <option value="draft">Draft</option><option value="published" disabled={!canPublish}>Published</option><option value="hidden">Hidden</option>
         </select></label>
@@ -157,7 +157,7 @@ export default function ContentManager({ active, kind, canPublish, request, uplo
             <label>SEO title<input maxLength={70} {...field('seoTitle')} /></label>
             <label>SEO description<textarea maxLength={180} {...field('seoDescription')} /></label>
           </details>
-          {preview && <article className="post-preview wide" lang={draft.language === 'ge' ? 'ka' : 'en'}>
+          {preview && <article className="post-preview wide" lang={draft.language === 'ge' ? 'ka' : draft.language}>
             {draft.coverImage && /^(https?:)\/\//i.test(draft.coverImage) && <img src={draft.coverImage} alt={draft.imageAlt} />}
             <h3>{draft.title}</h3><p>{draft.excerpt}</p><p>{draft.body}</p>
           </article>}

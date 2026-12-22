@@ -35,7 +35,7 @@ router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) =
   if (!databaseReady(res)) return;
   try {
     const { tourId, name, email, phone, date, guests, message = '', requestId } = req.body;
-    const tour = await getTourById(tourId, req.body.language === 'ge' ? 'ge' : 'en');
+    const tour = await getTourById(tourId, ['ge', 'ar'].includes(req.body.language) ? req.body.language : 'en');
     if (!tour) return res.status(400).json({ success: false, message: 'Selected tour does not exist' });
     const guestCount = Number(guests);
     if ((tour.groupSizeMin != null && guestCount < tour.groupSizeMin) || (tour.groupSizeMax != null && guestCount > tour.groupSizeMax)) {
@@ -65,7 +65,7 @@ router.post('/', rateLimit(8, 60_000), validateBooking, async (req, res, next) =
         pricePerPerson: tour.price,
         totalPrice: tour.price * Number(guests),
         currency: tour.currency || 'USD',
-        language: req.body.language === 'ge' ? 'ge' : 'en'
+        language: ['ge', 'ar'].includes(req.body.language) ? req.body.language : 'en'
       });
     }
 

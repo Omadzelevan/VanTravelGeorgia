@@ -79,3 +79,11 @@ CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 
 Home page cover
 The gergeti WebP files are resized, compressed derivatives of [Gergeti Trinity Church and Kuru mountain range as seen from Kazbek slopes, Georgia](https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_and_Kuru_mountain_range_as_seen_from_Kazbek_slopes,_Georgia.jpg) by Vyacheslav Argenberg, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CSS crops by viewport. Keep attribution with redistributions.
+
+Georgia relief — generalized outline from Natural Earth (1:50m), public domain.
+https://www.naturalearthdata.com/
+Elevation data: Mapzen Terrain Tiles, via AWS Open Data, zoom 7, Terrarium.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Routes are schematic. Vertical exaggeration is used to make the terrain readable.
+Svan tower — original illustrative Blender model inspired by the tower photograph above.

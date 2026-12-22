@@ -73,7 +73,7 @@ export default function Footer() {
               </svg>
               <span>{settings.address}</span>
             </li>}
-            {(language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours) && <li><span aria-hidden="true">🕒</span><span>{language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours}</span></li>}
+            {(language === 'ar' ? settings.businessHoursAr || settings.businessHours : language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours) && <li><span aria-hidden="true">🕒</span><span>{language === 'ar' ? settings.businessHoursAr || settings.businessHours : language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours}</span></li>}
           </ul>
         </div>}
       </div>
@@ -88,7 +88,7 @@ export default function Footer() {
             <a href="/policies/privacy">{t.footer.privacy}</a><span>•</span>
             <a href="/policies/cancellation">{t.contact.cancellationPolicy}</a><span>•</span>
             <a href="/policies/terms">{t.footer.terms}</a>
-            <span>•</span><a href="/photo-credits.txt">{language === "ge" ? "ფოტოების ავტორები" : "Photo credits"}</a>
+            <span>•</span><a href="/photo-credits.txt">{language === 'ar' ? 'مصادر الصور' : language === "ge" ? "ფოტოების ავტორები" : "Photo credits"}</a>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { bookingAr } from '../../data/ar';
 import { travelToday } from '../../utils/travelDate';
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
@@ -32,7 +33,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   const onCloseRef = useRef(onClose);
   const errorSummaryRef = useRef(null);
   const lastAttemptRef = useRef(null);
-  const copy = language === 'ge' ? {
+  const copy = language === 'ar' ? bookingAr : language === 'ge' ? {
     close: 'დახურვა', title: 'მოითხოვე ტური', name: 'სრული სახელი *', email: 'ელფოსტის მისამართი *', phone: 'ტელეფონის ნომერი *', date: 'სასურველი თარიღი *', guests: 'სტუმრების რაოდენობა', message: 'დამატებითი მოთხოვნა (არასავალდებულო)', messagePlaceholder: 'დაწერეთ სპეციალური მოთხოვნა ან შეკითხვა…',
     perPerson: 'ფასი ერთ სტუმარზე:', guestCount: 'სტუმრების რაოდენობა:', total: 'სავარაუდო ჯამი:', submit: 'ტურის მოთხოვნის გაგზავნა', submitting: 'იგზავნება…', disclaimer: 'მოთხოვნა დადასტურებული არ არის. ჩვენი გუნდი ხელმისაწვდომობას შეამოწმებს და დაგიკავშირდებათ.',
     received: 'მოთხოვნა მიღებულია', thanks: 'გმადლობთ, რომ მოითხოვეთ ტური:', reference: 'მოთხოვნის ნომერი:', receipt: 'მოთხოვნის მიღების წერილი გაიგზავნა მისამართზე', delayed: 'მოთხოვნა შენახულია, ელფოსტის გაგზავნა შეფერხდა:', notConfirmed: 'ტური ჯერ დადასტურებული არ არის. ხელმისაწვდომობის შემოწმების შემდეგ დაგიკავშირდებით.',
@@ -148,7 +149,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
       setReceiptQueued(data.emailDelivery?.[1] === true);
       trackAnalyticsEvent('generate_lead', { lead_type: 'tour_request', tour_id: String(tour.id), value: totalPrice, currency: tour.currency || 'USD', guests: Number(formData.guests) });
     } catch (error) {
-      setErrorText(language === 'ge' ? copy.genericError : (error.message || copy.genericError));
+      setErrorText(language !== 'en' ? copy.genericError : (error.message || copy.genericError));
     } finally {
       window.clearTimeout(timeoutId);
       setIsSubmitting(false);
@@ -196,7 +197,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.name ? 'booking-name-error' : undefined}
                     required
                   />
-                  {fieldErrors.name && <span id="booking-name-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სახელი.' : fieldErrors.name}</span>}
+                  {fieldErrors.name && <span id="booking-name-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სახელი.' : language === 'ar' ? 'تحقق من الاسم' : fieldErrors.name}</span>}
                 </div>
 
                 <div className="form-group">
@@ -212,7 +213,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.email ? 'booking-email-error' : undefined}
                     required
                   />
-                  {fieldErrors.email && <span id="booking-email-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ელფოსტის მისამართი.' : fieldErrors.email}</span>}
+                  {fieldErrors.email && <span id="booking-email-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ელფოსტის მისამართი.' : language === 'ar' ? 'تحقق من البريد الإلكتروني' : fieldErrors.email}</span>}
                 </div>
               </div>
 
@@ -230,7 +231,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.phone ? 'booking-phone-error' : undefined}
                     required
                   />
-                  {fieldErrors.phone && <span id="booking-phone-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ტელეფონის ნომერი.' : fieldErrors.phone}</span>}
+                  {fieldErrors.phone && <span id="booking-phone-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ტელეფონის ნომერი.' : language === 'ar' ? 'تحقق من رقم الهاتف' : fieldErrors.phone}</span>}
                 </div>
 
                 <div className="form-group">
@@ -246,7 +247,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-invalid={fieldErrors.date ? 'true' : undefined}
                     aria-describedby={fieldErrors.date ? 'booking-date-error' : undefined}
                   />
-                  {fieldErrors.date && <span id="booking-date-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სასურველი თარიღი.' : fieldErrors.date}</span>}
+                  {fieldErrors.date && <span id="booking-date-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სასურველი თარიღი.' : language === 'ar' ? 'تحقق من التاريخ' : fieldErrors.date}</span>}
                 </div>
               </div>
 
@@ -255,7 +256,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                 <div className="guests-selector">
                   <button
                     disabled={formData.guests === minimum}
-                    aria-label={language === 'ge' ? 'სტუმრის გამოკლება' : 'Remove guest'}
+                    aria-label={language === 'ar' ? 'إنقاص العدد' : language === 'ge' ? 'სტუმრის გამოკლება' : 'Remove guest'}
                     type="button"
                     onClick={() =>
                       setFormData((prev) => ({
@@ -281,7 +282,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                   />
                   <button
                     disabled={formData.guests === maximum}
-                    aria-label={language === 'ge' ? 'სტუმრის დამატება' : 'Add guest'}
+                    aria-label={language === 'ar' ? 'زيادة العدد' : language === 'ge' ? 'სტუმრის დამატება' : 'Add guest'}
                     type="button"
                     onClick={() =>
                       setFormData((prev) => ({
@@ -294,7 +295,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     +
                   </button>
                 </div>
-                {fieldErrors.guests && <span id="booking-guests-error" className="booking-error">{language === 'ge' ? 'სტუმრების რაოდენობა უნდა იყოს 1-დან 20-მდე.' : fieldErrors.guests}</span>}
+                {fieldErrors.guests && <span id="booking-guests-error" className="booking-error">{language === 'ge' ? 'სტუმრების რაოდენობა უნდა იყოს 1-დან 20-მდე.' : language === 'ar' ? 'تحقق من عدد المسافرين' : fieldErrors.guests}</span>}
               </div>
 
               <div className="form-group">
@@ -309,7 +310,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                   aria-invalid={fieldErrors.message ? 'true' : undefined}
                   aria-describedby={fieldErrors.message ? 'booking-message-error' : undefined}
                 ></textarea>
-                {fieldErrors.message && <span id="booking-message-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ დამატებითი მოთხოვნა.' : fieldErrors.message}</span>}
+                {fieldErrors.message && <span id="booking-message-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ დამატებითი მოთხოვნა.' : language === 'ar' ? 'تحقق من الرسالة' : fieldErrors.message}</span>}
               </div>
 
               <div className="request-total" aria-live="polite">

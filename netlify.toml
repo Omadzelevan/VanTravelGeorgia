@@ -13,6 +13,13 @@
   force = true
 
 [[redirects]]
+  from = "/"
+  query = {lang = "ar"}
+  to = "/home-ar.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/admin"
   to = "/app.html"
   status = 200

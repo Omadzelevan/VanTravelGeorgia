@@ -1,3 +1,4 @@
+import { ModelButton } from "./Explore";
 import { Film } from "./DestinationFilms";
 import { smallPhoto } from "../../data/destinations";
 import { trackAnalyticsEvent } from '../../utils/analytics';
@@ -39,8 +40,8 @@ export default function TourDetail() {
     if (tour?.id) trackAnalyticsEvent('view_item', { tour_id: String(tour.id) });
   }, [tour?.id]);
 
-  if (!tour && loading) return <div className="tour-not-found" role="status">{language === "ge" ? "იტვირთება…" : "Loading tour…"}</div>;
-  if (!tour && error) return <main className="notice"><p role="alert">{language === 'ge' ? 'ტურის ჩატვირთვა ვერ მოხერხდა.' : 'We could not load this tour.'}</p><a href="/#contact">{t.home.contactUs}</a></main>;
+  if (!tour && loading) return <div className="tour-not-found" role="status">{language === 'ar' ? 'جارٍ تحميل الجولة…' : language === "ge" ? "იტვირთება…" : "Loading tour…"}</div>;
+  if (!tour && error) return <main className="notice"><p role="alert">{language === 'ar' ? 'تعذّر تحميل الجولة.' : language === 'ge' ? 'ტურის ჩატვირთვა ვერ მოხერხდა.' : 'We could not load this tour.'}</p><a href="/#contact">{t.home.contactUs}</a></main>;
   if (!tour) {
     return (
       <div className="tour-not-found">
@@ -75,7 +76,7 @@ export default function TourDetail() {
 
   return (
     <div className="tour-detail">
-      <nav className="crumb" aria-label={language === "ge" ? "ნავიგაცია" : "Breadcrumb"}><a href={language === "ge" ? "/?lang=ka" : "/"}>{t.nav.home}</a> / <span aria-current="page">{tour.title}</span></nav>
+      <nav className="crumb" aria-label={language === 'ar' ? 'مسار التنقل' : language === "ge" ? "ნავიგაცია" : "Breadcrumb"}><a href={language === 'ar' ? '/?lang=ar' : language === "ge" ? "/?lang=ka" : "/"}>{t.nav.home}</a> / <span aria-current="page">{tour.title}</span></nav>
       <Seo
         title={`${tour.seoTitle || tour.title} | VanTravelGeorgia`}
         description={tour.seoDescription || tour.description}
@@ -99,7 +100,7 @@ export default function TourDetail() {
           }, {
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: t.nav.home, item: (import.meta.env.VITE_SITE_URL || window.location.origin) + (language === "ge" ? "/?lang=ka" : "/") },
+              { "@type": "ListItem", position: 1, name: t.nav.home, item: (import.meta.env.VITE_SITE_URL || window.location.origin) + (language === 'ar' ? '/?lang=ar' : language === "ge" ? "/?lang=ka" : "/") },
               { "@type": "ListItem", position: 2, name: tour.title }
             ]
           }]
@@ -134,7 +135,7 @@ export default function TourDetail() {
           </button>
           <div className="tour-detail-hero-content">
             <span className="tour-category-badge">{t.tours.filters[tour.category] || tour.category}</span>
-            {tour.demo && <strong className="sample-label">{language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</strong>}
+            {tour.demo && <strong className="sample-label">{language === 'ar' ? 'جولة تجريبية' : language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</strong>}
             <h1>{tour.title}</h1>
             <div className="tour-meta">
               <span>📍 {tour.location}</span>
@@ -150,7 +151,7 @@ export default function TourDetail() {
               type="button"
               className="hero-gallery-nav"
               onClick={handlePrevImage}
-              aria-label={language === "ge" ? "წინა ფოტო" : "Previous image"}
+              aria-label={language === 'ar' ? 'الصورة السابقة' : language === "ge" ? "წინა ფოტო" : "Previous image"}
             >
               ←
             </button>
@@ -163,7 +164,7 @@ export default function TourDetail() {
                     index === currentImageIndex ? "active" : ""
                   }`}
                   onClick={() => setActiveImageIndex(index)}
-                  aria-label={`${language === "ge" ? "ფოტო" : "Show image"} ${index + 1}`}
+                  aria-label={`${language === 'ar' ? 'عرض الصورة' : language === "ge" ? "ფოტო" : "Show image"} ${index + 1}`}
                 >
                   <img
                     src={smallPhoto(img)}
@@ -181,7 +182,7 @@ export default function TourDetail() {
               type="button"
               className="hero-gallery-nav"
               onClick={handleNextImage}
-              aria-label={language === "ge" ? "შემდეგი ფოტო" : "Next image"}
+              aria-label={language === 'ar' ? 'الصورة التالية' : language === "ge" ? "შემდეგი ფოტო" : "Next image"}
             >
               →
             </button>
@@ -196,6 +197,7 @@ export default function TourDetail() {
           <section className="tour-section">
             <h2>{t.tours.detail.about}</h2>
             <p>{tour.description}</p>
+            {(/ushguli|svaneti|სვანეთ|უშგულ|سفانيتي|أوشغولي/i.test([tour.title,tour.location,tour.image,...(tour.gallery || [])].join(' '))) && <ModelButton />}
           </section>
 
           {/* Highlights */}
@@ -246,7 +248,7 @@ export default function TourDetail() {
           {tour.excluded?.length > 0 && <section className="tour-section"><h2>{t.tours.detail.excluded}</h2><ul>{tour.excluded.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}
           {tour.weatherPlan && <section className="tour-section"><h2>{t.tours.detail.weatherPlan}</h2><p>{tour.weatherPlan}</p></section>}
           {tour.videoUrl && <section className="tour-section"><h2>{t.tours.detail.video}</h2><Film key={tour.videoUrl} videoUrl={tour.videoUrl} title={tour.title} poster={tour.image} /></section>}
-          {(settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']) && <section className="tour-section"><h2>{t.tours.detail.cancellationPolicy}</h2><p className="policy-copy">{settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']}</p></section>}
+          {(((language === 'ar' && settings.cancellationPolicyAr) || settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy'])) && <section className="tour-section"><h2>{t.tours.detail.cancellationPolicy}</h2><p className="policy-copy">{((language === 'ar' && settings.cancellationPolicyAr) || settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy'])}</p></section>}
 
           {/* Gallery */}
           <section className="tour-section">

@@ -13,14 +13,14 @@ export default function Testimonials({ onFeedback }) {
         {reviews.length === 0 ? <p className="testimonials-empty">{t.testimonials.empty}</p> : <div className="reviews-grid">
           {reviews.map((review) => <article className="testimonial-card" key={review._id}>
             <div className="testimonial-header"><div className="testimonial-avatar" aria-hidden="true">{review.displayName?.charAt(0)}</div><div className="testimonial-info"><h3>{review.displayName}</h3>{review.location && <p className="testimonial-location">{review.location}</p>}</div></div>
-            <p className="testimonial-rating" aria-label={language === 'ge' ? `${review.rating} ვარსკვლავი 5-დან` : `${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}</p>
+            <p className="testimonial-rating" aria-label={language === 'ar' ? `${review.rating} نجوم` : language === 'ge' ? `${review.rating} ვარსკვლავი 5-დან` : `${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}</p>
             <p className="testimonial-text">{review.body}</p>
-            {review.response && <p className="review-response"><strong>{language === 'ge' ? 'პასუხი:' : 'Response:'}</strong> {review.response}</p>}
-            <a className="review-source" href={review.sourceUrl} target="_blank" rel="noreferrer">{language === 'ge' ? 'წყაროს ნახვა' : 'View original review'}</a>
+            {review.response && <p className="review-response"><strong>{language === 'ar' ? 'الرد:' : language === 'ge' ? 'პასუხი:' : 'Response:'}</strong> {review.response}</p>}
+            <a className="review-source" href={review.sourceUrl} target="_blank" rel="noreferrer">{language === 'ar' ? 'عرض التقييم الأصلي' : language === 'ge' ? 'წყაროს ნახვა' : 'View original review'}</a>
           </article>)}
         </div>}
         <button className="leave-feedback" type="button" onClick={onFeedback}>
-          {language === 'ge' ? 'დაგვიტოვეთ შეფასება' : 'Leave feedback'} →
+          {language === 'ar' ? 'شارك تجربتك' : language === 'ge' ? 'დაგვიტოვეთ შეფასება' : 'Leave feedback'} →
         </button>
       </div>
     </section>

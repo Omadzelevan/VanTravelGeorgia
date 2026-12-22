@@ -1,3 +1,4 @@
+import { Explore } from "./Explore";
 import { useState } from "react";
 import ToursCard from "./TourCard";
 import TourFilters from "./TourFilters";
@@ -27,17 +28,18 @@ export default function TourGallery() {
   };
 
   return (
+    <>
     <section className="tour-gallery" id="tours">
       <h2>{t.tours.title}</h2>
       {tours.length > 0 && <>
-        <input className="route-search" type="search" aria-label={ka ? "ტურის ძიება" : "Search tours"}
-          placeholder={ka ? "ტური ან ადგილი" : "Search by tour or destination"} value={query} onChange={event => setQuery(event.target.value)} />
+        <input className="route-search" type="search" aria-label={language === 'ar' ? 'البحث عن جولة' : ka ? "ტურის ძიება" : "Search tours"}
+          placeholder={language === 'ar' ? 'ابحث عن جولة أو وجهة' : ka ? "ტური ან ადგილი" : "Search by tour or destination"} value={query} onChange={event => setQuery(event.target.value)} />
       <TourFilters activeFilter={filter} setFilter={setFilter} categories={[...new Set(tours.map((tour) => tour.category).filter(Boolean))]} />
       </>}
       {!filteredTours.length && <p role="status" className="notice">
-        {loading ? (ka ? "იტვირთება…" : "Loading…") : error ? (ka ? "ტურების ჩატვირთვა ვერ მოხერხდა." : "Tours could not be loaded.") :
-        tours.length ? (ka ? "ტური ვერ მოიძებნა." : "No matches. Try another destination or category.") :
-        (ka ? "ამჟამად ტურები არ არის." : "No tours are listed right now.")} <a href="#contact">{t.home.contactUs}</a>
+        {loading ? (language === 'ar' ? 'جارٍ التحميل…' : ka ? "იტვირთება…" : "Loading…") : error ? (language === 'ar' ? 'تعذر تحميل الجولات.' : ka ? "ტურების ჩატვირთვა ვერ მოხერხდა." : "Tours could not be loaded.") :
+        tours.length ? (language === 'ar' ? 'لا توجد نتائج. جرّب وجهة أو فئة أخرى.' : ka ? "ტური ვერ მოიძებნა." : "No matches. Try another destination or category.") :
+        (language === 'ar' ? 'لا توجد جولات متاحة حاليًا.' : ka ? "ამჟამად ტურები არ არის." : "No tours are listed right now.")} <a href="#contact">{t.home.contactUs}</a>
       </p>}
       <div className="tour-grid">
         {filteredTours.map((tour) => (
@@ -59,5 +61,7 @@ export default function TourGallery() {
         />
       )}
     </section>
+    <Explore tours={tours} />
+    </>
   );
 }

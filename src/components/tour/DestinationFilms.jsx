@@ -18,7 +18,7 @@ export function Film({ videoUrl, poster, title }) {
   const [playing, setPlaying] = useState(false);
   const id = youtubeId(videoUrl);
   const ka = language === 'ge';
-  const label = ka ? 'ვიდეოს დაკვრა' : 'Play video';
+  const label = language === 'ar' ? 'تشغيل الفيديو' : ka ? 'ვიდეოს დაკვრა' : 'Play video';
   if (!id) return <a href={videoUrl} target="_blank" rel="noreferrer">{t.tours.detail.watchVideo}</a>;
   return <div className="film">
     {playing ? <iframe title={title} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`}
@@ -28,7 +28,7 @@ export function Film({ videoUrl, poster, title }) {
         <span aria-hidden="true">▶</span>
         <strong>{title}</strong>
       </button>}
-    <a href={videoUrl} target="_blank" rel="noreferrer">{ka ? 'ნახვა YouTube-ზე' : 'Watch on YouTube'} ↗</a>
+    <a href={videoUrl} target="_blank" rel="noreferrer">{language === 'ar' ? 'مشاهدة على يوتيوب' : ka ? 'ნახვა YouTube-ზე' : 'Watch on YouTube'} ↗</a>
   </div>;
 }
 
@@ -36,9 +36,9 @@ export default function DestinationFilms() {
   const { language } = useLanguage();
   const [current, setCurrent] = useState(destinations[3]);
   const ka = language === 'ge';
-  const name = place => ka ? place.ge : place.name;
+  const name = place => language === 'ar' ? place.ar : ka ? place.ge : place.name;
   return <section className="films" aria-labelledby="films-title">
-    <h2 id="films-title">{ka ? 'საქართველო ვიდეოებში' : 'Georgia on film'}</h2>
+    <h2 id="films-title">{language === 'ar' ? 'جورجيا بالفيديو' : ka ? 'საქართველო ვიდეოებში' : 'Georgia on film'}</h2>
     <div className="film-layout">
       <Film key={current.videoUrl} title={name(current)} poster={current.gallery[0]} videoUrl={current.videoUrl} />
       <div className="film-list">

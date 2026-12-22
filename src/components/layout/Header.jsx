@@ -146,6 +146,7 @@ export default function Header() {
   const languageOptions = [
     { value: "en", label: "EN", flag: "🇬🇧" },
     { value: "ge", label: "GE", flag: "🇬🇪" },
+    { value: "ar", label: "العربية", flag: "" },
   ];
   const selectedLanguage =
     languageOptions.find((option) => option.value === language) ||
@@ -230,7 +231,7 @@ export default function Header() {
           <button
             className={`burger ${menuOpen ? "active" : ""}`}
             onClick={handleBurgerClick}
-            aria-label={language === "ge" ? "მენიუ" : "Toggle mobile menu"}
+            aria-label={language === 'ar' ? 'القائمة' : language === "ge" ? "მენიუ" : "Toggle mobile menu"}
             aria-expanded={menuOpen}
           >
             <span className="burger-line"></span>

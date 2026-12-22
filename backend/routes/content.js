@@ -34,7 +34,7 @@ function validationErrors(item) {
   }
   if (item.kind === 'review' && item.consentConfirmed != null && typeof item.consentConfirmed !== 'boolean') errors.push('Check customer consent');
   if (!['post', 'review'].includes(item.kind)) errors.push('Choose a post or review');
-  if (!['en', 'ge'].includes(item.language)) errors.push('Choose English or Georgian');
+  if (!['en', 'ge', 'ar'].includes(item.language)) errors.push('Choose English, Georgian or Arabic');
   if (!['draft', 'published', 'hidden'].includes(item.status)) errors.push('Invalid publication status');
   if (item.kind === 'post') {
     if (!item.title?.trim() || !item.slug?.trim() || !item.body?.trim()) errors.push('Posts need a title, slug and text');
@@ -119,7 +119,7 @@ router.get('/posts', async (_req, res, next) => {
 router.get('/posts/:slug', async (req, res, next) => {
   try {
     if (ContentItem.db.readyState !== 1) return res.status(503).json({ success: false, message: 'Content is temporarily unavailable' });
-    const language = req.query.language === 'ge' ? 'ge' : 'en';
+    const language = ['ge', 'ar'].includes(req.query.language) ? req.query.language : 'en';
     const post = await ContentItem.findOne({ kind: 'post', status: 'published', language, slug: String(req.params.slug).toLowerCase() }).lean();
     if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
     res.json({ success: true, post });

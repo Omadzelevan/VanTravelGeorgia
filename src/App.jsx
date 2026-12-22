@@ -34,7 +34,8 @@ function HomePage() {
     name?.focus({ preventScroll: true });
     name?.scrollIntoView({ block: "center" });
   }
-  const ka = useLanguage().language === "ge";
+  const { language } = useLanguage();
+  const ka = language === "ge";
   const settings = useSiteSettings();
   const businessJsonLd = useMemo(() => {
 
@@ -53,8 +54,8 @@ function HomePage() {
   return (
     <>
       <Seo
-        title={ka ? "ინდივიდუალური ტურები საქართველოში | VanTravelGeorgia" : "Private Tours in Georgia | VanTravelGeorgia"}
-        description={ka ? "აირჩიეთ ტური საქართველოში და მოითხოვეთ სასურველი თარიღი. ჩვენი გუნდი შეამოწმებს ხელმისაწვდომობას." : "Browse private tours in Georgia, compare itineraries and request dates for your group. Our team checks availability before confirming."}
+        title={language === "ar" ? "جولات خاصة في جورجيا | VanTravelGeorgia" : ka ? "ინდივიდუალური ტურები საქართველოში | VanTravelGeorgia" : "Private Tours in Georgia | VanTravelGeorgia"}
+        description={language === "ar" ? "استكشف مسارات جورجيا واطلب موعدًا لجولتك الخاصة." : ka ? "აირჩიეთ ტური საქართველოში და მოითხოვეთ სასურველი თარიღი. ჩვენი გუნდი შეამოწმებს ხელმისაწვდომობას." : "Browse private tours in Georgia, compare itineraries and request dates for your group. Our team checks availability before confirming."}
         path="/"
         image={settings.bannerImage || "/images/gergeti-1920.webp"}
         jsonLd={businessJsonLd}

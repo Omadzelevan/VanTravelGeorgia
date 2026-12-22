@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const contentItemSchema = new mongoose.Schema({
   kind: { type: String, enum: ['post', 'review'], required: true, index: true },
   slug: { type: String, trim: true, lowercase: true, maxlength: 140, default: '' },
-  language: { type: String, enum: ['en', 'ge'], default: 'en' },
+  language: { type: String, enum: ['en', 'ge', 'ar'], default: 'en' },
   title: { type: String, trim: true, maxlength: 160, default: '' },
   excerpt: { type: String, trim: true, maxlength: 500, default: '' },
   body: { type: String, maxlength: 20000, default: '' },

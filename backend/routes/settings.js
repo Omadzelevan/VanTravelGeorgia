@@ -4,14 +4,14 @@ import { requireAdminRole } from '../middleware/auth.js';
 import { auditAdminAction } from '../middleware/auditAdminAction.js';
 
 const router = express.Router();
-const fields = ['phone', 'email', 'whatsapp', 'address', 'facebook', 'instagram', 'businessHours', 'businessHoursGe', 'currency', 'bannerTitle', 'bannerTitleGe', 'bannerImage', 'cancellationPolicy', 'cancellationPolicyGe', 'privacyPolicy', 'privacyPolicyGe', 'termsOfService', 'termsOfServiceGe'];
+const fields = ['phone', 'email', 'whatsapp', 'address', 'facebook', 'instagram', 'businessHours', 'businessHoursGe', 'businessHoursAr', 'currency', 'bannerTitle', 'bannerTitleGe', 'bannerTitleAr', 'bannerImage', 'cancellationPolicy', 'cancellationPolicyGe', 'cancellationPolicyAr', 'privacyPolicy', 'privacyPolicyGe', 'privacyPolicyAr', 'termsOfService', 'termsOfServiceGe', 'termsOfServiceAr'];
 const pick = (body = {}) => Object.fromEntries(fields.filter((key) => key in body).map((key) => [key, body[key]]));
 const envDefaults = () => ({
   phone: process.env.PUBLIC_CONTACT_PHONE || '', email: process.env.PUBLIC_CONTACT_EMAIL || '',
   whatsapp: process.env.PUBLIC_WHATSAPP_URL || '', address: process.env.PUBLIC_CONTACT_ADDRESS || '',
   facebook: process.env.PUBLIC_FACEBOOK_URL || '', instagram: process.env.PUBLIC_INSTAGRAM_URL || '',
-  businessHours: process.env.PUBLIC_BUSINESS_HOURS || '', businessHoursGe: process.env.PUBLIC_BUSINESS_HOURS_GE || '', currency: process.env.DEFAULT_CURRENCY || 'USD',
-  bannerTitle: '', bannerTitleGe: '', bannerImage: '', cancellationPolicy: '', cancellationPolicyGe: '', privacyPolicy: '', privacyPolicyGe: '', termsOfService: '', termsOfServiceGe: ''
+  businessHours: process.env.PUBLIC_BUSINESS_HOURS || '', businessHoursGe: process.env.PUBLIC_BUSINESS_HOURS_GE || '', businessHoursAr: process.env.PUBLIC_BUSINESS_HOURS_AR || '', currency: process.env.DEFAULT_CURRENCY || 'USD',
+  bannerTitle: '', bannerTitleGe: '', bannerTitleAr: '', bannerImage: '', cancellationPolicy: '', cancellationPolicyGe: '', cancellationPolicyAr: '', privacyPolicy: '', privacyPolicyGe: '', privacyPolicyAr: '', termsOfService: '', termsOfServiceGe: '', termsOfServiceAr: ''
 });
 
 function validate(settings) {

@@ -30,16 +30,16 @@ export default function Seo({
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
     const base = SITE_URL.replace(/\/$/, '') + normalizedPath;
     const bilingual = !noindex && !path.startsWith('/blog/');
-    const canonicalUrl = base + (language === 'ge' ? '?lang=ka' : '');
-    const links = bilingual ? ['en', 'ka', 'x-default'].map(locale => {
+    const canonicalUrl = base + (language === 'ar' ? '?lang=ar' : language === 'ge' ? '?lang=ka' : '');
+    const links = bilingual ? ['en', 'ka', 'ar', 'x-default'].map(locale => {
       const link = document.createElement('link');
       link.rel = 'alternate';
       link.hreflang = locale;
-      link.href = base + (locale === 'ka' ? '?lang=ka' : '');
+      link.href = base + (locale === 'ar' ? '?lang=ar' : locale === 'ka' ? '?lang=ka' : '');
       document.head.appendChild(link);
       return link;
     }) : [];
-    upsertMeta('meta[property="og:locale"]', {property:'og:locale', content: language === 'ge' ? 'ka_GE' : 'en_US'});
+    upsertMeta('meta[property="og:locale"]', {property:'og:locale', content: language === 'ar' ? 'ar_SA' : language === 'ge' ? 'ka_GE' : 'en_US'});
     const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
     const robotsContent = noindex ? "noindex, nofollow" : "index, follow";
 

@@ -35,7 +35,7 @@ export default function ToursCard({
 
   return (
     <article className="tour-card">
-      <Link to={`/tour/${id}`} className="tour-card-link" aria-label={`${title} — ${language === 'ge' ? 'დეტალები' : 'details'}`}>
+      <Link to={`/tour/${id}${language === 'ar' ? '?lang=ar' : ''}`} className="tour-card-link" aria-label={`${title} — ${language === 'ar' ? 'التفاصيل' : language === 'ge' ? 'დეტალები' : 'details'}`}>
       <div className="tour-image">
         <div className="tour-image-slides" aria-hidden="true">
           <img src={smallPhoto(image)} srcSet={buildPexelsSrcSet(image)} sizes="(max-width: 768px) 100vw, 33vw"
@@ -44,7 +44,7 @@ export default function ToursCard({
         </div>
       </div>
       <div className="tour-info">
-        {demo && <span className="sample-label">{language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</span>}
+        {demo && <span className="sample-label">{language === 'ar' ? 'جولة تجريبية' : language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</span>}
         <h3>{title}</h3>
         <p className="tour-location">{location}</p>
         <div className="tour-footer">
@@ -55,9 +55,9 @@ export default function ToursCard({
       </Link>
       <div className="tour-overlay">
         <button type="button" className="quick-book-btn" onClick={handleQuickBook}>
-          {language === 'ge' ? 'ტურის მოთხოვნა' : 'Request tour'}
+          {language === 'ar' ? 'طلب جولة' : language === 'ge' ? 'ტურის მოთხოვნა' : 'Request tour'}
         </button>
-        <Link to={`/tour/${id}`} className="view-details">{language === 'ge' ? 'დეტალების ნახვა' : 'View details'} →</Link>
+        <Link to={`/tour/${id}${language === 'ar' ? '?lang=ar' : ''}`} className="view-details">{language === 'ar' ? 'عرض التفاصيل' : language === 'ge' ? 'დეტალების ნახვა' : 'View details'} →</Link>
       </div>
     </article>
   );

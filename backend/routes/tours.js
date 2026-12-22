@@ -6,7 +6,7 @@ import { auditAdminAction } from '../middleware/auditAdminAction.js';
 import { getPublishedTours, getTourById, toursCatalog } from '../utils/toursCatalog.js';
 
 const router = express.Router();
-const editableFields = ['title', 'titleGe', 'location', 'locationGe', 'duration', 'durationGe', 'pickupLocation', 'pickupLocationGe', 'groupSizeMin', 'groupSizeMax', 'difficulty', 'weatherPlan', 'weatherPlanGe', 'price', 'currency', 'category', 'image', 'imageAlt', 'imageAltGe', 'videoUrl', 'description', 'descriptionGe', 'highlights', 'highlightsGe', 'included', 'includedGe', 'excluded', 'excludedGe', 'itinerary', 'itineraryGe', 'gallery', 'seoTitle', 'seoTitleGe', 'seoDescription', 'seoDescriptionGe', 'published'];
+const editableFields = ['title', 'titleGe', 'titleAr', 'location', 'locationGe', 'locationAr', 'duration', 'durationGe', 'durationAr', 'pickupLocation', 'pickupLocationGe', 'pickupLocationAr', 'groupSizeMin', 'groupSizeMax', 'difficulty', 'weatherPlan', 'weatherPlanGe', 'weatherPlanAr', 'price', 'currency', 'category', 'image', 'imageAlt', 'imageAltGe', 'imageAltAr', 'videoUrl', 'description', 'descriptionGe', 'descriptionAr', 'highlights', 'highlightsGe', 'highlightsAr', 'included', 'includedGe', 'includedAr', 'excluded', 'excludedGe', 'excludedAr', 'itinerary', 'itineraryGe', 'itineraryAr', 'gallery', 'seoTitle', 'seoTitleGe', 'seoTitleAr', 'seoDescription', 'seoDescriptionGe', 'seoDescriptionAr', 'published'];
 
 function pickTourFields(body = {}) {
   return Object.fromEntries(editableFields.filter((key) => key in body).map((key) => [key, body[key]]));
@@ -20,7 +20,7 @@ function validateTour(data) {
   if (!Number.isFinite(Number(data.price)) || Number(data.price) < 0) errors.push('price must be zero or greater');
   if (!['mountain', 'wine', 'sea', 'culture', 'city', 'other'].includes(data.category)) errors.push('category is invalid');
   if (data.currency && !['USD', 'GEL', 'EUR'].includes(data.currency)) errors.push('currency must be USD, GEL or EUR');
-  for (const key of ['gallery', 'highlights', 'highlightsGe', 'included', 'includedGe', 'excluded', 'excludedGe', 'itinerary', 'itineraryGe']) {
+  for (const key of ['gallery', 'highlights', 'highlightsGe', 'highlightsAr', 'included', 'includedGe', 'includedAr', 'excluded', 'excludedGe', 'excludedAr', 'itinerary', 'itineraryGe', 'itineraryAr']) {
     if (data[key] !== undefined && !Array.isArray(data[key])) errors.push(`${key} must be a list`);
   }
   if (data.groupSizeMin != null && (!Number.isInteger(Number(data.groupSizeMin)) || Number(data.groupSizeMin) < 1 || Number(data.groupSizeMin) > 20)) errors.push('Minimum group size must be between 1 and 20');
@@ -91,13 +91,13 @@ router.put('/manage/:id', requireAdminRole('admin', 'editor'), auditAdminAction(
 });
 
 router.get('/', async (req, res, next) => {
-  try { res.json({ success: true, tours: await getPublishedTours(req.query.language === 'ge' ? 'ge' : 'en') }); }
+  try { res.json({ success: true, tours: await getPublishedTours(['ge', 'ar'].includes(req.query.language) ? req.query.language : 'en') }); }
   catch (error) { next(error); }
 });
 
 router.get('/:id', async (req, res, next) => {
   try {
-    const tour = await getTourById(req.params.id, req.query.language === 'ge' ? 'ge' : 'en');
+    const tour = await getTourById(req.params.id, ['ge', 'ar'].includes(req.query.language) ? req.query.language : 'en');
     if (!tour) return res.status(404).json({ success: false, message: 'Tour not found' });
     res.json({ success: true, tour });
   } catch (error) { next(error); }
