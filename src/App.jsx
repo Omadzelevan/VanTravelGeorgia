@@ -91,11 +91,42 @@ function ScrollToTop() {
   return null;
 }
 
+function ScrollReveal() {
+  const location = useLocation();
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.querySelector('.App');
+    if (!root) return;
+    const seen = new WeakSet();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .08, rootMargin: '0px 0px -30px 0px' });
+    const scan = () => {
+      root.querySelectorAll('.tour-card,.atlas-info,.atlas-stage,.film,.guide > div,.testimonials-header,.contact-content,.contact-form-wrapper,.blog-card,.tour-section').forEach(node => {
+        if (seen.has(node)) return;
+        seen.add(node);
+        node.classList.add('scroll-reveal');
+        observer.observe(node);
+      });
+    };
+    scan();
+    root.classList.add('motion-ready');
+    const mutations = new MutationObserver(scan);
+    mutations.observe(root, { childList: true, subtree: true });
+    return () => { mutations.disconnect(); observer.disconnect(); root.classList.remove('motion-ready'); };
+  }, [location.pathname]);
+  return null;
+}
+
 function App() {
   return (
     <LanguageProvider>
       <SiteSettingsProvider>
         <ScrollToTop />
+        <ScrollReveal />
         <div className="App" onClick={trackContactClick}>
           <Header />
           <AnalyticsConsent />

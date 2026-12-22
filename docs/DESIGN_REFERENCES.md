@@ -4,14 +4,18 @@ Research for `experiment/design-refresh`. These are visual and structural refere
 
 | Repository | Useful pattern | Applied here |
 | --- | --- | --- |
-| [Travello](https://github.com/hakangokdev/travello) | Destination-led travel landing page and responsive booking entry | Cinematic destination image alongside a clear route action |
-| [Globetrotter](https://github.com/pavich5/Travel-Agency) | Searchable offers, trip details and consistent shared styles | Featured first route, clear catalog search and price hierarchy |
-| [Remarque](https://github.com/williamzujkowski/remarque) | Typography-first editorial tokens | A single type, color and spacing rhythm across public pages |
+| [Travello](https://github.com/hakangokdev/travello) | Destination-led travel landing page and responsive booking entry | Kept the destination video and prominent route action |
+| [Globetrotter](https://github.com/pavich5/Travel-Agency) | Searchable offers and trip details | Kept searchable cards and clear price hierarchy |
+| [Remarque](https://github.com/williamzujkowski/remarque) | Typography-first editorial tokens | Kept consistent type and spacing tokens |
 | [shadcn/ui](https://github.com/shadcn-ui/ui) | Composable components with accessible interaction states | Preserved native links, buttons, dialogs and visible focus |
-| [React Bits](https://github.com/DavidHDev/react-bits) | Selective motion and interactive accents | Kept existing destination motion; avoided adding animation dependencies |
+| [React Bits](https://github.com/DavidHDev/react-bits) | Selective motion and interactive accents | Wrote lightweight scroll reveals with no new dependency |
+| [midnight-lite](https://github.com/vilqor/midnight-lite) | Floating dark navigation and soft lighting | Dark translucent navigation and soft background light |
+| [Lumen](https://github.com/MiddleSugar7000/lumen-saas-landing-page-template) | Cinematic scroll transitions | Restrained scroll entrances without its GSAP stack |
 
-## Art direction
+## Current art direction
 
-An alpine field guide: warm paper, dark evergreen, restrained terracotta, large editorial headings, sharp photo frames and quiet controls. The home hero is a split composition on wide screens and cinematic full-bleed on phones. The first tour is featured, followed by a two-column catalog. Dark mode uses the same hierarchy with accessible light text. Georgian and Arabic retain distinct line wrapping and RTL layout.
+The first alpine field guide experiment was rejected. The current prototype uses Leonardo.Ai's [public brand description](https://leonardo.ai/news/leonardo-ai-yours-to-create) and [design study](https://opendesign.cc/en/sites/leonardo-ai) as references for expressive type, immersive photography, violet light, rounded cards and restrained motion. [midnight-lite](https://github.com/vilqor/midnight-lite) informed the floating dark navigation treatment; [React Bits](https://github.com/DavidHDev/react-bits) and [Lumen](https://github.com/MiddleSugar7000/lumen-saas-landing-page-template) informed motion restraint. The code and visuals remain original to this project. Existing tour information, travel photography and 3D scenes remain the content.
+
+The hero title reveals in a writing-like sweep. Catalog and supporting blocks enter on scroll using IntersectionObserver. Reduced-motion users receive static content. Georgian, English and Arabic retain their existing content and RTL behavior.
 
 The redesign reuses project imagery, video, 3D models and business logic. Before a production release, review the complete public site on physical phones and with keyboard and screen reader.

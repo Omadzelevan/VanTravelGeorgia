@@ -6,7 +6,7 @@ import App from "./App.jsx";
 import "./styles/theme.css";
 import "./styles/atlas.css";
 import "./styles/journey.css";
-import "./styles/design-experiment.css";
+import "./styles/leonardo-direction.css";
 
 const container = document.getElementById("root");
 const app = <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>;

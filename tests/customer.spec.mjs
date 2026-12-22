@@ -69,6 +69,7 @@ test('Georgian mobile navigation and policies', async ({page})=>{
 
 test('blog footer fills the width and night mode persists', async ({page}) => {
   await page.emulateMedia({colorScheme:'light'});
+  await page.addInitScript(() => { if (!localStorage.getItem('vtg-theme')) localStorage.setItem('vtg-theme', 'light'); });
   for (const width of [390,1360]) {
     await page.setViewportSize({width,height:1100});
     await page.goto('/blog');
