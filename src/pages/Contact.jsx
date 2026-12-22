@@ -222,6 +222,7 @@ export default function Contact({ subject, setSubject }) {
               <select
                 id="subject"
                 name="subject"
+                className="topic-select"
                 value={subject}
                 onChange={event => setSubject(event.target.value)}
                 required
