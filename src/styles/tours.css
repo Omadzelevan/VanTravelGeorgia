@@ -238,6 +238,21 @@
   );
 }
 
+.tour-3d-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: .2rem .55rem;
+  margin-bottom: .65rem;
+  border: 1px solid rgba(255, 206, 129, .62);
+  border-radius: 999px;
+  color: #9a6c22;
+  background: rgba(255, 206, 129, .14);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
 .tour-info h3 {
   font-size: 2rem;
   margin-bottom: 1rem;

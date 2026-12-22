@@ -48,6 +48,7 @@ export default function ToursCard({
         </div>
       </div>
       <div className="tour-info">
+        <span className="tour-3d-badge" aria-label={language === 'ar' ? 'تجربة ثلاثية الأبعاد متاحة' : language === 'ge' ? '3D გამოცდილება ხელმისაწვდომია' : '3D experience available'}>3D</span>
         {demo && <span className="sample-label">{language === 'ar' ? 'جولة تجريبية' : language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</span>}
         <h3>{title}</h3>
         <p className="tour-location">{location}</p>
