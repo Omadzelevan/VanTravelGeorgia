@@ -190,7 +190,18 @@ function water(root,sea){
   const p=surface.attributes.position
   for(let i=0;i<p.count;i++)p.setZ(i,.27*Math.sin(i*327.32)+.21*Math.cos(i*55.11))
   surface.computeVertexNormals()
-  const mesh=new THREE.Mesh(surface,new THREE.MeshStandardMaterial({color:sea?0x186989:0x387571,metalness:.48,roughness:.27}))
+  const waveTime={value:0}
+  const material=new THREE.MeshStandardMaterial({color:sea?0x186989:0x387571,metalness:.48,roughness:.27})
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.uWaveTime=waveTime
+    shader.vertexShader='uniform float uWaveTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      float waveA=sin(position.x*.035+uWaveTime*.82)*cos(position.y*.027-uWaveTime*.54);
+      float waveB=sin(position.x*.091-uWaveTime*.37+position.y*.018)*.35;
+      transformed.z+=(waveA+waveB)*.16;
+    `)
+  }
+  const mesh=new THREE.Mesh(surface,material)
+  mesh.userData.animate=time=>{waveTime.value=time}
   mesh.rotation.x=-Math.PI/2
   mesh.position.set(sea?-2320:0,-.65,0)
   mesh.receiveShadow=true

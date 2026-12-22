@@ -84,6 +84,7 @@ export function mountScene(host, ready, fail, index) {
     if(!idleLast)idleLast=now
     const delta=Math.min(.05,(now-idleLast)/1000)
     idleLast=now
+    scene.traverse(object=>object.userData.animate?.(now*.001))
     camera.position.sub(controls.target).applyAxisAngle(idleAxis,delta*.055).add(controls.target)
     controls.update()
     render()
