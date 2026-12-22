@@ -30,6 +30,7 @@ html:lang(ka) .App :is(h1,h2,h3,h4,h5,h6,.nav-link,.journey-intro span,.section-
   font-family: "Galio Georgian", Georgia, "Noto Serif Georgian", serif;
   font-weight: 700;
 }
+html:lang(ka) .App { text-transform: uppercase; }
 /* Galio is the shared display/UI face across locales; keep body copy lighter. */
 .App :is(h1,h2,h3,h4,h5,h6,.nav-link,.journey-intro span,.section-index,.slide-rail button,.tour-location,.tour-duration,.tour-price,.tour-price small,.sample-label,.atlas-info>span,.tour-filters button,.quick-book-btn,.view-details,.book-now-btn,.mobile-request) {
   font-family: var(--display);
