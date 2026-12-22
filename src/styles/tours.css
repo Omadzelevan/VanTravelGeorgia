@@ -49,6 +49,19 @@
   animation: slideIn 0.8s 0.4s backwards;
 }
 
+.catalog-preview-note {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 0 auto 1.25rem;
+  padding: .45rem .8rem;
+  border: 1px solid rgba(154,108,34,.3);
+  border-radius: 999px;
+  color: #76531c;
+  background: rgba(255,206,129,.16);
+  font-size: .82rem;
+}
+
 /* Tour Grid */
 .tour-grid {
   position: relative;

@@ -9,7 +9,7 @@ import { useTours } from "../../services/useTours";
 
 export default function TourGallery() {
   const { t, language } = useLanguage();
-  const { tours, loading, error } = useTours();
+  const { tours, loading, error, preview } = useTours();
   const [filter, setFilter] = useState("all");
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [selectedTour, setSelectedTour] = useState(null);
@@ -32,6 +32,7 @@ export default function TourGallery() {
     <section className="tour-gallery" id="tours">
       <p className="section-index" aria-hidden="true">01 / {language === 'ar' ? 'اكتشف' : ka ? 'აღმოაჩინე' : 'DISCOVER'}</p>
       <h2>{t.tours.title}</h2>
+      {preview && <p className="catalog-preview-note" role="status">{language === 'ar' ? 'وضع المعاينة المحلية — بيانات الجولة التجريبية' : ka ? 'ლოკალური preview — სადემონსტრაციო ტურის მონაცემები' : 'Local preview — demo tour data'}</p>}
       {tours.length > 0 && <>
         <input className="route-search" type="search" aria-label={language === 'ar' ? 'البحث عن جولة' : ka ? "ტურის ძიება" : "Search tours"}
           placeholder={language === 'ar' ? 'ابحث عن جولة أو وجهة' : ka ? "ტური ან ადგილი" : "Search by tour or destination"} value={query} onChange={event => setQuery(event.target.value)} />
