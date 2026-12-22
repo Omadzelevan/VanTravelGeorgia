@@ -67,12 +67,31 @@ export function mountScene(host, ready, fail, index) {
   controls.target.set(0,height,0)
   scene.add(new THREE.HemisphereLight(0xe2f1ff,index===3?0x9aa273:0xc4b490,index===3?1.36:2.05))
   let animation=0
+  let idleAnimation=0
+  let idleLast=0
+  const idleAxis=new THREE.Vector3(0,1,0)
+  const allowIdle=!window.matchMedia('(prefers-reduced-motion: reduce)').matches
   function stop(){
     cancelAnimationFrame(animation)
     animation=0
   }
-  controls.addEventListener('start',stop)
+  function stopIdle(){
+    cancelAnimationFrame(idleAnimation)
+    idleAnimation=0
+  }
+  function idle(now){
+    if(!allowIdle||disposed)return
+    if(!idleLast)idleLast=now
+    const delta=Math.min(.05,(now-idleLast)/1000)
+    idleLast=now
+    camera.position.sub(controls.target).applyAxisAngle(idleAxis,delta*.055).add(controls.target)
+    controls.update()
+    render()
+    idleAnimation=requestAnimationFrame(idle)
+  }
+  controls.addEventListener('start',()=>{stop();stopIdle()})
   function fly(){
+    stopIdle()
     if(animation){stop();return}
     const start=performance.now()
     const angle=controls.getAzimuthalAngle()
@@ -128,6 +147,7 @@ export function mountScene(host, ready, fail, index) {
     renderer.shadowMap.needsUpdate=true
     scene.add(model)
     reset()
+    if(allowIdle)idleAnimation=requestAnimationFrame(idle)
     ready()
   }
   load().catch(error=>{if(!disposed){console.error(error);fail()}})
@@ -142,6 +162,7 @@ export function mountScene(host, ready, fail, index) {
     close(){
       disposed=true
       stop()
+      stopIdle()
       scene.traverse(o=>o.shadow?.dispose())
       resize.disconnect()
       controls.dispose()
