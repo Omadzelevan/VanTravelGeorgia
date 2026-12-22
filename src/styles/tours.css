@@ -161,6 +161,26 @@
   pointer-events: none;
 }
 
+.tour-overlay .model-btn {
+  background: rgba(255, 206, 129, 0.96);
+  color: #102724;
+  border: 0;
+  padding: .78rem 1.25rem;
+  border-radius: 999px;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  min-height: 42px;
+  transition: transform .25s ease, background-color .25s ease, box-shadow .25s ease;
+}
+
+.tour-overlay .model-btn:hover,
+.tour-overlay .model-btn:focus-visible {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+}
+
 .tour-card:hover .tour-overlay,
 .tour-card:focus-within .tour-overlay {
   opacity: 1;

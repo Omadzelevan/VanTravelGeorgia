@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { formatMoney } from "../../utils/formatMoney";
 import { useLanguage } from "../../context/LanguageContext";
+import { ModelButton } from "./Explore";
 // import PropTypes from "prop-types";
 
 function buildPexelsSrcSet(url) {
@@ -24,6 +25,7 @@ export default function ToursCard({
   image,
   imageAlt,
   demo,
+  tour,
   onQuickBook,
 }) {
   const { t, language } = useLanguage();
@@ -56,6 +58,7 @@ export default function ToursCard({
       </div>
       </Link>
       <div className="tour-overlay">
+        <ModelButton tour={tour || { id, title, location, image }} />
         <button type="button" className="quick-book-btn" onClick={handleQuickBook}>
           {language === 'ar' ? 'طلب جولة' : language === 'ge' ? 'ტურის მოთხოვნა' : 'Request tour'}
         </button>

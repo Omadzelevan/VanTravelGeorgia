@@ -47,6 +47,7 @@ export default function TourGallery() {
           <ToursCard
             key={tour.id}
             {...tour}
+            tour={tour}
             onQuickBook={handleQuickBook}
           />
         ))}
