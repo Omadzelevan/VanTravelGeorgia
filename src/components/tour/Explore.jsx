@@ -27,7 +27,7 @@ function Viewer({close,l,index}){
   return <dialog className="scene" ref={dialog} onCancel={close} aria-label={l[1]}>
     <header><strong>{l[1]}</strong><button onClick={close}>{l[3]} ×</button></header>
     <div ref={host} className="viewport" />
-    <p role="status">{l[state]}</p>
+    <p role="status">{l[state]}{index===3 && <> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></>}</p>
     <div dir="ltr"><button aria-label={l[4]} onClick={()=>viewer.current?.rotate(-.45)}>↶</button>
       <button disabled={state!==12} onClick={()=>viewer.current?.fly()}>{flight}</button>
       <button onClick={()=>viewer.current?.reset()}>{l[6]}</button>
@@ -35,9 +35,9 @@ function Viewer({close,l,index}){
   </dialog>
 }
 const modelNames={
-  ge:['გერგეტის სამება','კახეთის ვენახი','ანბანის კოშკი','სვანური კოშკები','მშვიდობის ხიდი'],
-  en:['Gergeti Trinity Church','Kakheti vineyard','Alphabet Tower','Svan towers','Bridge of Peace'],
-  ar:['كنيسة غيرغيتي','كروم كاخيتي','برج الحروف الأبجدية','أبراج سفانيتي','جسر السلام']
+  ge:['გერგეტის სამება','კახეთის ვენახი','ანბანის კოშკი','ჩაჟაში · სვანური კოშკები','მშვიდობის ხიდი'],
+  en:['Gergeti Trinity Church','Kakheti vineyard','Alphabet Tower','Chazhashi · Svan towers','Bridge of Peace'],
+  ar:['كنيسة غيرغيتي','كروم كاخيتي','برج الحروف الأبجدية','تشاجاشي · أبراج سفانيتي','جسر السلام']
 }
 function matches(place,t){
   if(place.name==="Ushguli" && /ushguli|svaneti|სვანეთ|უშგულ|سفانيتي|أوشغولي/i.test([t.title,t.location,t.image,...(t.gallery||[])].join(" ")))return true

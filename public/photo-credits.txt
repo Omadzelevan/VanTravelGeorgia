@@ -96,3 +96,15 @@ https://registry.opendata.aws/sentinel-2-l2a-cogs/
 The Svaneti flight is a digital terrain simulation. The 3D landmarks and surrounding settlements are artistic approximations.
 Surface textures from Poly Haven (CC0) — aerial_grass_rock, rock_wall_08, rocky_terrain_02, concrete_wall_007, brown_mud_dry, roof_07, brown_planks_03, cobblestone_floor_08.
 https://polyhaven.com/license
+
+Chazhashi — Ushguli
+Building footprints, roads and river centerlines © OpenStreetMap contributors, licensed under ODbL 1.0. Derived data available at /models/chazhashi.json.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/way/799162975
+Architectural references (consulted, not embedded in the 3D scene)
+https://commons.wikimedia.org/wiki/Category:Chazhashi
+https://commons.wikimedia.org/wiki/File:Village_Chazhashi.jpg
+https://commons.wikimedia.org/wiki/File:Chajashi,_Village_and_church.jpg
+https://commons.wikimedia.org/wiki/File:Chazhashi_church_and_Mt_Shkhara_(Photo_A._Muhranoff,_2011).jpg
+https://commons.wikimedia.org/wiki/File:Chazhashi_towers_-2_(Photo_A._Muhranoff,_2011).jpg
