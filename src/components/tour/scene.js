@@ -8,6 +8,13 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 // The scene itself is still disposed on close, so GPU memory is not retained.
 THREE.Cache.enabled=true
 const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+const landmarkViews=[
+  [{azimuth:-.32,elevation:.47,zoom:.82},{azimuth:.82,elevation:.34,zoom:1.08},{azimuth:2.2,elevation:.28,zoom:1.28}],
+  [{azimuth:-.4,elevation:.42,zoom:.8},{azimuth:.62,elevation:.3,zoom:1.02},{azimuth:1.8,elevation:.26,zoom:1.22}],
+  [{azimuth:-.55,elevation:.34,zoom:.8},{azimuth:.45,elevation:.3,zoom:1.05},{azimuth:1.9,elevation:.25,zoom:1.2}],
+  [{azimuth:-.2,elevation:.42,zoom:.72},{azimuth:.7,elevation:.3,zoom:.92},{azimuth:2.1,elevation:.24,zoom:1.12}],
+  [{azimuth:-.4,elevation:.38,zoom:.78},{azimuth:.65,elevation:.3,zoom:1.02},{azimuth:1.85,elevation:.24,zoom:1.2}]
+]
 
 export function mountScene(host, ready, fail, index) {
   const [name,x,y,z,height,span,fit]=[
@@ -121,6 +128,13 @@ export function mountScene(host, ready, fail, index) {
     controls.update()
     render()
   }
+  function focus(slot){
+    const preset=landmarkViews[index]?.[slot]
+    if(!preset)return
+    stop();stopIdle()
+    camera.position.setFromSphericalCoords(distance*preset.zoom,Math.PI/2-preset.elevation,preset.azimuth).add(controls.target)
+    controls.update();render()
+  }
   const resize=new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=host
     if(!h || !w)return
@@ -162,7 +176,7 @@ export function mountScene(host, ready, fail, index) {
       point.applyAxisAngle(new THREE.Vector3(0,1,0),step).add(controls.target)
       controls.update()
     },
-    reset,fly,
+    reset,fly,focus,
     close(){
       disposed=true
       stop()

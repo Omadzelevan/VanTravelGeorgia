@@ -62,7 +62,8 @@ body:has(.scene[open]) {overflow:hidden}
 .scene>div[dir] {justify-content:center}
 .scene .viewport {height:min(59svh,540px);width:100%}
 .scene-landmarks {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:9px 0 2px}
-.scene-landmarks span {padding:5px 9px;border:1px solid #ffffff2d;border-radius:999px;background:#ffffff0d;color:#e7f0ed;font-size:12px;line-height:1.25}
+.scene-landmarks button {padding:5px 9px;border:1px solid #ffffff2d;border-radius:999px;background:#ffffff0d;color:#e7f0ed;font-size:12px;line-height:1.25;cursor:pointer}
+.scene-landmarks button:hover,.scene-landmarks button:focus-visible {border-color:#ffce81;color:#102724;background:#ffce81;outline:none}
 .scene p[role] {color:white;font-size:15px;text-align:center;margin:5px 0 12px}
 .scene button {background:#ffffff19;color:white}
 .scene button:hover,.model-btn:hover {background:white;color:#102724}

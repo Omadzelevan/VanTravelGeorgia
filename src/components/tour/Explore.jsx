@@ -36,7 +36,7 @@ function Viewer({close,l,index}){
     <header><strong>{l[1]}</strong><button onClick={close}>{l[3]} ×</button></header>
     <div ref={host} className="viewport" />
     <div className="scene-landmarks" aria-label={landmarkHeading[language]}>
-      {landmarks.map(label=><span key={label}>{label}</span>)}
+      {landmarks.map((label,slot)=><button key={label} type="button" onClick={()=>viewer.current?.focus(slot)}>{label}</button>)}
     </div>
     <p role="status">{l[state]}{index===3 && <> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a></>}</p>
     <div dir="ltr"><button aria-label={l[4]} onClick={()=>viewer.current?.rotate(-.45)}>↶</button>
