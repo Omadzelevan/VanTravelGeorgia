@@ -2,12 +2,29 @@ import {landscape} from './village'
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 
 // Re-opening a tour should reuse the already downloaded GLB/texture bytes.
 // The scene itself is still disposed on close, so GPU memory is not retained.
 THREE.Cache.enabled=true
-const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+const gltfLoader=new GLTFLoader()
+let meshoptReady
+// Meshopt decoding needs WebAssembly and blob workers. If the browser or a
+// strict CSP blocks either, use the full uncompressed GLB for that landmark.
+async function loadModel(name){
+  if(name==='Chazhashi')return gltfLoader.loadAsync('/models/Chazhashi.glb')
+  try{
+    meshoptReady??=import('three/addons/libs/meshopt_decoder.module.js').then(async({MeshoptDecoder})=>{
+      if(!MeshoptDecoder.supported)throw new Error('Meshopt decoding unsupported')
+      await MeshoptDecoder.ready
+      gltfLoader.setMeshoptDecoder(MeshoptDecoder)
+    })
+    await meshoptReady
+    return await gltfLoader.loadAsync('/models/optimized/'+name+'.glb')
+  }catch(error){
+    console.warn('Optimized model unavailable, loading full GLB',name)
+    return gltfLoader.loadAsync('/models/'+name+'.glb')
+  }
+}
 const landmarkViews=[
   [{azimuth:-.32,elevation:.47,zoom:.82},{azimuth:.82,elevation:.34,zoom:1.08},{azimuth:2.2,elevation:.28,zoom:1.28}],
   [{azimuth:-.4,elevation:.42,zoom:.8},{azimuth:.62,elevation:.3,zoom:1.02},{azimuth:1.8,elevation:.26,zoom:1.22}],
@@ -159,8 +176,7 @@ export function mountScene(host, ready, fail, index) {
   async function load(){
     // Village batching needs named materials and float positions. The generic
     // optimized Chazhashi asset merges these into a quantized palette mesh.
-    const modelPath=index===3 ? '/models/Chazhashi.glb' : '/models/optimized/'+name+'.glb'
-    model=(await gltfLoader.loadAsync(modelPath)).scene
+    model=(await loadModel(name)).scene
     if(disposed){dispose(model);return}
     model=await landscape(model,index===3?"ushguli":name,scene)
     if(disposed){dispose(model);scene.environment?.dispose();return}
