@@ -4,3 +4,8 @@ dist
 backend/.env
 backend/.data
 .DS_Store
+
+test-results/
+playwright-report/
+*.gz
+.env.*.local

@@ -1,3 +1,5 @@
+import { bookingAr } from '../../data/ar';
+import { travelToday } from '../../utils/travelDate';
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatMoney } from "../../utils/formatMoney";
@@ -9,12 +11,14 @@ const API_BASE = (import.meta.env.VITE_API_BASE || "/api").replace(/\/+$/, "");
 
 export default function BookingModal({ isOpen, onClose, tour }) {
   const { language } = useLanguage();
+  const minimum = tour.groupSizeMin || 1;
+  const maximum = Math.min(20, tour.groupSizeMax || 20);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     date: "",
-    guests: 1,
+    guests: minimum,
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,7 +33,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   const onCloseRef = useRef(onClose);
   const errorSummaryRef = useRef(null);
   const lastAttemptRef = useRef(null);
-  const copy = language === 'ge' ? {
+  const copy = language === 'ar' ? bookingAr : language === 'ge' ? {
     close: 'დახურვა', title: 'მოითხოვე ტური', name: 'სრული სახელი *', email: 'ელფოსტის მისამართი *', phone: 'ტელეფონის ნომერი *', date: 'სასურველი თარიღი *', guests: 'სტუმრების რაოდენობა', message: 'დამატებითი მოთხოვნა (არასავალდებულო)', messagePlaceholder: 'დაწერეთ სპეციალური მოთხოვნა ან შეკითხვა…',
     perPerson: 'ფასი ერთ სტუმარზე:', guestCount: 'სტუმრების რაოდენობა:', total: 'სავარაუდო ჯამი:', submit: 'ტურის მოთხოვნის გაგზავნა', submitting: 'იგზავნება…', disclaimer: 'მოთხოვნა დადასტურებული არ არის. ჩვენი გუნდი ხელმისაწვდომობას შეამოწმებს და დაგიკავშირდებათ.',
     received: 'მოთხოვნა მიღებულია', thanks: 'გმადლობთ, რომ მოითხოვეთ ტური:', reference: 'მოთხოვნის ნომერი:', receipt: 'მოთხოვნის მიღების წერილი გაიგზავნა მისამართზე', delayed: 'მოთხოვნა შენახულია, ელფოსტის გაგზავნა შეფერხდა:', notConfirmed: 'ტური ჯერ დადასტურებული არ არის. ხელმისაწვდომობის შემოწმების შემდეგ დაგიკავშირდებით.',
@@ -42,7 +46,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   };
   function closeModal() {
     if (isSuccess) {
-      setFormData({ name: '', email: '', phone: '', date: '', guests: 1, message: '' });
+      setFormData({ name: '', email: '', phone: '', date: '', guests: minimum, message: '' });
       setRequestId(window.crypto.randomUUID());
       lastAttemptRef.current = null;
     }
@@ -54,6 +58,8 @@ export default function BookingModal({ isOpen, onClose, tour }) {
   useEffect(() => {
     if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && !isSubmitting) {
@@ -72,9 +78,14 @@ export default function BookingModal({ isOpen, onClose, tour }) {
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = overflow;
       previouslyFocused?.focus?.();
     };
   }, [isOpen, isSubmitting]);
+
+  useEffect(() => {
+    if (isOpen) trackAnalyticsEvent('booking_form_open', { tour_id: String(tour.id) });
+  }, [isOpen, tour.id]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -138,7 +149,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
       setReceiptQueued(data.emailDelivery?.[1] === true);
       trackAnalyticsEvent('generate_lead', { lead_type: 'tour_request', tour_id: String(tour.id), value: totalPrice, currency: tour.currency || 'USD', guests: Number(formData.guests) });
     } catch (error) {
-      setErrorText(language === 'ge' ? copy.genericError : (error.message || copy.genericError));
+      setErrorText(language !== 'en' ? copy.genericError : (error.message || copy.genericError));
     } finally {
       window.clearTimeout(timeoutId);
       setIsSubmitting(false);
@@ -158,9 +169,17 @@ export default function BookingModal({ isOpen, onClose, tour }) {
 
         {!isSuccess ? (
           <>
+            <div className="request-layout">
+            <aside className="request-trip">
+              <img src={tour.image} alt="" onError={e => { e.currentTarget.hidden = true; }} />
+              <div>
+                <p className="modal-tour-title">{tour.title}</p>
+                <p>{[tour.location, tour.duration].filter(Boolean).join(' · ')}</p>
+              </div>
+            </aside>
+            <div className="request-fields">
             <div className="modal-header">
               <h2 id="booking-modal-title">{copy.title}</h2>
-              <p className="modal-tour-title">{tour.title}</p>
             </div>
 
             <form className="booking-form" onSubmit={handleSubmit}>
@@ -178,7 +197,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.name ? 'booking-name-error' : undefined}
                     required
                   />
-                  {fieldErrors.name && <span id="booking-name-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სახელი.' : fieldErrors.name}</span>}
+                  {fieldErrors.name && <span id="booking-name-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სახელი.' : language === 'ar' ? 'تحقق من الاسم' : fieldErrors.name}</span>}
                 </div>
 
                 <div className="form-group">
@@ -194,7 +213,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.email ? 'booking-email-error' : undefined}
                     required
                   />
-                  {fieldErrors.email && <span id="booking-email-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ელფოსტის მისამართი.' : fieldErrors.email}</span>}
+                  {fieldErrors.email && <span id="booking-email-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ელფოსტის მისამართი.' : language === 'ar' ? 'تحقق من البريد الإلكتروني' : fieldErrors.email}</span>}
                 </div>
               </div>
 
@@ -212,7 +231,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     aria-describedby={fieldErrors.phone ? 'booking-phone-error' : undefined}
                     required
                   />
-                  {fieldErrors.phone && <span id="booking-phone-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ტელეფონის ნომერი.' : fieldErrors.phone}</span>}
+                  {fieldErrors.phone && <span id="booking-phone-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ ტელეფონის ნომერი.' : language === 'ar' ? 'تحقق من رقم الهاتف' : fieldErrors.phone}</span>}
                 </div>
 
                 <div className="form-group">
@@ -223,24 +242,26 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     name="date"
                     value={formData.date}
                     onChange={handleChange}
-                    min={(() => { const today = new Date(); return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`; })()}
+                    min={travelToday()}
                     required
                     aria-invalid={fieldErrors.date ? 'true' : undefined}
                     aria-describedby={fieldErrors.date ? 'booking-date-error' : undefined}
                   />
-                  {fieldErrors.date && <span id="booking-date-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სასურველი თარიღი.' : fieldErrors.date}</span>}
+                  {fieldErrors.date && <span id="booking-date-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ სასურველი თარიღი.' : language === 'ar' ? 'تحقق من التاريخ' : fieldErrors.date}</span>}
                 </div>
               </div>
 
-              <div className="form-group">
+              <div className="form-group guest-field">
                 <label htmlFor="guests">{copy.guests}</label>
                 <div className="guests-selector">
                   <button
+                    disabled={formData.guests === minimum}
+                    aria-label={language === 'ar' ? 'إنقاص العدد' : language === 'ge' ? 'სტუმრის გამოკლება' : 'Remove guest'}
                     type="button"
                     onClick={() =>
                       setFormData((prev) => ({
                         ...prev,
-                        guests: Math.max(1, prev.guests - 1),
+                        guests: Math.max(minimum, prev.guests - 1),
                       }))
                     }
                     className="guests-btn"
@@ -253,18 +274,20 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     name="guests"
                     value={formData.guests}
                     onChange={handleChange}
-                    min="1"
-                    max="20"
+                    min={minimum}
+                    max={maximum}
                     readOnly
                     aria-invalid={fieldErrors.guests ? 'true' : undefined}
                     aria-describedby={fieldErrors.guests ? 'booking-guests-error' : undefined}
                   />
                   <button
+                    disabled={formData.guests === maximum}
+                    aria-label={language === 'ar' ? 'زيادة العدد' : language === 'ge' ? 'სტუმრის დამატება' : 'Add guest'}
                     type="button"
                     onClick={() =>
                       setFormData((prev) => ({
                         ...prev,
-                        guests: Math.min(20, prev.guests + 1),
+                        guests: Math.min(maximum, prev.guests + 1),
                       }))
                     }
                     className="guests-btn"
@@ -272,7 +295,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                     +
                   </button>
                 </div>
-                {fieldErrors.guests && <span id="booking-guests-error" className="booking-error">{language === 'ge' ? 'სტუმრების რაოდენობა უნდა იყოს 1-დან 20-მდე.' : fieldErrors.guests}</span>}
+                {fieldErrors.guests && <span id="booking-guests-error" className="booking-error">{language === 'ge' ? 'სტუმრების რაოდენობა უნდა იყოს 1-დან 20-მდე.' : language === 'ar' ? 'تحقق من عدد المسافرين' : fieldErrors.guests}</span>}
               </div>
 
               <div className="form-group">
@@ -282,29 +305,18 @@ export default function BookingModal({ isOpen, onClose, tour }) {
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
-                  rows="4"
+                  rows="2" maxLength={2000}
                   placeholder={copy.messagePlaceholder}
                   aria-invalid={fieldErrors.message ? 'true' : undefined}
                   aria-describedby={fieldErrors.message ? 'booking-message-error' : undefined}
                 ></textarea>
-                {fieldErrors.message && <span id="booking-message-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ დამატებითი მოთხოვნა.' : fieldErrors.message}</span>}
+                {fieldErrors.message && <span id="booking-message-error" className="booking-error">{language === 'ge' ? 'შეამოწმეთ დამატებითი მოთხოვნა.' : language === 'ar' ? 'تحقق من الرسالة' : fieldErrors.message}</span>}
               </div>
 
-              <div className="booking-summary">
-                <div className="summary-row">
-                  <span>{copy.perPerson}</span>
-                  <span>{formatMoney(tour.price, tour.currency, language)}</span>
-                </div>
-                <div className="summary-row">
-                  <span>{copy.guestCount}</span>
-                  <span>{formData.guests}</span>
-                </div>
-                <div className="summary-row total">
-                  <span>{copy.total}</span>
-                  <span>{formatMoney(totalPrice, tour.currency, language)}</span>
-                </div>
+              <div className="request-total" aria-live="polite">
+                <div>{copy.total}<small>{formatMoney(tour.price, tour.currency, language)} × {formData.guests}</small></div>
+                <strong>{formatMoney(totalPrice, tour.currency, language)}</strong>
               </div>
-
               <button
                 type="submit"
                 className="submit-booking-btn"
@@ -322,6 +334,7 @@ export default function BookingModal({ isOpen, onClose, tour }) {
               </p>
               {errorText ? <p ref={errorSummaryRef} id="booking-error-summary" className="booking-error" role="alert" tabIndex="-1">{errorText}</p> : null}
             </form>
+            </div></div>
           </>
         ) : (
           <div className="success-message">

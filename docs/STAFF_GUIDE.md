@@ -26,6 +26,8 @@ In **Media**, upload JPEG, PNG or WebP up to 8 MB. Copy the displayed HTTPS URL 
 
 ### Posts and reviews
 
+Open **Posts → Add post**. Choose the language, enter a title and write the post body. The URL slug is generated from the title and can be edited. Each language needs a unique slug within that language. Upload a cover or paste an HTTPS image URL. **Preview** shows the content before saving. **Save post** saves the selected status. Choose **Published** as an administrator to display it publicly, then use **View post** to check the result. Switching admin tabs keeps the open form in memory. Save a draft before refreshing or signing out.
+
 Save posts as **draft** while editing. Use a distinct URL slug per language if the wording differs, and publish only after proofreading both languages. Reviews stay hidden until a genuine source link and the customer's publication consent have been recorded. Never invent a review or mark consent without permission.
 
 ### Email delivery and accounts
@@ -64,6 +66,8 @@ Follow the backup and restore procedure in the repository README. Keep provider-
 
 ### პოსტები და შეფასებები
 
+გახსენით **Posts → Add post**. აირჩიეთ ენა და შეავსეთ სათაური და პოსტის ტექსტი. ბმულის ბოლო ნაწილი (**URL slug**) სათაურიდან ავტომატურად იქმნება. მისი შეცვლა შეგიძლიათ. ერთ ენაზე ერთი და იგივე ბმული ორჯერ ვერ გამოიყენება. ატვირთეთ ყდის ფოტო ან ჩასვით სურათის HTTPS ბმული. **Preview** გაჩვენებთ პოსტს შენახვამდე. **Save post** ინახავს არჩეული სტატუსით. ბლოგზე გამოსაქვეყნებლად ადმინისტრატორმა უნდა აირჩიოს **Published** და შეინახოს პოსტი. შედეგს ნახავთ **View post**-ით. პანელის ჩანართებს შორის გადასვლისას ტექსტი დროებით ინახება. გვერდის გადატვირთვამდე ან ანგარიშიდან გასვლამდე შეინახეთ მონახაზი.
+
 რედაქტირებისას პოსტი შეინახეთ **draft** სტატუსით. სხვადასხვა ენისთვის გამოიყენეთ განსხვავებული URL slug, თუ სათაური/მისამართი განსხვავდება; გამოქვეყნებამდე ორივე ენა გადაამოწმეთ. შეფასება დამალული რჩება, სანამ ნამდვილი წყაროს ბმული და მომხმარებლის გამოქვეყნების თანხმობა არ იქნება მითითებული. არ გამოიგონოთ შეფასება და თანხმობა მომხმარებლის ნებართვის გარეშე არ მონიშნოთ.
 
 ### წერილების გაგზავნა და ანგარიშები
@@ -75,3 +79,25 @@ Follow the backup and restore procedure in the repository README. Keep provider-
 **Site settings**-ში მიუთითეთ მხოლოდ გადამოწმებული საკონტაქტო არხები, სოციალური ბმულები, სამუშაო საათები, ბანერის ტექსტი და დამტკიცებული ქართული/ინგლისური კონფიდენციალურობის, გაუქმებისა და მომსახურების პირობები. ცარიელ პოლიტიკის ველზე საჯარო გვერდი განმარტავს, რომ ტექსტი ჯერ არ არის მოწოდებული.
 
 სარეზერვო ასლისა და აღდგენის წესისთვის მიჰყევით საცავის README-ს. ჩართული გქონდეთ პროვაიდერის მიერ მართული მონაცემთა ბაზის snapshots, დიდი ცვლილების წინ შექმენით ახალი ასლი და პერიოდულად აღადგინეთ ცალკე სატესტო ბაზაში, რომ გადაამოწმოთ ჯავშნების, ანგარიშების, ტურების, მედიის, პარამეტრების, პოსტებისა და წერილების ისტორიის აღდგენა.
+
+## Release notes
+
+In production the catalog starts with database records only. New tours default to draft. Editor changes remove a live tour from publication until an administrator approves it. Coordinate edits before saving. Do not publish demonstration content. Check availability manually and confirm pricing before changing a pending request to confirmed. If another operator changed the status, refresh before deciding again. Reconcile provider acceptance before retrying failed mail. Wait at least a minute between attempts. The dashboard share is current confirmed plus completed requests divided by total requests.
+
+## განახლება
+
+საჯარო საიტზე ჩანს მხოლოდ ბაზაში გამოქვეყნებული ტურები. ახალი ტური თავდაპირველად მონახაზია. რედაქტორის მიერ შეცვლილი ტური ხელახლა უნდა გამოაქვეყნოს ადმინისტრატორმა. ცვლილების შენახვამდე შეუთანხმდით გუნდს. არ გამოაქვეყნოთ სადემონსტრაციო მონაცემები. მოთხოვნის დადასტურებამდე გადაამოწმეთ თავისუფალი ადგილები და ფასი. თუ სტატუსი სხვა თანამშრომელმა შეცვალა, განაახლეთ გვერდი. წერილის ხელახლა გაგზავნამდე გადაამოწმეთ მიმწოდებლის ჩანაწერი და დაელოდეთ მინიმუმ ერთ წუთს.
+
+## ტურის ფოტოები და ვიდეოები / Destination media
+
+არსებულ ტურებში ფოტოები ავტომატურად არ იცვლება. **Tours → Edit** განყოფილებაში ჩასვით არჩეული ფოტოს მისამართი **Main image URL** ველში. **Gallery image URLs** ველში თითოეული მისამართი ცალკე ხაზზე შეიტანეთ. პირველ ფოტოს ტურის გვერდის თავში დაინახავთ. **Video URL** ველში ჩასვით YouTube-ის ბმული. მთავარ გვერდზე ვიდეოების სია ცალკეა.
+
+Existing tours keep their saved media. In **Tours → Edit**, paste one path into **Main image URL** and one path per line into **Gallery image URLs**. The first gallery image opens the tour page. Paste the YouTube link into **Video URL**. The home page film selection is separate.
+
+| მიმართულება / Place | ფოტოები / Photos | ვიდეო / Video |
+| --- | --- | --- |
+| ყაზბეგი / Kazbegi | `/images/places/gergeti.webp`<br>`/images/places/stepantsminda.webp`<br>`/images/places/ananuri.webp` | https://www.youtube.com/watch?v=Lff7Hm7x1pU |
+| კახეთი / Kakheti | `/images/places/vineyard.webp`<br>`/images/places/sighnaghi.webp`<br>`/images/places/tsinandali.webp` | https://www.youtube.com/watch?v=89SS_gs66KI |
+| ბათუმი / Batumi | `/images/places/batumi.webp`<br>`/images/places/ali-nino.webp`<br>`/images/places/batumi-dusk.webp` | https://www.youtube.com/watch?v=BKx7-KjSjA4 |
+| უშგული / Ushguli | `/images/places/ushguli.webp`<br>`/images/places/towers.webp`<br>`/images/places/svaneti.webp` | https://www.youtube.com/watch?v=hqVaMXfaovk |
+| თბილისი / Tbilisi | `/images/places/tbilisi.webp`<br>`/images/places/narikala.webp`<br>`/images/places/old-town.webp` | https://www.youtube.com/watch?v=LqCfRNuVpYQ |

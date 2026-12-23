@@ -1,15 +1,19 @@
+import { ar } from '../data/ar';
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useMemo, useEffect } from "react";
+
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const LanguageContext = createContext(null);
 
 const translations = {
+  ar,
   en: {
     nav: {
       home: "Home",
       about: "About",
       tours: "Tours",
-      testimonials: "Testimonials",
+      testimonials: "Reviews",
       contact: "Contact",
       blog: "Blog",
       selectLanguage: "Select Language",
@@ -67,8 +71,8 @@ const translations = {
         duration: "Duration",
         location: "Location",
         category: "Category",
-        bookNow: "Book Now",
-        bookingNote: "Contact us for custom dates and group bookings",
+        bookNow: "Request this tour",
+        bookingNote: "Your request is pending until our team confirms availability.",
         pickup: "Pickup",
         groupSize: "Group size",
         difficulty: "Physical difficulty",
@@ -195,8 +199,8 @@ const translations = {
         duration: "ხანგრძლივობა",
         location: "ლოკაცია",
         category: "კატეგორია",
-        bookNow: "დაჯავშნა",
-        bookingNote: "დაგვიკავშირდით ინდივიდუალური თარიღებისა და ჯგუფური ჯავშნისთვის",
+        bookNow: "ტურის მოთხოვნა",
+        bookingNote: "ჯავშანი ძალაში შედის ჩვენი გუნდის დასტურის შემდეგ.",
         pickup: "შეხვედრის ადგილი",
         groupSize: "ჯგუფის ზომა",
         difficulty: "ფიზიკური სირთულე",
@@ -263,22 +267,31 @@ const translations = {
 };
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(() => {
-    const saved = localStorage.getItem("language");
-    return saved === "ge" ? "ge" : "en";
-  });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const param = new URLSearchParams(location.search).get("lang");
+  const stored = typeof localStorage === "undefined" ? null : localStorage.getItem("language");
+  const language = param === "ka" ? "ge" : ["en","ar"].includes(param) ? param :
+    ["ge","ar"].includes(stored) ? stored : "en";
+
+  useEffect(() => {
+    document.documentElement.lang = language === "ge" ? "ka" : language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("language", language);
+  }, [language]);
 
   const value = useMemo(
     () => ({
       language,
       setLanguage: (next) => {
-        const normalized = next === "ge" ? "ge" : "en";
-        localStorage.setItem("language", normalized);
-        setLanguage(normalized);
+        const normalized = ["ge","ar"].includes(next) ? next : "en";
+        const query = new URLSearchParams(location.search);
+        query.set("lang", normalized === "ge" ? "ka" : normalized);
+        navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true });
       },
       t: translations[language],
     }),
-    [language]
+    [language, location, navigate]
   );
 
   return (

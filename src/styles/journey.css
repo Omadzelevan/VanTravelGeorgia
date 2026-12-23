@@ -1,0 +1,116 @@
+/* Landscape and destination navigation */
+:root { --pine:#102723; --paper:#faf8f2; --gold:#ffce81; --display:Georgia,"Noto Serif Georgian",serif }
+.App:has(.landscape) .header:not(.scrolled) {background:transparent;backdrop-filter:none;border-color:#ffffff36}
+.App:has(.landscape) .header {position:fixed;inset:0 0 auto;width:100%;height:82px;padding-inline:5%}
+.App .header .nav-link {color:white;font-size:15px}
+.App .header .nav-link.active {color:var(--gold)}
+.App .header .lang-trigger {border-radius:30px;padding-inline:14px; min-width:76px}
+.App .landscape {min-height:max(720px,100svh);padding:130px 7% 164px;color:white;background:#0e252a}
+.App .landscape:after {background:linear-gradient(180deg,#03171f94,transparent 32%,transparent 57%,#041913e8),linear-gradient(90deg,#021517c4,transparent 85%)}
+.App .landscape img {object-position:60% center;transition:opacity 1.3s,transform 8s}
+.App .landscape .visible-slide {transform:scale(1.045)}
+.App .journey-intro {max-width:100%}
+.App .journey-intro span {color:white;letter-spacing:.22em;font-size:12px}
+.App .journey-intro span:before {background:var(--gold);width:52px}
+.App .journey-intro h1 {font:500 clamp(98px,13vw,208px)/1.03 var(--display);letter-spacing:-.032em;margin:10px 0 22px;color:white;text-shadow:0 4px 36px #08181430}
+.journey-intro i {font-style:normal;color:var(--gold)}
+.App .journey-intro p {max-width:420px;font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:#fff;margin:0 0 32px;text-wrap:balance}
+.App .journey-intro a {font-size:16px;text-decoration:none;margin:0}
+.App .journey-intro a:first-of-type {background:var(--gold);padding:16px 26px;border-radius:32px;color:#112821;margin-inline-end:28px}
+.App .journey-intro a:hover {text-decoration:underline;text-underline-offset:5px}
+.App .journey-intro b {margin:0;margin-inline-start:12px}
+.slide-rail {position:absolute;bottom:46px;left:7%;display:flex;width:55%}
+.slide-rail button {text-align:start;border:0;border-top:1px solid #ffffff66;color:#fff;background:transparent;padding:16px 4px 5px 0;flex:1;cursor:pointer;font-size:15px}
+.slide-rail button[aria-pressed=true] {border-color:var(--gold);color:var(--gold);box-shadow:inset 0 2px var(--gold)}
+.slide-rail button b {margin:0 8px 0 0;font-size:11px;opacity:.8}
+.App .landscape-controls {right:6%;bottom:42px;gap:12px;align-items:end;flex-direction:column}
+.App .landscape-controls small {color:white;font-size:11px}
+.landscape-switch {direction:ltr}
+.App .tour-gallery {padding:80px 6%;background:var(--paper);scroll-margin-top:60px}
+.App .tour-gallery .tour-card {border-radius:18px;background:var(--panel);border-color:transparent;overflow:hidden;box-shadow:0 8px 42px #172b2510}
+.App .tour-gallery .tour-card:hover {box-shadow:0 14px 40px #172b2522}
+.App .tour-gallery .tour-card h3 {font-family:var(--display);font-weight:500;font-size:26px}
+.App .tour-gallery :is(.tour-filters button,.quick-book-btn,.route-search) {border-radius:28px}
+.App .tour-gallery .tour-filters button.active {background:var(--action);color:var(--on-action)}
+.App .tour-gallery .tour-overlay {padding-bottom:20px}
+.App .tour-detail-hero {isolation:isolate}
+.atlas {background:radial-gradient(ellipse at 70% 55%,#244a45,#0a211f 71%);display:grid;grid-template-columns:34% 1fr;gap:5%;align-items:center;padding:6vw 7%;color:white;scroll-margin-top:70px}
+.atlas-info>span {font-size:13px;letter-spacing:.19em;text-transform:uppercase;color:var(--gold)}
+.App .atlas h2 {font:normal clamp(42px,5vw,76px)/1.3 var(--display);margin:10px 0 20px;color:white;text-align:start;background:none;-webkit-text-fill-color:currentColor}
+.App .atlas h2:after {display:none}
+.atlas-info img {display:block;width:100%;aspect-ratio:1.65;object-fit:cover;border-radius:14px}
+.atlas-info>div {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
+.atlas-info a {font-size:16px;color:white;text-decoration:underline;text-underline-offset:6px}
+.relief {position:relative;margin-block:56px;aspect-ratio:620/315}
+.relief>img,.relief>svg {position:absolute;inset:0;width:100%;height:100%}
+.relief>img {filter:drop-shadow(0 5px #314335) drop-shadow(0 14px 16px #051914b0)}
+.relief path {stroke:#ffdb91;fill:none;stroke-width:2px;vector-effect:non-scaling-stroke;stroke-dasharray:.025 .018;animation:draw-route 1s ease}
+@keyframes draw-route {from{stroke-dashoffset:1}}
+.relief button[aria-pressed] {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border:0;background:none;cursor:pointer;color:white}
+.relief button[aria-pressed]:before {content:"";width:12px;height:12px;border-radius:100%;background:white;box-shadow:0 0 0 6px #0c232655}
+.relief button[aria-pressed=true]:before {background:var(--gold);box-shadow:0 0 0 7px #ffce8155}
+.relief button span {position:absolute;bottom:38px;background:#081b19da;color:white;border-radius:5px;padding:5px 8px;font:500 13px/1.4 system-ui}
+.relief button:nth-of-type(n+6) span,.relief button:nth-of-type(5) span {top:38px;bottom:auto}
+.relief button[aria-pressed=true] span {background:var(--gold);color:#132321}
+.model-btn,.scene button {border:0;display:inline-flex;align-items:center;gap:9px;cursor:pointer;padding:12px 19px;font-size:15px;font-weight:600;background:var(--gold);color:#102724;border-radius:40px;min-height:44px}
+.relief>.model-btn {position:absolute;inset:-44px 0 auto auto;background:#ffffff12;color:white;border:1px solid #ffffff55}
+.tour-section .model-btn {margin-top:18px}
+.scene {margin:auto;padding:20px;border:none;border-radius:20px;color:white;background:radial-gradient(ellipse at center,#526b67,#102521 75%);width:min(94vw,800px);max-height:95svh;overflow:auto}
+.scene::backdrop {background:#051419bb;backdrop-filter:blur(6px)}
+body:has(.scene[open]) {overflow:hidden}
+.scene header,.scene>div[dir] {display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:18px}
+.scene>div[dir] {justify-content:center}
+.scene .viewport {height:min(59svh,540px);width:100%}
+.scene-landmarks {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:9px 0 2px}
+.scene-landmarks button {padding:5px 9px;border:1px solid #ffffff2d;border-radius:999px;background:#ffffff0d;color:#e7f0ed;font-size:12px;line-height:1.25;cursor:pointer}
+.scene-landmarks button:hover,.scene-landmarks button:focus-visible {border-color:#ffce81;color:#102724;background:#ffce81;outline:none}
+.scene p[role] {color:white;font-size:15px;text-align:center;margin:5px 0 12px}
+.scene button {background:#ffffff19;color:white}
+.scene button:hover,.model-btn:hover {background:white;color:#102724}
+html:lang(ka) .journey-intro h1 {font-size:clamp(42px,8.4vw,134px);line-height:1.3;letter-spacing:0}
+html[dir=rtl] body {font-family:Tahoma,Arial,sans-serif}
+[dir=rtl] .App :is(h1,h2,h3,button,label,span,a,p,small,input,textarea) {letter-spacing:normal;font-family:Tahoma,Arial,sans-serif}
+[dir=rtl] .App .journey-intro h1 {font-size:clamp(82px,10vw,160px);line-height:1.32}
+[dir=rtl] .App .landscape:after {background:linear-gradient(180deg,#03171f99,transparent 42%,#041913d9),linear-gradient(270deg,#021517bc,transparent 90%)}
+[dir=rtl] .App .landscape img {object-position:30% center}
+[dir=rtl] .App :is(.lang-menu) {left:0;right:auto}
+[dir=rtl] .App :is(.form-group,.tour-info,.booking-modal .modal-header h2,.tour-section,.contact-info,.contact-form,.footer) {text-align:start}
+[dir=rtl] :is(input[type=email],input[type=tel],input[type=date],a[href^="tel:"],a[href^="mailto:"]) {direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .admin-page {direction:ltr;text-align:left}
+@media(max-width:1080px){
+  .slide-rail button b {display:none}
+  .slide-rail {width:54%}
+  .slide-rail button {font-size:13px}
+  .atlas {grid-template-columns:1fr;padding:60px 6%;gap:24px}
+  .atlas-info img {max-height:270px}
+}
+@media(max-width:820px){
+  .App:has(.landscape) .header {height:70px;padding:10px 5%}
+  .App .landscape {min-height:max(650px,100svh);padding:100px 6% 145px}
+  html .App .landscape img:first-child {object-position:86% center}
+  html .App .landscape:after,[dir=rtl] .App .landscape:after {background:linear-gradient(180deg,#04131eab,#061c1e90 40%,#07191780 59%,#07191720 77%,#081815e8)}
+  .App .landscape {align-items:flex-start;padding-top:max(154px,23svh)}
+  .App .journey-intro span {text-shadow:0 1px 4px #000}
+  .App .atlas-info .model-btn {font-size:14px}
+  .App .scene header {font-size:15px}
+  .App .scene button {padding:11px 14px}
+  .App .scene .viewport {height:min(50svh,105vw)}
+  .App .journey-intro h1 {font-size:clamp(64px,20vw,124px)}
+  html:lang(ka) .journey-intro h1 {font-size:12vw}
+  .App .journey-intro span {font-size:11px;letter-spacing:.12em}
+  .App .journey-intro a {font-size:14px}
+  .App .journey-intro a:first-of-type {padding:14px 18px;margin-inline-end:15px}
+  .slide-rail {display:none}
+  .App .landscape-controls {left:6%;right:6%;bottom:24px;align-items:start;gap:14px}
+  .App .landscape-controls small {font-size:11px}
+  .App .tour-gallery {padding:48px 5%}
+  .relief button span {padding:3px 5px;font-size:11px}
+  .relief button:nth-of-type(4) span {bottom:auto;top:38px}
+  .relief button:nth-of-type(5) span {bottom:38px;top:auto}
+  .App .header .lang-trigger {padding-inline:8px;min-width:55px}
+}
+@media(prefers-reduced-motion:reduce){
+  .App .landscape .visible-slide {transform:none}
+  .App .landscape img {transition:none}
+  .relief path {animation:none}
+}

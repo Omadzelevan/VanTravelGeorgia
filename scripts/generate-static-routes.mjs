@@ -1,66 +1,44 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
-import { toursData } from '../src/data/tours.js';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { createServer, loadEnv } from 'vite';
 
-const configuredSiteUrl = process.env.VITE_SITE_URL || process.env.URL || process.env.DEPLOY_PRIME_URL || '';
-const siteUrl = configuredSiteUrl.replace(/\/+$/, '');
-const configuredApiBase = process.env.VITE_API_BASE || '/api';
-const distDir = path.resolve(process.cwd(), 'dist');
-const indexPath = path.join(distDir, 'index.html');
-const escapeAttribute = (value) => String(value || '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-
-function injectSeo(html, { title, description, routePath, image, jsonLd }) {
-  const fullTitle = `${title} | VanTravelGeorgia`;
-  const canonical = `${siteUrl}${routePath}`;
-  const safeTitle = escapeAttribute(fullTitle);
-  const safeDescription = escapeAttribute(description);
-  const safeCanonical = escapeAttribute(canonical);
-  const safeImage = escapeAttribute(image.startsWith('http') ? image : `${siteUrl}${image}`);
-  const rewritten = html
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${safeDescription}" />`)
-    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`)
-    .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${safeDescription}" />`)
-    .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${safeCanonical}" />`)
-    .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${safeImage}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${safeTitle}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDescription}" />`)
-    .replace(/<meta name="twitter:image" content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${safeImage}" />`);
-  const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
-  return rewritten.replace('</head>', `<meta property="og:url" content="${safeCanonical}" /><link rel="canonical" href="${safeCanonical}" /><script type="application/ld+json">${safeJsonLd}</script></head>`);
-}
-
-async function main() {
-  const baseHtml = await fs.readFile(indexPath, 'utf8');
-  if (siteUrl) {
-    for (const tour of toursData) {
-      const routePath = `/tour/${tour.id}`;
-      const html = injectSeo(baseHtml, {
-        title: tour.seoTitle || tour.title,
-        description: tour.seoDescription || tour.description,
-        image: tour.image,
-        routePath,
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@type': 'Service',
-          name: tour.title,
-          description: tour.seoDescription || tour.description,
-          serviceType: tour.category || 'Tour',
-          areaServed: { '@type': 'Country', name: 'Georgia' },
-          provider: { '@type': 'TravelAgency', name: 'VanTravelGeorgia' },
-          offers: { '@type': 'Offer', price: tour.price, priceCurrency: tour.currency || 'USD' }
-        }
-      });
-      const routeDir = path.join(distDir, 'tour', String(tour.id));
-      await fs.mkdir(routeDir, { recursive: true });
-      await fs.writeFile(path.join(routeDir, 'index.html'), html, 'utf8');
-    }
-    const apiBase = /^https?:\/\//i.test(configuredApiBase) ? configuredApiBase.replace(/\/+$/, '') : `${siteUrl}${configuredApiBase.startsWith('/') ? configuredApiBase : `/${configuredApiBase}`}`;
-    await fs.writeFile(path.join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${apiBase}/seo/sitemap.xml\n`, 'utf8');
-  }
-}
-
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
+const env = loadEnv('production', process.cwd());
+const origin = env.VITE_SITE_URL || process.env.URL || process.env.DEPLOY_PRIME_URL;
+const site = origin ? new URL(origin).origin : '';
+const shell = await fs.readFile('dist/index.html','utf8');
+await fs.writeFile('dist/app.html', shell);
+const vite = await createServer({
+  configFile:false, optimizeDeps:{noDiscovery:true}, mode:'production', appType:'custom', esbuild:{jsx:'automatic'},
+  server:{middlewareMode:true, hmr:false, watch:null}
 });
+try {
+  const {default:App} = await vite.ssrLoadModule('/src/App.jsx');
+  for (const lang of ['en','ka','ar']) {
+    const ka = lang === 'ka';
+    const ar = lang === 'ar';
+    const path = ar ? '/?lang=ar' : ka ? '/?lang=ka' : '/';
+    const markup = renderToString(createElement(MemoryRouter, {initialEntries:[path]}, createElement(App)));
+    if (!markup.includes('<h1')) throw new Error('Home render failed');
+    const title = ar ? 'جولات خاصة في جورجيا | VanTravelGeorgia' : ka ? 'ინდივიდუალური ტურები საქართველოში | VanTravelGeorgia' : 'Private Tours in Georgia | VanTravelGeorgia';
+    const description = ar ? 'استكشف مسارات جورجيا واطلب موعدًا لجولتك الخاصة.' : ka ? 'აირჩიეთ ტური საქართველოში და მოითხოვეთ სასურველი თარიღი. ჩვენი გუნდი შეამოწმებს ხელმისაწვდომობას.' : 'Browse private tours in Georgia, compare itineraries and request dates for your group. Our team checks availability before confirming.';
+    const head = site ? `<link rel="canonical" href="${site + path}"><meta property="og:url" content="${site + path}"><link data-static rel="alternate" hreflang="en" href="${site}/"><link data-static rel="alternate" hreflang="ka" href="${site}/?lang=ka"><link data-static rel="alternate" hreflang="ar" href="${site}/?lang=ar">` : "";
+    const html = shell.replace('<div id="root"></div>', () => `<div id="root" data-rendered>${markup}</div>`)
+      .replace('<html lang="en">', ar ? '<html lang="ar" dir="rtl">' : ka ? '<html lang="ka">' : '<html lang="en">')
+      .replace('en_US',ar ? 'ar_SA' : ka ? 'ka_GE' : 'en_US')
+      .replace(/<title>.*?<\/title>/,`<title>${title}</title>`)
+      .replaceAll('VanTravelGeorgia | Private Tours in Georgia',title)
+      .replaceAll('Explore private tours in Georgia. Choose a route and request dates for your group.',description)
+      .replaceAll('content="/images/gergeti-',`content="${site}/images/gergeti-`)
+      .replace('<meta property="og:site_name"', '<link rel="preload" as="image" imagesrcset="/images/gergeti-840.webp 840w, /images/gergeti-1920.webp 1920w" imagesizes="100vw" fetchpriority="high"><meta property="og:site_name"')
+      .replace('</head>',head+'</head>');
+    await fs.writeFile(ar ? 'dist/home-ar.html' : ka ? 'dist/home-ka.html' : 'dist/index.html',html);
+  }
+} finally {
+  await vite.close();
+}
+if (site) {
+  const api = new URL(env.VITE_API_BASE || '/api',site).href.replace(/\/+$/,'');
+  await fs.writeFile('dist/robots.txt',`User-agent: *\nAllow: /\n\nSitemap: ${api}/seo/sitemap.xml\n`);
+}

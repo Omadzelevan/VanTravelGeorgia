@@ -1,0 +1,103 @@
+/* Flight is decorative. Navigation and destinations remain in the DOM. */
+.landscape .hero-flight {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;
+}
+.App .landscape:has(.hero-flight):after {
+  background:linear-gradient(180deg,#04182394,transparent 33%,transparent 54%,#041715e6),linear-gradient(90deg,#04181eca,transparent 90%);
+}
+[dir=rtl] .App .landscape:has(.hero-flight):after {
+  background:linear-gradient(180deg,#04182394,transparent 33%,transparent 54%,#041715e6),linear-gradient(270deg,#04181eca,transparent 90%);
+}
+.App .landscape .aerial {
+  display:flex;align-items:center;gap:9px;border:1px solid #ffffff70;background:#071e20ac;
+  padding:9px 16px;border-radius:30px;color:white;font-size:14px;min-height:44px;cursor:pointer
+}
+.App .landscape .aerial span {font-size:21px;letter-spacing:0}
+.App .landscape .aerial span:before {display:none}
+.App .landscape .aerial[aria-pressed=true] {color:var(--gold);border-color:#ffce8177}
+.App .landscape .aerial:hover {background:#05211f}
+.App .atlas {
+  grid-template-columns:minmax(0,28%) minmax(0,1fr);gap:4%;padding:68px 5%;
+  background:radial-gradient(ellipse at 71% 54%,#1e4146,#071d21 76%);
+}
+.atlas-stage {position:relative;min-width:0}
+.atlas-stage.enlarged {
+  position:fixed;inset:0;background:radial-gradient(ellipse at center,#234b50,#05191e 85%);
+  padding:3vh 4vw;display:flex;flex-direction:column;justify-content:center;z-index:2000;overflow:auto
+}
+body:has(.atlas-stage.enlarged){overflow:hidden}
+.atlas-stage .relief {
+  position:relative;margin:0;aspect-ratio:1.87;
+  background-image:linear-gradient(#a7d5d409 1px,transparent 1px),linear-gradient(90deg,#a7d5d409 1px,transparent 1px);
+  background-size:54px 54px
+}
+.atlas-stage.enlarged .relief {height:min(70svh,56vw);width:100%;aspect-ratio:auto}
+.relief canvas {position:absolute;inset:0;width:100%;height:100%;cursor:grab;filter:drop-shadow(0 12px 9px #0006)}
+.relief canvas:active {cursor:grabbing}
+.atlas-bar,.atlas-tools,.atlas-choices,.atlas-tools>div {display:flex;align-items:center;gap:6px}
+.atlas-bar,.atlas-tools {justify-content:space-between;font-size:14px;color:#e0eee8}
+.atlas-bar {margin-bottom:8px}
+.atlas-tools {margin:10px 0 18px}
+.atlas-tools span {display:flex;align-items:center;font-size:13px;gap:12px;color:#d2ded8}
+.atlas-tools span:before {content:'';width:31px;border-top:2px dashed var(--gold)}
+.atlas-tools button,.atlas-bar button,.atlas-choices button {
+  border:1px solid #ffffff47;min-height:44px;min-width:44px;border-radius:50%;background:#082125ad;color:#fff;font-size:23px;cursor:pointer
+}
+.atlas-choices {flex-wrap:wrap;border-top:1px solid #ffffff30;padding-top:15px}
+.atlas-choices button {font-size:14px;border-radius:25px;padding:0 16px}
+.atlas-choices button[aria-pressed=true],.atlas-choices button:hover,.atlas-tools button:hover,.atlas-bar button:hover {
+  background:var(--gold);color:#102723
+}
+.atlas-stage .relief [data-place] {z-index:2}
+.atlas-stage .relief [aria-pressed=true] {z-index:3}
+.relief [data-place] span {pointer-events:none}
+.atlas-info {min-width:0}
+.App .atlas-info h2 {font-size:clamp(37px,4.1vw,74px);overflow-wrap:anywhere}
+@media(max-width:1080px) {
+  .App .atlas {grid-template-columns:100%;gap:24px}
+  .atlas-stage {grid-row:1}
+  .App .atlas-info {display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:center}
+  .atlas-info img {grid-row:1/4;grid-column:2}
+}
+@media(max-width:820px) {
+  .App .landscape .aerial {position:absolute;inset-inline-end:0;bottom:0;padding:6px 12px;font-size:13px}
+  .App .landscape-controls {gap:18px}
+  .App .landscape:has(.hero-flight):after {background:linear-gradient(180deg,#02151caa,#06151e6b 46%,#08191d33 68%,#061419ed)}
+  .App .atlas {padding-block:46px}
+  .atlas-stage .relief {aspect-ratio:1.36}
+  .atlas-stage.enlarged .relief {height:49svh}
+  .atlas-choices button {padding:0 12px;font-size:13px}
+  .atlas-stage .relief button span {display:none}
+  .atlas-stage .relief button[aria-pressed=true] span {display:block;white-space:nowrap}
+  .atlas-stage .relief button[data-place="1"] span {right:0}
+  .atlas-tools span {font-size:12px;max-width:52%}
+  .atlas-bar {font-size:13px}
+}
+@media(max-width:580px) {
+  .App .atlas-info {display:block}
+  .atlas-info img {aspect-ratio:1.9}
+  .atlas-info>div {margin-top:16px}
+  .App .atlas-info h2 {font-size:36px}
+}
+@media(max-width:390px) {
+  .App .landscape .aerial {font-size:12px;padding:5px 8px}
+  .App .landscape .aerial span {display:none}
+  .App .landscape-switch button {width:39px}
+}
+
+.landscape {overflow:clip}
+.atlas-stage .relief {overflow:clip}
+.atlas-stage .relief canvas {clip-path:inset(0 round 16px)}
+.atlas-stage .relief.active {background-image:radial-gradient(ellipse at center,#40706e35,transparent 68%),linear-gradient(#a7d5d409 1px,transparent 1px),linear-gradient(90deg,#a7d5d409 1px,transparent 1px);background-size:auto,54px 54px,54px 54px}
+.atlas-stage .relief [data-place="1"] span {right:0}
+
+.scene[open] {width:min(96vw,1080px);background:#0b2527}
+.scene .viewport {height:min(65svh,640px);overflow:hidden;border-radius:12px;margin:14px 0}
+.scene .viewport canvas {cursor:grab}
+.scene .viewport canvas:active {cursor:grabbing}
+.scene p[role] {font-size:13px;color:#c3d7d5}
+@media(max-width:580px) {
+  .App .scene {padding:12px}
+  .App .scene>div[dir] {gap:4px;flex-wrap:wrap}
+  .App .scene button {font-size:13px;padding:10px 12px}
+}

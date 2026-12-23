@@ -11,7 +11,7 @@ router.post('/login', rateLimit(5, 15 * 60_000), async (req, res, next) => {
     if (!process.env.ADMIN_SESSION_SECRET || AdminUser.db.readyState !== 1) return res.status(503).json({ success: false, message: 'Admin login is not configured' });
     const username = String(req.body?.username || process.env.ADMIN_USERNAME || 'admin').trim().toLowerCase();
     let user = await AdminUser.findOne({ username }).select('+passwordHash');
-    if (!user && username === String(process.env.ADMIN_USERNAME || 'admin').toLowerCase() && process.env.ADMIN_PASSWORD_HASH) {
+    if (!user && verifyPassword(req.body?.password || '', process.env.ADMIN_PASSWORD_HASH || '') && username === String(process.env.ADMIN_USERNAME || 'admin').toLowerCase() && process.env.ADMIN_PASSWORD_HASH) {
       user = await AdminUser.create({ username, passwordHash: process.env.ADMIN_PASSWORD_HASH, role: 'admin', active: true });
       user = await AdminUser.findById(user._id).select('+passwordHash');
     }
@@ -50,6 +50,7 @@ router.patch('/users/:id', requireAdminRole('admin'), auditAdminAction('admin us
     if (req.body?.active !== undefined && typeof req.body.active !== 'boolean') return res.status(400).json({ success: false, message: 'Invalid active value' });
     const willLoseAdminAccess = user.role === 'admin' && user.active && (req.body?.role === 'editor' || req.body?.active === false);
     if (willLoseAdminAccess && await AdminUser.countDocuments({ role: 'admin', active: true }) <= 1) return res.status(409).json({ success: false, message: 'Keep at least one active administrator' });
+    if ((req.body?.role && user.role !== req.body.role) || req.body?.active === false) user.sessionVersion += 1;
     if (req.body?.role) user.role = req.body.role;
     if (typeof req.body?.active === 'boolean') user.active = req.body.active;
     if (req.body?.password !== undefined) { user.passwordHash = createPasswordHash(req.body.password); user.sessionVersion += 1; }
