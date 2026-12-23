@@ -26,7 +26,8 @@ export function mountScene(host, ready, fail, index) {
   ][index]
   const distance=Math.hypot(x,y-height,z)
   const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7))
+  const mobile=window.matchMedia('(pointer: coarse)').matches
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.7))
   host.append(renderer.domElement)
   const scene = new THREE.Scene()
   scene.background=new THREE.Color(0xbddbed)
@@ -52,7 +53,7 @@ export function mountScene(host, ready, fail, index) {
       key.shadow.normalBias=span*.001
     }
     key.castShadow=true
-    const resolution=index===3?2048:1536
+    const resolution=mobile?1024:index===3?2048:1536
     key.shadow.mapSize.set(resolution,resolution)
     key.shadow.normalBias=index===3?span*.001:span*.00077
     key.shadow.bias=-.00035
@@ -102,6 +103,7 @@ export function mountScene(host, ready, fail, index) {
   function fly(){
     stopIdle()
     if(animation){stop();return}
+    if(!allowIdle)return
     const start=performance.now()
     const angle=controls.getAzimuthalAngle()
     const elevation=Math.PI/2-controls.getPolarAngle()
@@ -123,6 +125,7 @@ export function mountScene(host, ready, fail, index) {
   const render=()=>{ if (!disposed) renderer.render(scene,camera) }
   function reset(){
     stop()
+    stopIdle()
     camera.position.set(x,y,z)
     camera.position.sub(controls.target).multiplyScalar(Math.max(1,fit/camera.aspect)).add(controls.target)
     controls.update()
@@ -165,13 +168,14 @@ export function mountScene(host, ready, fail, index) {
     scene.add(model)
     scene.traverse(object=>{if(typeof object.userData.animate==='function')animatedObjects.push(object)})
     reset()
-    if(allowIdle)idleAnimation=requestAnimationFrame(idle)
+    if(allowIdle&&!mobile)idleAnimation=requestAnimationFrame(idle)
     ready()
   }
   load().catch(error=>{if(!disposed){console.error(error);fail()}})
   return {
     rotate(step){
       stop()
+      stopIdle()
       const point=camera.position.sub(controls.target)
       point.applyAxisAngle(new THREE.Vector3(0,1,0),step).add(controls.target)
       controls.update()
