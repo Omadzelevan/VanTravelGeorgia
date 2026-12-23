@@ -1,8 +1,8 @@
+import ThemeToggle from "../common/ThemeToggle";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../../styles/globals.css";
 import "../../styles/mobilemenu.css";
-import Logo from "../../assets/images/logo.png";
 import { useLanguage } from "../../context/LanguageContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 
@@ -23,7 +23,7 @@ export default function Header() {
     const headerOffset = 90;
     const top =
       element.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-    window.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+    window.scrollTo({ top, behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
     setActiveSection(sectionId);
     return true;
   };
@@ -89,6 +89,7 @@ export default function Header() {
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
+        setMenuOpen(false);
         setIsLanguageOpen(false);
       }
     };
@@ -126,7 +127,7 @@ export default function Header() {
 
     if (location.pathname === "/") {
       scrollToSection(sectionId, true);
-      window.history.replaceState(null, "", `/#${sectionId}`);
+      navigate({search:location.search, hash:sectionId}, { replace:true });
       return;
     }
 
@@ -145,6 +146,7 @@ export default function Header() {
   const languageOptions = [
     { value: "en", label: "EN", flag: "🇬🇧" },
     { value: "ge", label: "GE", flag: "🇬🇪" },
+    { value: "ar", label: "العربية", flag: "" },
   ];
   const selectedLanguage =
     languageOptions.find((option) => option.value === language) ||
@@ -159,7 +161,7 @@ export default function Header() {
             aria-label="VanTravelGeorgia Home"
             onClick={(e) => handleNavClick(e, "home")}
           >
-            <img src={Logo} alt="VanTravelGeorgia Logo" />
+            <img src="/images/brand.webp" alt="VanTravelGeorgia Logo" />
           </a>
         </div>
 
@@ -168,7 +170,7 @@ export default function Header() {
           <ul className="nav-menu">
             {navLinks.map((link) => (
               <li key={link.id}>
-                {link.to ? <Link to={link.to} className="nav-link" onClick={handleLinkClick}>{link.label}</Link> : <a href={`#${link.id}`} onClick={(e) => handleNavClick(e, link.id)} className={`nav-link ${activeSection === link.id ? "active" : ""}`}>{link.label}</a>}
+                {link.to ? <Link to={link.to} className={location.pathname.startsWith(link.to) ? "nav-link active" : "nav-link"} onClick={handleLinkClick}>{link.label}</Link> : <a href={`#${link.id}`} onClick={(e) => handleNavClick(e, link.id)} className={`nav-link ${location.pathname === "/" && activeSection === link.id ? "active" : ""}`}>{link.label}</a>}
               </li>
             ))}
           </ul>
@@ -176,6 +178,7 @@ export default function Header() {
 
         {/* Right Side Actions */}
         <div className="nav">
+          <ThemeToggle />
           <div className="lang-chose" ref={languageRef}>
             <label id="language-menu-label" className="visually-hidden">
               {t.nav.selectLanguage}
@@ -201,6 +204,7 @@ export default function Header() {
 
             <div
               className={`lang-menu ${isLanguageOpen ? "open" : ""}`}
+              inert={!isLanguageOpen}
               role="listbox"
               aria-label={t.nav.chooseLanguage}
             >
@@ -227,7 +231,7 @@ export default function Header() {
           <button
             className={`burger ${menuOpen ? "active" : ""}`}
             onClick={handleBurgerClick}
-            aria-label="Toggle mobile menu"
+            aria-label={language === 'ar' ? 'القائمة' : language === "ge" ? "მენიუ" : "Toggle mobile menu"}
             aria-expanded={menuOpen}
           >
             <span className="burger-line"></span>
@@ -247,6 +251,7 @@ export default function Header() {
       {/* Mobile Menu */}
       <nav
         className={`mobile-menu ${menuOpen ? "open" : ""}`}
+        inert={!menuOpen}
         aria-label="Mobile navigation"
       >
         <div className="mobile-menu-content">

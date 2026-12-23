@@ -99,12 +99,13 @@ const bookingSchema = new mongoose.Schema({
   ipAddress: String,
   userAgent: String
 }, {
-  timestamps: true
+  timestamps: true, optimisticConcurrency: true
 });
 
 // Indexes for faster queries
 bookingSchema.index({ email: 1 });
 bookingSchema.index({ date: 1 });
+bookingSchema.index({ status: 1, date: 1 });
 bookingSchema.index({ status: 1 });
 bookingSchema.index({ createdAt: -1 });
 bookingSchema.index({ email: 1, reference: 1 });

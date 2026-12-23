@@ -1,3 +1,7 @@
+import { ModelButton } from "./Explore";
+import { Film } from "./DestinationFilms";
+import { smallPhoto } from "../../data/destinations";
+import { trackAnalyticsEvent } from '../../utils/analytics';
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import BookingModal from "../../features/booking/BookingModal";
@@ -18,11 +22,11 @@ export default function TourDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const { tours, loading } = useTours();
+  const { tours, loading, error } = useTours();
   const settings = useSiteSettings();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const tour = tours.find((item) => item.id === parseInt(id));
+  const tour = tours.find((item) => String(item.id) === id);
   const heroImages = tour?.gallery?.length
     ? tour.gallery
     : tour?.image
@@ -33,20 +37,17 @@ export default function TourDetail() {
     : 0;
 
   useEffect(() => {
-    if (heroImages.length < 2) return undefined;
-    const intervalId = setInterval(() => {
-      setActiveImageIndex((previous) => (previous + 1) % heroImages.length);
-    }, 5000);
-    return () => clearInterval(intervalId);
-  }, [heroImages.length, id]);
+    if (tour?.id) trackAnalyticsEvent('view_item', { tour_id: String(tour.id) });
+  }, [tour?.id]);
 
-  if (!tour && loading) return <div className="tour-not-found" role="status">Loading tour…</div>;
+  if (!tour && loading) return <div className="tour-not-found" role="status">{language === 'ar' ? 'جارٍ تحميل الجولة…' : language === "ge" ? "იტვირთება…" : "Loading tour…"}</div>;
+  if (!tour && error) return <main className="notice"><p role="alert">{language === 'ar' ? 'تعذّر تحميل الجولة.' : language === 'ge' ? 'ტურის ჩატვირთვა ვერ მოხერხდა.' : 'We could not load this tour.'}</p><a href="/#contact">{t.home.contactUs}</a></main>;
   if (!tour) {
     return (
       <div className="tour-not-found">
         <Seo
-          title="Tour Not Found | VanTravelGeorgia"
-          description="The requested tour could not be found."
+          title={t.tours.detail.notFound}
+          description={t.tours.detail.notFound}
           path={`/tour/${id}`}
           noindex
           image="/images/logo.png"
@@ -75,6 +76,7 @@ export default function TourDetail() {
 
   return (
     <div className="tour-detail">
+      <nav className="crumb" aria-label={language === 'ar' ? 'مسار التنقل' : language === "ge" ? "ნავიგაცია" : "Breadcrumb"}><a href={language === 'ar' ? '/?lang=ar' : language === "ge" ? "/?lang=ka" : "/"}>{t.nav.home}</a> / <span aria-current="page">{tour.title}</span></nav>
       <Seo
         title={`${tour.seoTitle || tour.title} | VanTravelGeorgia`}
         description={tour.seoDescription || tour.description}
@@ -82,21 +84,26 @@ export default function TourDetail() {
         image={tour.image}
         jsonLd={{
           "@context": "https://schema.org",
-          "@type": "Service",
+          "@graph": [{
+          "@type": "TouristTrip",
           name: tour.title,
           description: tour.description,
-          serviceType: tour.category,
-          areaServed: { "@type": "Country", name: "Georgia" },
+
+
           provider: { "@type": "TravelAgency", name: "VanTravelGeorgia" },
-          itinerary: tour.itinerary.map((day) => ({
-            "@type": "Trip",
-            name: `Day ${day.day}: ${day.title}`,
-          })),
+          itinerary: { "@type": "Place", name: tour.location },
           offers: {
             "@type": "Offer",
             priceCurrency: tour.currency || "USD",
             price: tour.price,
           },
+          }, {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: t.nav.home, item: (import.meta.env.VITE_SITE_URL || window.location.origin) + (language === 'ar' ? '/?lang=ar' : language === "ge" ? "/?lang=ka" : "/") },
+              { "@type": "ListItem", position: 2, name: tour.title }
+            ]
+          }]
         }}
       />
       {/* Hero Section */}
@@ -106,7 +113,7 @@ export default function TourDetail() {
             <img
               key={img}
               src={img}
-              onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
+              onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
               srcSet={buildPexelsSrcSet(img)}
               sizes="100vw"
               alt=""
@@ -121,13 +128,14 @@ export default function TourDetail() {
         <div className="tour-detail-hero-overlay">
           <button
             className="back-button"
-            onClick={() => navigate(-1)}
-            aria-label="Go back"
+            onClick={() => navigate("/#tours")}
+            aria-label={t.tours.detail.back}
           >
             ← {t.tours.detail.back}
           </button>
           <div className="tour-detail-hero-content">
             <span className="tour-category-badge">{t.tours.filters[tour.category] || tour.category}</span>
+            {tour.demo && <strong className="sample-label">{language === 'ar' ? 'جولة تجريبية' : language === "ge" ? "სადემონსტრაციო ტური" : "Demo tour"}</strong>}
             <h1>{tour.title}</h1>
             <div className="tour-meta">
               <span>📍 {tour.location}</span>
@@ -138,12 +146,12 @@ export default function TourDetail() {
             </div>
           </div>
 
-          <div className="tour-detail-hero-gallery">
+          {heroImages.length > 1 && <div className="tour-detail-hero-gallery">
             <button
               type="button"
               className="hero-gallery-nav"
               onClick={handlePrevImage}
-              aria-label="Previous hero image"
+              aria-label={language === 'ar' ? 'الصورة السابقة' : language === "ge" ? "წინა ფოტო" : "Previous image"}
             >
               ←
             </button>
@@ -156,15 +164,15 @@ export default function TourDetail() {
                     index === currentImageIndex ? "active" : ""
                   }`}
                   onClick={() => setActiveImageIndex(index)}
-                  aria-label={`Show image ${index + 1}`}
+                  aria-label={`${language === 'ar' ? 'عرض الصورة' : language === "ge" ? "ფოტო" : "Show image"} ${index + 1}`}
                 >
                   <img
-                    src={img}
-                    onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
+                    src={smallPhoto(img)}
+                    onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                     srcSet={buildPexelsSrcSet(img)}
                     sizes="96px"
-                    alt={`${tour.title} view ${index + 1}`}
-                    loading="lazy"
+                    alt=""
+                    loading={index < 3 ? "eager" : "lazy"}
                     decoding="async"
                   />
                 </button>
@@ -174,11 +182,11 @@ export default function TourDetail() {
               type="button"
               className="hero-gallery-nav"
               onClick={handleNextImage}
-              aria-label="Next hero image"
+              aria-label={language === 'ar' ? 'الصورة التالية' : language === "ge" ? "შემდეგი ფოტო" : "Next image"}
             >
               →
             </button>
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -189,6 +197,7 @@ export default function TourDetail() {
           <section className="tour-section">
             <h2>{t.tours.detail.about}</h2>
             <p>{tour.description}</p>
+            <ModelButton tour={tour} />
           </section>
 
           {/* Highlights */}
@@ -238,18 +247,18 @@ export default function TourDetail() {
 
           {tour.excluded?.length > 0 && <section className="tour-section"><h2>{t.tours.detail.excluded}</h2><ul>{tour.excluded.map((item, index) => <li key={index}>{item}</li>)}</ul></section>}
           {tour.weatherPlan && <section className="tour-section"><h2>{t.tours.detail.weatherPlan}</h2><p>{tour.weatherPlan}</p></section>}
-          {tour.videoUrl && <section className="tour-section"><h2>{t.tours.detail.video}</h2><a href={tour.videoUrl} target="_blank" rel="noreferrer">{t.tours.detail.watchVideo}</a></section>}
-          {(settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']) && <section className="tour-section"><h2>{t.tours.detail.cancellationPolicy}</h2><p className="policy-copy">{settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy']}</p></section>}
+          {tour.videoUrl && <section className="tour-section"><h2>{t.tours.detail.video}</h2><Film key={tour.videoUrl} videoUrl={tour.videoUrl} title={tour.title} poster={tour.image} /></section>}
+          {(((language === 'ar' && settings.cancellationPolicyAr) || settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy'])) && <section className="tour-section"><h2>{t.tours.detail.cancellationPolicy}</h2><p className="policy-copy">{((language === 'ar' && settings.cancellationPolicyAr) || settings[language === 'ge' ? 'cancellationPolicyGe' : 'cancellationPolicy'])}</p></section>}
 
           {/* Gallery */}
           <section className="tour-section">
             <h2>{t.tours.detail.gallery}</h2>
             <div className="tour-gallery-grid">
-              {tour.gallery.map((img, index) => (
+              {heroImages.map((img, index) => (
                 <img
                   key={index}
                   src={img}
-                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/images/travel-placeholder.svg'; }}
+                  onError={(event) => { event.currentTarget.removeAttribute("srcset"); event.currentTarget.src = '/images/travel-placeholder.svg'; }}
                   srcSet={buildPexelsSrcSet(img)}
                   sizes="(max-width: 768px) 100vw, 50vw"
                   alt={`${tour.title} - ${index + 1}`}
@@ -293,6 +302,8 @@ export default function TourDetail() {
             </button>
 
             <p className="booking-note">{t.tours.detail.bookingNote}</p>
+            <a className="policy-link" href="/policies/cancellation">{t.contact.cancellationPolicy}</a>
+            {!isBookingOpen && <button className="mobile-request" onClick={handleBooking}>{t.tours.detail.bookNow} · {formatMoney(tour.price, tour.currency, language)} {t.tours.detail.perPerson}</button>}
           </div>
         </aside>
       </div>

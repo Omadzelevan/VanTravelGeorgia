@@ -1,10 +1,11 @@
+import { travelToday } from '../../src/utils/travelDate.js';
 import Booking from '../models/Booking.js';
 import { deliverTrackedEmail } from './trackedEmail.js';
 import { sendBookingReminderEmail, sendReviewRequestEmail } from './email.js';
 
 let running = false;
 const utcDay = (offset) => {
-  const day = new Date();
+  const day = new Date(travelToday());
   day.setUTCHours(0, 0, 0, 0);
   day.setUTCDate(day.getUTCDate() + offset);
   return day;
@@ -21,7 +22,7 @@ export async function processBookingEmails() {
       for (const booking of bookings) {
         const dateKey = booking.date.toISOString().slice(0, 10);
         await deliverTrackedEmail({
-          booking, type, recipient: booking.email, dedupeKey: `${type}:${booking.id}:${dateKey}`,
+          booking, type, recipient: booking.email, dedupeKey: `${type}:${booking._id}:${dateKey}`,
           send: () => sendBookingReminderEmail(booking, days)
         });
       }
@@ -32,7 +33,7 @@ export async function processBookingEmails() {
     for (const booking of completedBookings) {
       const dateKey = booking.date.toISOString().slice(0, 10);
       await deliverTrackedEmail({
-        booking, type: 'review_request', recipient: booking.email, dedupeKey: `review:${booking.id}:${dateKey}`,
+        booking, type: 'review_request', recipient: booking.email, dedupeKey: `review:${booking._id}:${dateKey}`,
         send: () => sendReviewRequestEmail(booking)
       });
     }

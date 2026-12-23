@@ -225,6 +225,8 @@
 }
 
 .footer-bottom-links {
+  flex-wrap: wrap;
+  justify-content: center;
   display: flex;
   align-items: center;
   gap: 1rem;

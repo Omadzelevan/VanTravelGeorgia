@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger.js';
 import AdminAuditLog from '../models/AdminAuditLog.js';
 
 export function auditAdminAction(resource) {
@@ -17,7 +18,7 @@ export function auditAdminAction(resource) {
         resourceId,
         statusCode: res.statusCode
       })
-        .catch((error) => req.log?.error('admin_audit_log_failed', { error: error.message, resource }))
+        .catch((error) => logger.error('admin_audit_log_failed', { error: error.message, resource }))
         .then(() => sendJson(body));
     };
     next();

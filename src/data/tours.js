@@ -1,3 +1,5 @@
+import { tourMedia } from "./destinations.js";
+
 export const toursData = [
   {
     id: 1,
@@ -6,8 +8,7 @@ export const toursData = [
     duration: "2 Days",
     price: 180,
     category: "mountain",
-    image:
-      "https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=800",
+    ...tourMedia("Kazbegi"),
     description:
       "Experience the breathtaking beauty of the Caucasus Mountains. This tour takes you to the iconic Gergeti Trinity Church with stunning views of Mount Kazbek.",
     highlights: [
@@ -49,11 +50,6 @@ export const toursData = [
         ],
       },
     ],
-    gallery: [
-      "https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/1670765/pexels-photo-1670765.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/2166711/pexels-photo-2166711.jpeg?auto=compress&cs=tinysrgb&w=800",
-    ],
   },
   {
     id: 2,
@@ -62,8 +58,7 @@ export const toursData = [
     duration: "1 Day",
     price: 120,
     category: "wine",
-    image:
-      "https://images.pexels.com/photos/367233/pexels-photo-367233.jpeg?auto=compress&cs=tinysrgb&w=800",
+    ...tourMedia("Kakheti"),
     description:
       "Discover Georgia's wine-making heritage in the Kakheti region, home to 8,000 years of wine culture. Visit traditional wineries and taste authentic Georgian wines.",
     highlights: [
@@ -95,11 +90,6 @@ export const toursData = [
         ],
       },
     ],
-    gallery: [
-      "https://images.pexels.com/photos/367233/pexels-photo-367233.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/1407846/pexels-photo-1407846.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/2467506/pexels-photo-2467506.jpeg?auto=compress&cs=tinysrgb&w=800",
-    ],
   },
   {
     id: 3,
@@ -108,8 +98,7 @@ export const toursData = [
     duration: "2 Days",
     price: 150,
     category: "sea",
-    image:
-      "https://images.pexels.com/photos/460621/pexels-photo-460621.jpeg?auto=compress&cs=tinysrgb&w=800",
+    ...tourMedia("Batumi"),
     description:
       "Explore the pearl of the Black Sea! Modern architecture, beautiful beaches, and vibrant nightlife await you in Batumi.",
     highlights: [
@@ -153,11 +142,6 @@ export const toursData = [
         ],
       },
     ],
-    gallery: [
-      "https://images.pexels.com/photos/460621/pexels-photo-460621.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/1007657/pexels-photo-1007657.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=800",
-    ],
   },
   {
     id: 4,
@@ -166,8 +150,7 @@ export const toursData = [
     duration: "3 Days",
     price: 220,
     category: "culture",
-    image:
-      "https://images.pexels.com/photos/417344/pexels-photo-417344.jpeg?auto=compress&cs=tinysrgb&w=800",
+    ...tourMedia("Ushguli"),
     description:
       "Journey to Europe's highest inhabited village! Experience medieval towers, ancient traditions, and stunning mountain landscapes in UNESCO-listed Svaneti.",
     highlights: [
@@ -219,11 +202,6 @@ export const toursData = [
         ],
       },
     ],
-    gallery: [
-      "https://images.pexels.com/photos/417344/pexels-photo-417344.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/2166553/pexels-photo-2166553.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/1659438/pexels-photo-1659438.jpeg?auto=compress&cs=tinysrgb&w=800",
-    ],
   },
   {
     id: 5,
@@ -232,8 +210,7 @@ export const toursData = [
     duration: "1 Day",
     price: 100,
     category: "city",
-    image:
-      "https://images.pexels.com/photos/3894365/pexels-photo-3894365.jpeg?auto=compress&cs=tinysrgb&w=800",
+    ...tourMedia("Tbilisi"),
     description:
       "Discover the charm of Tbilisi! Walk through narrow streets of Old Town, enjoy sulfur baths, and taste delicious Georgian cuisine.",
     highlights: [
@@ -266,11 +243,6 @@ export const toursData = [
           "Tour ends at 6:00 PM",
         ],
       },
-    ],
-    gallery: [
-      "https://images.pexels.com/photos/3894365/pexels-photo-3894365.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/2467506/pexels-photo-2467506.jpeg?auto=compress&cs=tinysrgb&w=800",
-      "https://images.pexels.com/photos/1658967/pexels-photo-1658967.jpeg?auto=compress&cs=tinysrgb&w=800",
     ],
   },
 ];

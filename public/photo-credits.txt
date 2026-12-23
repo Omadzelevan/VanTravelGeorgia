@@ -1,0 +1,148 @@
+# ფოტოები / Photo credits
+
+Wikimedia Commons · Photos resized and compressed to WebP, cropped by layout. Derivatives retain the licenses linked below.
+
+gergeti.webp / gergeti-640.webp
+Gergeti Trinity Church 09.23.jpg — Supanut Arunoprayote
+Source: https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_09.23.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+stepantsminda.webp / stepantsminda-640.webp
+View of Stepantsminda 09.23.jpg — Supanut Arunoprayote
+Source: https://commons.wikimedia.org/wiki/File:View_of_Stepantsminda_09.23.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+ananuri.webp / ananuri-640.webp
+Georgian Fortress Ananuri.jpg — Vadim Tolbatov
+Source: https://commons.wikimedia.org/wiki/File:Georgian_Fortress_Ananuri.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+vineyard.webp / vineyard-640.webp
+Kakheti, Georgia — Georgian vineyards.jpg — Levan Gokadze (uploaded by Giorgi Balakhadze )
+Source: https://commons.wikimedia.org/wiki/File:Kakheti%2C_Georgia_%E2%80%94_Georgian_vineyards.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+sighnaghi.webp / sighnaghi-640.webp
+Sighnagi 2009.jpg — George Nikoladze
+Source: https://commons.wikimedia.org/wiki/File:Sighnagi_2009.jpg
+Public domain
+
+tsinandali.webp / tsinandali-640.webp
+Tsinandali Palace.jpg — Donovan Driver from Texarkana, Texas, USA
+Source: https://commons.wikimedia.org/wiki/File:Tsinandali_Palace.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+batumi.webp / batumi-640.webp
+View of Batumi skyline from the Botanical Garden (cropped).jpg — Krzysztof Ziarnek, Kenraiz
+Source: https://commons.wikimedia.org/wiki/File:View_of_Batumi_skyline_from_the_Botanical_Garden_%28cropped%29.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+ali-nino.webp / ali-nino-640.webp
+Nino and Ali Statues in Batumi, 2016.jpg — Vicuna R
+Source: https://commons.wikimedia.org/wiki/File:Nino_and_Ali_Statues_in_Batumi%2C_2016.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+batumi-dusk.webp / batumi-dusk-640.webp
+Batumi at night (2013).jpg — Irma Laghadze ირმა ლაღაძე
+Source: https://commons.wikimedia.org/wiki/File:Batumi_at_night_%282013%29.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+ushguli.webp / ushguli-640.webp
+Ushguli Svaneti Georgia.JPG — Florian Pinel
+Source: https://commons.wikimedia.org/wiki/File:Ushguli_Svaneti_Georgia.JPG
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+towers.webp / towers-640.webp
+Ushguli, Svaneti, Georgia (33).jpg — Carole Raddato
+Source: https://commons.wikimedia.org/wiki/File:Ushguli%2C_Svaneti%2C_Georgia_%2833%29.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+svaneti.webp / svaneti-640.webp
+Ushguli - panoramio.jpg — Alen Ištoković
+Source: https://commons.wikimedia.org/wiki/File:Ushguli_-_panoramio.jpg
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+tbilisi.webp / tbilisi-640.webp
+View of Tbilisi from Tabori Church 2023-10-08-2.jpg — Alexey Komarov
+Source: https://commons.wikimedia.org/wiki/File:View_of_Tbilisi_from_Tabori_Church_2023-10-08-2.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+narikala.webp / narikala-640.webp
+Fortress and Old Town of Tbilisi at dusk, Tbilisi, Georgia.jpg — LeontinaVarlamonva
+Source: https://commons.wikimedia.org/wiki/File:Fortress_and_Old_Town_of_Tbilisi_at_dusk%2C_Tbilisi%2C_Georgia.jpg
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+
+old-town.webp / old-town-640.webp
+2014 Tbilisi, Ulica Erekle II (03).jpg — Marcin Konsek
+Source: https://commons.wikimedia.org/wiki/File:2014_Tbilisi%2C_Ulica_Erekle_II_%2803%29.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+Home page cover
+The gergeti WebP files are resized, compressed derivatives of [Gergeti Trinity Church and Kuru mountain range as seen from Kazbek slopes, Georgia](https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_and_Kuru_mountain_range_as_seen_from_Kazbek_slopes,_Georgia.jpg) by Vyacheslav Argenberg, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CSS crops by viewport. Keep attribution with redistributions.
+
+Georgia relief — generalized outline from Natural Earth (1:50m), public domain.
+https://www.naturalearthdata.com/
+Elevation data: Mapzen Terrain Tiles, via AWS Open Data, zooms 9, 11 and 12, Terrarium.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Routes are schematic. Vertical exaggeration is used to make the terrain readable.
+Svan tower — original illustrative Blender model inspired by the tower photograph above.
+
+Terrain and flight
+Blue Marble Next Generation from NASA GIBS, adapted for the relief map.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/
+Contains modified Copernicus Sentinel data (2025). Sentinel-2 L2A, S2C_38TLN_20250831_0_L2A via Element 84 Earth Search / AWS.
+https://registry.opendata.aws/sentinel-2-l2a-cogs/
+The Svaneti flight is a digital terrain simulation. The 3D landmarks and surrounding settlements are artistic approximations.
+Surface textures from Poly Haven (CC0) — aerial_grass_rock, rock_wall_08, rocky_terrain_02, concrete_wall_007, brown_mud_dry, roof_07, brown_planks_03, cobblestone_floor_08.
+https://polyhaven.com/license
+
+Hero high-resolution slides
+hero/gergeti.webp / hero/gergeti-840.webp
+Gergeti Trinity Church, Georgia — Vyacheslav Argenberg
+Source: https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church,_Georgia.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+hero/kakheti.webp / hero/kakheti-840.webp
+Chateau Zegaani Vineyards, Akhasheni, Gurjaani, Kakheti — Chateau Zegaani
+Source: https://commons.wikimedia.org/wiki/File:Chateau_Zegaani_Vineyards.jpg
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+
+hero/batumi.webp / hero/batumi-840.webp
+Enhanced from user-provided iStockphoto-1319561401-612x612.jpg (Batumi aerial view).
+The source image is iStock/licensed content; verify the user's commercial license before production use.
+
+hero/ushguli.webp / hero/ushguli-840.webp
+Ushguli and Mt Shkhara — Arian Zwegers
+Source: https://commons.wikimedia.org/wiki/File:Ushguli_and_Mt_Shkhara_(35923023802).jpg
+CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+
+hero/tbilisi.webp / hero/tbilisi-840.webp
+Tbilisi, Panoramic view, Georgia — Vyacheslav Argenberg
+Source: https://commons.wikimedia.org/wiki/File:Tbilisi,_Panoramic_view,_Georgia.jpg
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Chazhashi — Ushguli
+Building footprints, roads and river centerlines © OpenStreetMap contributors, licensed under ODbL 1.0. Derived data available at /models/chazhashi.json.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://www.openstreetmap.org/way/799162975
+Architectural references (consulted, not embedded in the 3D scene)
+https://commons.wikimedia.org/wiki/Category:Chazhashi
+https://commons.wikimedia.org/wiki/File:Village_Chazhashi.jpg
+https://commons.wikimedia.org/wiki/File:Chajashi,_Village_and_church.jpg
+https://commons.wikimedia.org/wiki/File:Chazhashi_church_and_Mt_Shkhara_(Photo_A._Muhranoff,_2011).jpg
+https://commons.wikimedia.org/wiki/File:Chazhashi_towers_-2_(Photo_A._Muhranoff,_2011).jpg
+
+Chazhashi interactive environment
+CC0 from Poly Haven https://polyhaven.com/license
+Meadow mesh selection and corresponding diffuse / opacity textures
+https://polyhaven.com/a/grass_medium_01
+https://polyhaven.com/a/shrub_03
+https://polyhaven.com/a/flower_gazania
+Ground, weathering and sky
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/grass_path_2
+https://polyhaven.com/a/old_stone_wall
+https://polyhaven.com/a/table_mountain_1_puresky
+Foliage, the footpath, dry stone walls and timber rails are illustrative.

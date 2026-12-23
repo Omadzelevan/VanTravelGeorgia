@@ -1,12 +1,12 @@
+import DestinationFilms from "./components/tour/DestinationFilms";
+import { trackContactClick } from "./utils/analytics";
 import {
-  BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { useEffect, useLayoutEffect, useMemo } from "react";
-import "./App.css";
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo } from "react";
 import Header from "./components/layout/Header";
 import Home from "./pages/Home";
 import TourGallery from "./components/tour/TourGallery";
@@ -14,27 +14,37 @@ import TourDetail from "./components/tour/TourDetail";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Testimonials from "./pages/Testimonials";
-import Admin from "./pages/Admin";
+import NotFound from "./pages/NotFound";
 import Blog from "./pages/Blog";
 import AnalyticsConsent from "./components/common/AnalyticsConsent";
 import PolicyPage from "./pages/PolicyPage";
 import Footer from "./components/layout/Footer";
-import { LanguageProvider } from "./context/LanguageContext";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { SiteSettingsProvider } from "./context/SiteSettingsContext";
 import Seo from "./components/seo/Seo";
 import { useSiteSettings } from "./context/SiteSettingsContext";
+const Admin = lazy(() => import("./pages/Admin"));
 const ADMIN_UI_ENABLED = import.meta.env.VITE_ENABLE_ADMIN === "true";
 
 function HomePage() {
+  const [subject, setSubject] = useState("");
+  function openFeedback() {
+    setSubject("feedback");
+    const name = document.getElementById("contact-name");
+    name?.focus({ preventScroll: true });
+    name?.scrollIntoView({ block: "center" });
+  }
+  const { language } = useLanguage();
+  const ka = language === "ge";
   const settings = useSiteSettings();
   const businessJsonLd = useMemo(() => {
-    if (!settings.phone && !settings.email && !settings.address) return undefined;
+
     return {
       "@context": "https://schema.org",
       "@type": "TravelAgency",
       name: "VanTravelGeorgia",
-      url: import.meta.env.VITE_SITE_URL || window.location.origin,
-      image: `${import.meta.env.VITE_SITE_URL || window.location.origin}/images/logo.png`,
+      url: import.meta.env.VITE_SITE_URL || globalThis.location?.origin || "",
+      image: `${import.meta.env.VITE_SITE_URL || globalThis.location?.origin || ""}/images/logo.png`,
       areaServed: { "@type": "Country", name: "Georgia" },
       ...(settings.phone ? { telephone: settings.phone } : {}),
       ...(settings.email ? { email: settings.email } : {}),
@@ -44,17 +54,18 @@ function HomePage() {
   return (
     <>
       <Seo
-        title="VanTravelGeorgia | Private Tours in Georgia"
-        description="Private tours across Georgia: mountains, wine regions, coastal routes and cultural adventures with VanTravelGeorgia."
+        title={language === "ar" ? "جولات خاصة في جورجيا | VanTravelGeorgia" : ka ? "ინდივიდუალური ტურები საქართველოში | VanTravelGeorgia" : "Private Tours in Georgia | VanTravelGeorgia"}
+        description={language === "ar" ? "استكشف مسارات جورجيا واطلب موعدًا لجولتك الخاصة." : ka ? "აირჩიეთ ტური საქართველოში და მოითხოვეთ სასურველი თარიღი. ჩვენი გუნდი შეამოწმებს ხელმისაწვდომობას." : "Browse private tours in Georgia, compare itineraries and request dates for your group. Our team checks availability before confirming."}
         path="/"
-        image="/images/logo.png"
+        image={settings.bannerImage || "/images/hero/gergeti.webp"}
         jsonLd={businessJsonLd}
       />
-      <Home />
-      <About />
+      <main><Home />
       <TourGallery />
-      <Testimonials />
-      <Contact />
+      <DestinationFilms />
+      <About />
+      <Testimonials onFeedback={openFeedback} />
+      <Contact subject={subject} setSubject={setSubject} /></main>
       <Footer></Footer>
     </>
   );
@@ -80,13 +91,44 @@ function ScrollToTop() {
   return null;
 }
 
+function ScrollReveal() {
+  const location = useLocation();
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.querySelector('.App');
+    if (!root) return;
+    const seen = new WeakSet();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .08, rootMargin: '0px 0px -30px 0px' });
+    const scan = () => {
+      root.querySelectorAll('.tour-card,.atlas-info,.atlas-stage,.film,.guide > div,.testimonials-header,.contact-content,.contact-form-wrapper,.blog-card,.tour-section').forEach(node => {
+        if (seen.has(node)) return;
+        seen.add(node);
+        node.classList.add('scroll-reveal');
+        observer.observe(node);
+      });
+    };
+    scan();
+    root.classList.add('motion-ready');
+    const mutations = new MutationObserver(scan);
+    mutations.observe(root, { childList: true, subtree: true });
+    return () => { mutations.disconnect(); observer.disconnect(); root.classList.remove('motion-ready'); };
+  }, [location.pathname]);
+  return null;
+}
+
 function App() {
   return (
     <LanguageProvider>
       <SiteSettingsProvider>
-      <Router>
         <ScrollToTop />
-        <div className="App">
+        <ScrollReveal />
+        <div className="App" onClick={trackContactClick}>
+          <div className="ambient-backdrop" aria-hidden="true" />
           <Header />
           <AnalyticsConsent />
           <Routes>
@@ -107,16 +149,16 @@ function App() {
                       noindex
                       image="/images/logo.png"
                     />
-                    <Admin />
+                    <Suspense fallback={<p role="status">Loading…</p>}><Admin /></Suspense>
                   </>
                 ) : (
                   <Navigate to="/" replace />
                 )
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-      </Router>
       </SiteSettingsProvider>
     </LanguageProvider>
   );

@@ -1,5 +1,4 @@
 import "../../styles/footer.css";
-import Logo from "../../assets/images/logo.png";
 import { useLanguage } from "../../context/LanguageContext";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import { useTours } from "../../services/useTours";
@@ -16,11 +15,12 @@ export default function Footer() {
         {/* Logo & Description */}
         <div className="footer-section footer-brand">
           <div className="footer-logo">
-            <img src={Logo} alt="VanTravelGeorgia Logo" />
+            <img src="/images/brand.webp" alt="VanTravelGeorgia Logo" />
           </div>
           <p className="footer-description">
             {t.footer.description}
           </p>
+          <p><a href="https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_and_Kuru_mountain_range_as_seen_from_Kazbek_slopes,_Georgia.jpg">Gergeti © Vyacheslav Argenberg</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (WebP, crop)</p>
           {(settings.facebook || settings.instagram || settings.whatsapp) && <div className="footer-social">
             {settings.facebook && <a href={settings.facebook} aria-label="Facebook" className="social-link" target="_blank" rel="noreferrer">Facebook</a>}
             {settings.instagram && <a href={settings.instagram} aria-label="Instagram" className="social-link" target="_blank" rel="noreferrer">Instagram</a>}
@@ -73,7 +73,7 @@ export default function Footer() {
               </svg>
               <span>{settings.address}</span>
             </li>}
-            {(language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours) && <li><span aria-hidden="true">🕒</span><span>{language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours}</span></li>}
+            {(language === 'ar' ? settings.businessHoursAr || settings.businessHours : language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours) && <li><span aria-hidden="true">🕒</span><span>{language === 'ar' ? settings.businessHoursAr || settings.businessHours : language === 'ge' ? settings.businessHoursGe || settings.businessHours : settings.businessHours}</span></li>}
           </ul>
         </div>}
       </div>
@@ -88,6 +88,7 @@ export default function Footer() {
             <a href="/policies/privacy">{t.footer.privacy}</a><span>•</span>
             <a href="/policies/cancellation">{t.contact.cancellationPolicy}</a><span>•</span>
             <a href="/policies/terms">{t.footer.terms}</a>
+            <span>•</span><a href="/photo-credits.txt">{language === 'ar' ? 'مصادر الصور' : language === "ge" ? "ფოტოების ავტორები" : "Photo credits"}</a>
           </div>
         </div>
       </div>
