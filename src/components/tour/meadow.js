@@ -28,25 +28,34 @@ export function stream(m,mesh,track){
     uv[2*i+1]=p.getZ(i)
   }
   mesh.geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
+  const time={value:0}
   m.map=track
-  m.roughness=.42
-  m.envMapIntensity=1.8
+  m.roughness=.3
+  m.metalness=.06
+  m.envMapIntensity=1.6
   m.onBeforeCompile=shader=>{
-    shader.fragmentShader=terrainNoise+shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.uniforms.uTime=time
+    shader.fragmentShader='uniform float uTime;\n'+terrainNoise+shader.fragmentShader.replace('#include <map_fragment>',`
       vec2 q=vMapUv;
-      vec2 ripple=vec2(.44*q.x+q.y,1.7*q.y-.81*q.x);
-      vec2 current=ripple+vec2(3.*relief(q*.52),relief(q*1.3));
-      float light=texture2D(map,current*vec2(.25,1.3)).g;
-      float streak=texture2D(map,current*vec2(.1,.72)).g;
-      float shallow=relief(q*.53);
-      float glint=smoothstep(.5,.76,streak*.68+relief(q*.91)*.32);
-      float foam=smoothstep(.6,.88,light*.66+.34*erosion(current*3.1)+.18*shallow);
-      vec3 water=mix(vec3(.012,.038,.048),vec3(.055,.155,.175),shallow);
-      water=mix(water,vec3(.42,.55,.66),glint*.4);
-      water=mix(water,vec3(.58,.67,.65),foam*.44);
+      float t=uTime;
+      vec2 flow=vec2(q.x-t*.72+relief(q*.43+vec2(0.,t*.06))*.9,q.y*1.15);
+      float r1=relief(flow*.61+vec2(0.,3.1));
+      float r2=relief(flow*1.93+vec2(t*.12,7.7));
+      float r3=relief(flow*6.3+vec2(-t*.2,1.3));
+      float depth=relief(q*.23+vec2(2.,5.));
+      float streak=smoothstep(.5,.8,r1*.55+r2*.3+r3*.15);
+      float rapids=smoothstep(.66,.86,r1*.36+r2*.46+r3*.18)*smoothstep(.36,.82,relief(q*.16+7.));
+      vec3 deep=mix(vec3(.022,.085,.095),vec3(.065,.2,.21),depth);
+      vec3 water=mix(deep,vec3(.16,.36,.38),.18+.3*r2);
+      water=mix(water,vec3(.62,.75,.74),streak*.2+rapids*.42);
       diffuseColor.rgb=water;
     `)
+    shader.vertexShader='uniform float uTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      transformed.y+=sin(position.x*.85+uTime*1.5)*.014+cos(position.z*1.35-uTime*2.1)*.01;
+    `)
   }
+  mesh.userData.animate=t=>{time.value=t}
+  mesh.position.y+=.05
   mesh.castShadow=false
 }
 
@@ -104,30 +113,32 @@ function field(root,heights,grass,leafy,track,photo){
         vec3 shadow=texture2D(map,mat2(.531,-.847,.847,.531)*bent*.0119).rgb;
         vec3 detail=texture2D(leafy,mat2(.8,-.6,.6,.8)*pos*.27).rgb;
         vec3 detail2=texture2D(leafy,mat2(-.5,.86,-.86,-.5)*pos*.63).rgb;
-        float variation=clamp(.12+1.5*broad.g+.82*detail.g+.46*detail2.g,.36,1.45);
-        variation*=clamp(.16+1.02*tuftNoise+.54*wide+.26*grit,.23,1.9);
-        vec3 turf=mix(vec3(.142,.19,.048),vec3(.05,.138,.03),lush)*variation;
-        turf*=clamp(.12+detail.g*1.8+shadow.g*1.75+detail2.g*.32,.2,1.62);
+        vec3 meadowTex=texture2D(map,mat2(.94,-.34,.34,.94)*pos*.071).rgb;
+        float variation=clamp(.42+.72*broad.g+.36*meadowTex.g+.26*detail.g,.66,1.34);
+        variation*=clamp(.56+.52*tuftNoise+.36*wide+.14*grit,.62,1.42);
+        vec3 turf=mix(vec3(.118,.158,.048),vec3(.038,.098,.032),lush)*variation;
+        turf*=clamp(.62+detail.g*.62+shadow.g*.52+detail2.g*.16,.66,1.34);
         float broken=relief(pos*.94+wide*4.);
         float hillShade=smoothstep(.24,.77,relief(pos*.025+1.67)+.24*(broken-.5));
-        turf*=mix(.58,1.28,hillShade);
-        turf=mix(turf,turf*vec3(.52,.72,.5),smoothstep(.53,.75,broken)*.6);
+        turf*=mix(.72,1.2,hillShade);
+        turf=mix(turf,turf*vec3(.62,.8,.58),smoothstep(.55,.78,broken)*.45);
         float foot=max(abs(pos.x),abs(pos.y));
         turf*=mix(.28,1.,smoothstep(2.39,4.42,foot));
         float bloom=smoothstep(.6,.86,relief(pos*.19+3.7));
-        float flecks=smoothstep(.8,.93,erosion(pos*10.4+vec2(3.1,7.7)))*smoothstep(.45,.74,lush)*bloom;
-        turf=mix(turf,vec3(.54,.48,.105),flecks*.17);
-        vec3 gravel=texture2D(track,pos*.24).rgb*.72;
-        gravel=mix(gravel,gravel*vec3(.74,.88,.62),.45);
+        float flecks=smoothstep(.84,.95,erosion(pos*10.4+vec2(3.1,7.7)))*smoothstep(.5,.78,lush)*bloom;
+        turf=mix(turf,vec3(.56,.5,.13),flecks*.06);
+        vec3 gravel=texture2D(track,pos*.24).rgb*.5;
+        gravel=mix(gravel,vec3(dot(gravel,vec3(.333)))*vec3(.92,.9,.86),.62);
         float dy=abs(pos.y-5.4+sin(.22*pos.x+.6)*1.3+.08*pos.x);
-        float distanceToTrail=dy+detail.r*.7+.23*sin(pos.x*3.)+.08*sin(pos.y*14.);
-        float trail=(1.-smoothstep(.28,.92,distanceToTrail))*smoothstep(-15.,-7.,pos.x)*(1.-smoothstep(9.,20.,pos.x));
-        trail*=.42+.58*smoothstep(.35,.62,erosion(pos*2.3));
-        float bank=clamp((1.-smoothstep(.12,1.24,vColor.g+.14*(tuftNoise-.5)+.08*(detail.g-.5)))*.86+.28*(tuftNoise-.6)+.2*(detail.g-.5),0.,1.);
-        float wet=1.-smoothstep(0.,.45,vColor.g);
-        vec3 shore=mix(gravel,vec3(.115,.105,.075),wet*.6);
-        diffuseColor.rgb=mix(turf,shore,max(trail*.68,bank));
-        diffuseColor.rgb*=mix(1.,.88,wet*(1.-bank*.4));
+        float distanceToTrail=dy+detail.r*.8+.23*sin(pos.x*3.)+.08*sin(pos.y*14.);
+        float trail=(1.-smoothstep(.16,.72,distanceToTrail))*smoothstep(-32.,-20.,pos.x)*(1.-smoothstep(9.,20.,pos.x));
+        trail*=.22+.6*smoothstep(.32,.66,erosion(pos*1.7+vec2(4.1,2.2)));
+        float bank=clamp((1.-smoothstep(.12,1.08,vColor.g+.16*(tuftNoise-.5)+.1*(grit-.5)))*.82+.26*(tuftNoise-.6)+.18*(detail.g-.5),0.,1.);
+        bank*=.72+.28*smoothstep(.3,.7,erosion(pos*5.3));
+        float wet=1.-smoothstep(0.,.42,vColor.g);
+        vec3 shore=mix(gravel,vec3(.10,.094,.072),wet*.66);
+        diffuseColor.rgb=mix(turf,shore,max(trail*.5,bank));
+        diffuseColor.rgb*=mix(1.,.86,wet*(1.-bank*.4));
       `)
       .replace('#include <color_fragment>','')
       .replace('#include <opaque_fragment>',`
@@ -192,17 +203,17 @@ function scatter(root,plants,maps,ground,random,small){
         vec3 blade=texture2D(map,vMapUv).rgb;
         float coverage=texture2D(alphaMap,vAlphaMapUv).g;
         blade/=max(.35,coverage);
-        vec3 tinted=clamp(mix(vec3(.125,.155,.042),blade,.44),vec3(.03,.048,.014),vec3(.2,.24,.088));
+        vec3 tinted=clamp(mix(vec3(.085,.135,.04),blade,.44),vec3(.025,.045,.015),vec3(.16,.22,.075));
         diffuseColor.rgb*=tinted*(.74+.46*smoothstep(0.,.82,vBlade));
       `).replace('#include <normal_fragment_begin>',`
         #include <normal_fragment_begin>
         normal = normalize(mat3(viewMatrix) * vec3(0.,1.,0.) + normal*.18);
       `)
     }
-    return batch(geo,mat,small?16000:33000,false)
+    return batch(geo,mat,small?19000:42000,false)
   })
   const tint=new T.Color()
-  for(let i=0;i<(small?14000:29000);i++){
+  for(let i=0;i<(small?16000:34000);i++){
     const x=random()*66-23,z=random()*43-21
     const y=ground(x,z),density=cover(x,z),margin=trailMargin(x,z)
     if(y<waterline(x)+.76||Math.max(Math.abs(x),Math.abs(z))<2.8||margin<.67||random()>density+.18)continue
@@ -211,11 +222,11 @@ function scatter(root,plants,maps,ground,random,small){
     const angle=random()*Math.PI,h=(.097+.254*random())*(.49+density)*smooth(margin,.45,1.38)*fade
     const place=tufts[i%2]
     const c=.8+random()*.74
-    tint.setRGB(c*(1.22-.3*density),c*1.14,c*.66)
+    tint.setRGB(c*(1.06-.14*density),c*1.16,c*.72)
     place(x,y-.027,z,h*2.3,h,1,angle,tint)
     place(x,y-.027,z,h*2,h*.91,1,angle+1.57,tint)
     if(i%6===0) sprouts[i%12===0?0:1](x,y-.025,z,h*.74,h*1.1,h*.74,angle,tint)
-    if(i%39===0 && h>.18)blossom(x,y,z,h*.95,h*1.38,h*.95,angle,tint.setRGB(1.6,1.75,.98))
+    if(i%52===0 && h>.18)blossom(x,y,z,h*.95,h*1.38,h*.95,angle,i%104===0?tint.setRGB(1.65,1.45,.66):tint.setRGB(1.95,1.95,1.72))
   }
   for(let i=0;i<230;i++){
     const x=random()*81-23,z=random()*38-18,y=ground(x,z)
@@ -235,7 +246,7 @@ function scatter(root,plants,maps,ground,random,small){
   const blades=new T.BufferGeometry()
   blades.setAttribute('position',new T.Float32BufferAttribute(stalks,3))
   blades.setAttribute('color',new T.Float32BufferAttribute(stalkColors,3))
-  const reeds=batch(blades,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),small?7500:16500,false)
+  const reeds=batch(blades,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),small?8000:19000,false)
   for(let i=0;i<(small?12500:27000);i++){
     const x=random()*96-33,z=random()*58-29,y=ground(x,z)
     if(y<waterline(x)+.35||Math.max(Math.abs(x),Math.abs(z))<2.85||trailMargin(x,z)<.72)continue
@@ -243,7 +254,7 @@ function scatter(root,plants,maps,ground,random,small){
     if(random()>lush+.18)continue
     const h=.12+random()*.29+lush*.19
     const c=.18+.42*random()
-    reeds(x,y-.07,z,h*1.28,h,h*1.28,random()*6,tint.setRGB(c*.8,c*.95,c*.48))
+    reeds(x,y-.07,z,h*1.28,h,h*1.28,random()*6,tint.setRGB(c*.7,c*.9,c*.5))
   }
   // Taller plants and bushes form irregular groups above the water.
   for(let i=0;i<12300;i++){
@@ -253,7 +264,7 @@ function scatter(root,plants,maps,ground,random,small){
     const h=.18+random()*.63
     for(let j=0;j<4;j++){
       const u=x+random()-.5,v=z+random()-.5
-      tufts[j%2](u,ground(u,v)-.13,v,h*2,h,1,random()*Math.PI,tint.setRGB(1.21,1.17,.74))
+      tufts[j%2](u,ground(u,v)-.13,v,h*2,h,1,random()*Math.PI,tint.setRGB(1.02,1.08,.72))
     }
   }
 

@@ -47,13 +47,16 @@ async function village(root,model,grass,stone,path,photo,scene){
           wall*=.4+clamp(stains.r*3.4,.04,1.18);
           float rain=erosion(vec2((vWall.x+vWall.z)*.45,vWall.y*.09));
           wall*=mix(.78,1.04,smoothstep(.25,.75,rain));
+          wall*=vec3(1.07,1.0,.9);
+          float moss=smoothstep(.42,.68,relief(vec2(vWall.x+vWall.z,vWall.y)*.9))*smoothstep(0.,1.2,vWall.y)*(1.-smoothstep(1.,5.,vWall.y));
+          wall=mix(wall,wall*vec3(.63,.78,.5),moss*.62);
           diffuseColor.rgb*=wall;
         `)
       }
       if(name==='masonry')m.addEventListener('dispose',()=>lime.dispose())
     }
     if(name==='gravel')textureObject(mesh,path,4,0xf7e7d0)
-    if(name==='slate')textureObject(mesh,roof,3.7,0xbcbabe)
+    if(name==='slate')textureObject(mesh,roof,3.7,0xa9a196)
     if(name==='timber')textureObject(mesh,wood,3,0x95795e)
     if(name==='water')stream(m,mesh,path)
     if(name==='tin'||name==='rust')Object.assign(m,{roughness:.55,metalness:.34})
@@ -250,7 +253,8 @@ export async function landscape(model,name,scene){
     const sampleRow=Math.min(600,Math.round(gridRow*600/terrainSubdivisions))
     const sampleCol=Math.min(600,Math.round(gridCol*600/terrainSubdivisions))
     const d=Math.hypot(p.getX(i)+offset,p.getY(i))
-    const h=data[8*(sampleRow*601+sampleCol)]*(svan?21:church?22:11)
+    // Canvas ImageData has four bytes per pixel; coordinates already span 0–600.
+    const h=data[4*(sampleRow*601+sampleCol)]*(svan?21:church?22:11)
     const fade=THREE.MathUtils.smoothstep(d,220,church?740:1250)
     p.setZ(i,THREE.MathUtils.lerp(sea?-9:church?-470:-28,h-origin+(church?15*Math.sin(42*i)+9*Math.cos(i*524):0),fade))
     if(svan)p.setZ(i,h-origin+(Math.sin(i*72.251)+Math.cos(i*3.21))*6.5-95*(1-THREE.MathUtils.smoothstep(Math.max(Math.abs(p.getX(i)+offset),Math.abs(p.getY(i)+599)),200,410)))
@@ -302,8 +306,9 @@ export async function landscape(model,name,scene){
         src*=mix(vec3(1.),vec3(variation*swale*(.3+.64*ridge+.78*rocky)),land);
         src=mix(src,src*vec3(.66,.69,.68)+vec3(.03,.035,.033),scree*land*.58);
         src=mix(src,src*vec3(.82,.85,.83),strata*land*.22);
-        float haze=smoothstep(1500.0,6500.0,vFogDepth);
-        src=mix(src,vec3(.47,.63,.82),haze*.11*(1.-snow*.45));
+        float haze=smoothstep(1100.0,5600.0,vFogDepth);
+        vec3 hazeCol=mix(vec3(.9,.8,.64),vec3(.6,.7,.86),smoothstep(1800.0,5200.0,vFogDepth));
+        src=mix(src,hazeCol,haze*.17*(1.-snow*.35));
         diffuseColor.rgb=src;
       `)
     }

@@ -30,11 +30,11 @@ export function mountScene(host, ready, fail, index) {
   host.append(renderer.domElement)
   const scene = new THREE.Scene()
   scene.background=new THREE.Color(0xbddbed)
-  scene.fog=new THREE.FogExp2(0xc3d9ea,[.00016,.00034,.00115,.0001,.00135][index])
+  scene.fog=new THREE.FogExp2(index===3?0xe6d5b8:0xc3d9ea,[.00016,.00034,.00115,.00032,.00135][index])
   const camera = new THREE.PerspectiveCamera(48,1,index===1 ? .045 : .32,33000)
   if(index===3){
     renderer.toneMapping=THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure=1.02
+    renderer.toneMappingExposure=1.08
   }
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=THREE.PCFShadowMap
@@ -44,11 +44,11 @@ export function mountScene(host, ready, fail, index) {
     const key=new THREE.DirectionalLight(0xffe7c4,2.84)
     key.position.set(-.87,1,.67).multiplyScalar(span*1.45)
     if(index===3){
-      key.position.set(.34,.72,1).multiplyScalar(span*1.6)
-      key.intensity=4.35
-      key.color.set(0xffe6c2)
-      key.shadow.radius=4
-      key.shadow.intensity=.58
+      key.position.set(.42,.6,1).multiplyScalar(span*1.6)
+      key.intensity=4.6
+      key.color.set(0xffd7a3)
+      key.shadow.radius=5
+      key.shadow.intensity=.62
       key.shadow.normalBias=span*.001
     }
     key.castShadow=true
@@ -60,7 +60,7 @@ export function mountScene(host, ready, fail, index) {
     key.shadow.camera.updateProjectionMatrix()
     scene.add(key)
     if(index===3){
-      const fill=new THREE.DirectionalLight(0xc6dcf5,.36)
+      const fill=new THREE.DirectionalLight(0xb9cdf0,.3)
       fill.position.set(-.8,.45,-.4).multiplyScalar(span*1.5)
       scene.add(fill)
     }
@@ -73,7 +73,7 @@ export function mountScene(host, ready, fail, index) {
   controls.maxPolarAngle=Math.PI*.49
   controls.minPolarAngle=Math.PI*.17
   controls.target.set(0,height,0)
-  scene.add(new THREE.HemisphereLight(0xe2f1ff,index===3?0x9aa273:0xc4b490,index===3?1.36:2.05))
+  scene.add(new THREE.HemisphereLight(0xffedd6,index===3?0x8d9366:0xc4b490,index===3?1.22:2.05))
   let animation=0
   let idleAnimation=0
   let idleLast=0
@@ -157,7 +157,10 @@ export function mountScene(host, ready, fail, index) {
     })
   }
   async function load(){
-    model=(await gltfLoader.loadAsync('/models/optimized/'+name+'.glb')).scene
+    // Village batching needs named materials and float positions. The generic
+    // optimized Chazhashi asset merges these into a quantized palette mesh.
+    const modelPath=index===3 ? '/models/Chazhashi.glb' : '/models/optimized/'+name+'.glb'
+    model=(await gltfLoader.loadAsync(modelPath)).scene
     if(disposed){dispose(model);return}
     model=await landscape(model,index===3?"ushguli":name,scene)
     if(disposed){dispose(model);scene.environment?.dispose();return}
