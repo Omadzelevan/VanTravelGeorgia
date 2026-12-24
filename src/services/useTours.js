@@ -11,7 +11,7 @@ function fetchCatalog(language) {
       .then(async response => {
         const data = await response.json();
         if (!response.ok || !Array.isArray(data.tours)) throw new Error('Tour catalog unavailable');
-        return data.tours;
+        return { tours: data.tours, preview: false };
       })
       .finally(() => pending.delete(language));
     pending.set(language, request);
@@ -19,26 +19,28 @@ function fetchCatalog(language) {
   return pending.get(language);
 }
 
+// The API can be unreachable while the static site is up. Keep the tours,
+// booking references and 3D explore usable with the bundled demo catalog,
+// which is labelled as preview so it is never mistaken for live offers.
+async function localCatalog(language) {
+  const [catalog, localizer] = await Promise.all([import('../data/tours.js'), import('../utils/localizeTour.js')]);
+  return {
+    tours: catalog.toursData.map(tour => localizer.localizeTour({ ...tour, demo: true }, language)),
+    preview: true
+  };
+}
+
 export function useTours() {
   const { language } = useLanguage();
   const [result, setResult] = useState(null);
   useEffect(() => {
     let current = true;
-    fetchCatalog(language).then(
-      tours => { if (current) setResult({ language, tours, error: false, preview: false }); },
-      () => {
-        if (!current) return;
-        if (import.meta.env.DEV) {
-          Promise.all([import('../data/tours.js'),import('../utils/localizeTour.js')]).then(([catalog,localizer])=>{
-            if (!current) return;
-            const previewTours=catalog.toursData.map(tour=>localizer.localizeTour({...tour,demo:true},language));
-            setResult({ language, tours: previewTours, error: false, preview: true });
-          });
-          return;
-        }
-        setResult({ language, tours: [], error: true, preview: false });
-      }
-    );
+    fetchCatalog(language)
+      .catch(() => localCatalog(language))
+      .then(
+        ({ tours, preview }) => { if (current) setResult({ language, tours, error: false, preview }); },
+        () => { if (current) setResult({ language, tours: [], error: true, preview: false }); }
+      );
     return () => { current = false; };
   }, [language]);
   return result?.language === language ? { ...result, loading: false } : { tours: [], loading: true };
